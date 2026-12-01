@@ -13,6 +13,7 @@ import {
   Wallet,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
+import { WorkspaceNav } from '../components/WorkspaceSidebar'
 import { aiChatApi } from '../services/api'
 import './AIChat.css'
 
@@ -128,6 +129,7 @@ function AIChat() {
     <div className="chat-layout">
       <aside className="chat-sidebar">
         <Link to="/dashboard" className="chat-brand"><span className="chat-brand-mark"><Wallet size={19} /></span>KharchaKlick</Link>
+        <div className="chat-workspace-nav"><div className="sidebar-label">Workspace</div><WorkspaceNav /></div>
         <button className="chat-new-button" type="button" onClick={startNewConversation}>
           <Plus size={17} /> New conversation
         </button>
