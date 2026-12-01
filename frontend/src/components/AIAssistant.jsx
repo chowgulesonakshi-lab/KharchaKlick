@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Bot, Minimize2, Plus, Send, Sparkles, X } from 'lucide-react'
 import { useLocation } from 'react-router-dom'
 import { aiChatApi } from '../services/api'
+import { useCurrentScreenContext } from '../context/ScreenContext'
 import './AIAssistant.css'
 
 const screenNames = {
@@ -19,6 +20,7 @@ const suggestions = [
 
 export default function AIAssistant() {
   const location = useLocation()
+  const pageContext = useCurrentScreenContext()
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState('')
   const [messages, setMessages] = useState([])
@@ -35,8 +37,9 @@ export default function AIAssistant() {
       .filter(([key]) => !['token'].includes(key))
       .map(([key, value]) => `${key}: ${value}`)
       .join(', ')
-    return activeFilters ? `${screen} page. Active URL filters: ${activeFilters}` : `${screen} page`
-  }, [location.pathname, location.search])
+    const pageData = JSON.stringify(pageContext || {}).slice(0, 450)
+    return pageData && pageData !== '{}' ? `${screen} page. Visible page data: ${pageData}. ${activeFilters ? `Active URL filters: ${activeFilters}` : ''}`.slice(0, 600) : (activeFilters ? `${screen} page. Active URL filters: ${activeFilters}` : `${screen} page`)
+  }, [location.pathname, location.search, pageContext])
 
   useEffect(() => {
     transcriptRef.current?.scrollTo({ top: transcriptRef.current.scrollHeight, behavior: 'smooth' })
