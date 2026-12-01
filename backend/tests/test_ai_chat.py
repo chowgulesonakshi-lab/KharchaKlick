@@ -119,6 +119,11 @@ def test_conversation_cannot_be_read_or_deleted_by_another_user(client):
     conversation_id = created.json()["conversation_id"]
 
     assert client.get(f"/ai/conversations/{conversation_id}", headers=other_headers).status_code == 404
+    assert client.post(
+        "/ai/chat",
+        json={"conversation_id": conversation_id, "message": "Continue this conversation"},
+        headers=other_headers,
+    ).status_code == 404
     assert client.delete(f"/ai/conversations/{conversation_id}", headers=other_headers).status_code == 404
     assert client.get("/ai/conversations", headers=other_headers).json() == []
 
@@ -143,7 +148,7 @@ def test_user_can_delete_own_conversation(client):
 
 
 def test_fallback_chat_supports_deterministic_monthly_comparison(client):
-    headers = register_and_login(client, "Compare User", "compare-chat@example.com")
+    register_and_login(client, "Compare User", "compare-chat@example.com")
     db = TestingSessionLocal()
     try:
         user = db.query(User).filter(User.email == "compare-chat@example.com").first()
