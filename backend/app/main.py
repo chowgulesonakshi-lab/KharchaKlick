@@ -1,10 +1,12 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.routes.ai import router as ai_router
 from app.api.routes.analytics import router as analytics_router
 from app.api.routes.auth import router as auth_router
 from app.api.routes.budgets import router as budgets_router
 from app.api.routes.transactions import router as transactions_router
+from app.core.config import settings
 from app.core.database import Base, engine
 from app.models.budget import Budget  # noqa: F401 - registers model metadata
 from app.models.transaction import Transaction  # noqa: F401 - registers model metadata
@@ -18,7 +20,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=settings.cors_origins_list,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -34,6 +36,7 @@ app.include_router(auth_router)
 app.include_router(transactions_router)
 app.include_router(budgets_router)
 app.include_router(analytics_router)
+app.include_router(ai_router)
 
 
 @app.get("/")

@@ -1,3 +1,16 @@
+from app.schemas.ai import (
+    AIHealthResponse,
+    CategorySuggestionLLMOutput,
+    CategorySuggestionRequest,
+    CategorySuggestionResponse,
+    DeterministicSpendingMetrics,
+    NaturalLanguageQueryPlan,
+    NaturalLanguageQueryRequest,
+    NaturalLanguageQueryResponse,
+    SpendingExplanationLLMOutput,
+    SpendingExplanationRequest,
+    SpendingExplanationResponse,
+)
 from app.schemas.analytics import (
     CategoryAnalyticsResponse,
     CategoryBreakdown,
@@ -47,4 +60,15 @@ __all__ = [
     "MonthlyAnalyticsResponse",
     "FinancialInsight",
     "FinancialInsightsResponse",
+    "AIHealthResponse",
+    "CategorySuggestionRequest",
+    "CategorySuggestionLLMOutput",
+    "CategorySuggestionResponse",
+    "DeterministicSpendingMetrics",
+    "SpendingExplanationRequest",
+    "SpendingExplanationLLMOutput",
+    "SpendingExplanationResponse",
+    "NaturalLanguageQueryRequest",
+    "NaturalLanguageQueryPlan",
+    "NaturalLanguageQueryResponse",
 ]

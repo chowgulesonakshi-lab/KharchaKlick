@@ -185,3 +185,22 @@ python -m pytest backend/tests -v
 ---
 
 **Repository:** [chowgulesonakshi-lab/KharchaKlick](https://github.com/chowgulesonakshi-lab/KharchaKlick)
+
+## AI Foundation — Milestone 11
+
+KharchaKlick includes a modular AI foundation powered by Ollama.
+
+- Centralised AI client with configurable model, timeouts, retries, and error handling.
+- Structured Pydantic request and response validation.
+- Prompt-injection sanitization for user-provided financial text.
+- User-scoped financial context using deterministic backend calculations.
+- Authenticated endpoints:
+  - `/ai/health`
+  - `/ai/suggest-category`
+  - `/ai/explain-spending`
+  - `/ai/query`
+- Deterministic fallbacks when AI is disabled or unavailable.
+
+The backend controls all financial database access. The language model does not receive unrestricted database access.
+
+For local AI configuration, refer to `backend/.env.example`.

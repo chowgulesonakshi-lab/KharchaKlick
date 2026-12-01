@@ -1,4 +1,3 @@
-import calendar
 from datetime import date, datetime, time, timedelta
 import math
 from typing import Literal
@@ -8,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
 from app.core.database import get_db
+from app.core.dates import resolve_date_range
 from app.models.transaction import Transaction
 from app.models.user import User
 from app.schemas.transaction import (
@@ -57,37 +57,15 @@ def list_transactions(
 ):
     query = db.query(Transaction).filter(Transaction.user_id == current_user.id)
 
-    # Resolve date boundaries
-    effective_start = start_date or date_from
-    effective_end = end_date or date_to
-
-    if view is not None:
-        ref = reference_date or date.today()
-        if view == "daily":
-            if effective_start is None:
-                effective_start = ref
-            if effective_end is None:
-                effective_end = ref
-        elif view == "weekly":
-            start_of_week = ref - timedelta(days=ref.weekday())
-            end_of_week = start_of_week + timedelta(days=6)
-            if effective_start is None:
-                effective_start = start_of_week
-            if effective_end is None:
-                effective_end = end_of_week
-        elif view == "monthly":
-            _, last_day = calendar.monthrange(ref.year, ref.month)
-            if effective_start is None:
-                effective_start = date(ref.year, ref.month, 1)
-            if effective_end is None:
-                effective_end = date(ref.year, ref.month, last_day)
-
-    # Validate date range
-    if effective_start is not None and effective_end is not None and effective_start > effective_end:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Start date cannot be after end date",
-        )
+    # Resolve and validate date boundaries
+    effective_start, effective_end = resolve_date_range(
+        start_date=start_date,
+        end_date=end_date,
+        date_from=date_from,
+        date_to=date_to,
+        period=view,
+        reference_date=reference_date,
+    )
 
     # Apply filters
     if category:

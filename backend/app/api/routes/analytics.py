@@ -1,14 +1,14 @@
-import calendar
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from typing import Literal
-
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+import calendar
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
 from app.core.database import get_db
+from app.core.dates import get_month_range, resolve_date_range, to_decimal
 from app.models.budget import Budget
 from app.models.transaction import Transaction
 from app.models.user import User
@@ -26,23 +26,6 @@ from app.schemas.analytics import (
 router = APIRouter(prefix="/analytics", tags=["Analytics"])
 
 
-def to_decimal(val: object) -> Decimal:
-    """Safely convert any numeric/scalar value to 2-decimal-place Decimal."""
-    if val is None:
-        return Decimal("0.00")
-    if isinstance(val, Decimal):
-        return val.quantize(Decimal("0.01"))
-    return Decimal(str(val)).quantize(Decimal("0.01"))
-
-
-def get_month_range(year: int, month: int) -> tuple[datetime, datetime]:
-    """Return start and end UTC datetime bounds for a given month and year."""
-    _, last_day = calendar.monthrange(year, month)
-    start_dt = datetime(year, month, 1, 0, 0, 0)
-    end_dt = datetime(year, month, last_day, 23, 59, 59, 999999)
-    return start_dt, end_dt
-
-
 @router.get("/summary", response_model=FinancialSummaryResponse)
 def get_financial_summary(
     start_date: date | None = None,
@@ -55,30 +38,15 @@ def get_financial_summary(
     current_user: User = Depends(get_current_user),
 ):
     """Retrieve total income, total expenses, net balance, and transaction counts."""
-    eff_start = start_date or date_from
-    eff_end = end_date or date_to
+    eff_start, eff_end = resolve_date_range(
+        start_date=start_date,
+        end_date=end_date,
+        date_from=date_from,
+        date_to=date_to,
+        period=period,
+        reference_date=reference_date,
+    )
     period_label = period or "custom" if (eff_start or eff_end) else "all"
-
-    if period is not None:
-        ref = reference_date or date.today()
-        if period == "daily":
-            eff_start = eff_start or ref
-            eff_end = eff_end or ref
-        elif period == "weekly":
-            start_of_week = ref - timedelta(days=ref.weekday())
-            end_of_week = start_of_week + timedelta(days=6)
-            eff_start = eff_start or start_of_week
-            eff_end = eff_end or end_of_week
-        elif period == "monthly":
-            _, last_day = calendar.monthrange(ref.year, ref.month)
-            eff_start = eff_start or date(ref.year, ref.month, 1)
-            eff_end = eff_end or date(ref.year, ref.month, last_day)
-
-    if eff_start is not None and eff_end is not None and eff_start > eff_end:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Start date cannot be after end date",
-        )
 
     date_filters = []
     if eff_start:
@@ -159,14 +127,12 @@ def get_category_breakdown(
     current_user: User = Depends(get_current_user),
 ):
     """Retrieve category-wise expense breakdown, percentages, and highest-spending category."""
-    eff_start = start_date or date_from
-    eff_end = end_date or date_to
-
-    if eff_start is not None and eff_end is not None and eff_start > eff_end:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Start date cannot be after end date",
-        )
+    eff_start, eff_end = resolve_date_range(
+        start_date=start_date,
+        end_date=end_date,
+        date_from=date_from,
+        date_to=date_to,
+    )
 
     date_filters = []
     if eff_start:

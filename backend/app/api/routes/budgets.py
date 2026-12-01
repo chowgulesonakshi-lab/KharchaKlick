@@ -1,4 +1,3 @@
-import calendar
 from datetime import datetime, timezone
 from decimal import Decimal
 
@@ -8,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
 from app.core.database import get_db
+from app.core.dates import get_month_range, to_decimal
 from app.models.budget import Budget
 from app.models.transaction import Transaction
 from app.models.user import User
@@ -21,17 +21,9 @@ from app.schemas.budget import (
 router = APIRouter(prefix="/budgets", tags=["Budgets"])
 
 
-def get_month_date_range(year: int, month: int) -> tuple[datetime, datetime]:
-    """Return start and end UTC datetime bounds for a given month and year."""
-    _, last_day = calendar.monthrange(year, month)
-    start_dt = datetime(year, month, 1, 0, 0, 0)
-    end_dt = datetime(year, month, last_day, 23, 59, 59, 999999)
-    return start_dt, end_dt
-
-
 def compute_budget_metrics(budget: Budget, db: Session) -> BudgetResponse:
     """Calculate actual spent, remaining, overrun, and utilization percentage for a budget."""
-    start_dt, end_dt = get_month_date_range(budget.year, budget.month)
+    start_dt, end_dt = get_month_range(budget.year, budget.month)
     query = db.query(func.coalesce(func.sum(Transaction.amount), 0)).filter(
         Transaction.user_id == budget.user_id,
         Transaction.transaction_type == "expense",
@@ -41,8 +33,7 @@ def compute_budget_metrics(budget: Budget, db: Session) -> BudgetResponse:
     if budget.category is not None:
         query = query.filter(Transaction.category == budget.category)
 
-    raw_spent = query.scalar() or Decimal("0.00")
-    spent = Decimal(str(raw_spent)).quantize(Decimal("0.01"))
+    spent = to_decimal(query.scalar())
     remaining = (budget.amount - spent).quantize(Decimal("0.01"))
     is_overrun = spent > budget.amount
     overrun_amount = max(Decimal("0.00"), spent - budget.amount).quantize(Decimal("0.01"))
