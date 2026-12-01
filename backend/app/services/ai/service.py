@@ -263,7 +263,9 @@ class AIService:
                 start_date=context["start_date"],
                 end_date=context["end_date"],
                 metrics=metrics,
-                summary=sanitize_untrusted_text(ai_result.summary, max_length=600),
+                # Financial figures in the user-facing summary must come from
+                # deterministic backend calculations, never model-generated text.
+                summary=_fallback_spending_explanation(period_label, metrics).summary,
                 key_observations=[sanitize_untrusted_text(obs, max_length=250) for obs in ai_result.key_observations],
                 actionable_tips=[sanitize_untrusted_text(tip, max_length=250) for tip in ai_result.actionable_tips],
                 source="ai",

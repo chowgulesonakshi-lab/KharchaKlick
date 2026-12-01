@@ -109,15 +109,19 @@ class OllamaClient:
             response = client.get(f"{self.base_url}/api/tags")
             response.raise_for_status()
             payload = response.json()
-            models = payload.get("models", [])
-            if not isinstance(models, list):
+            if not isinstance(payload, dict):
                 raise AIInvalidResponseError("Invalid /api/tags payload structure")
 
-            model_names = [
-                str(m.get("name", ""))
-                for m in models
-                if isinstance(m, dict) and m.get("name")
-            ]
+            models = payload.get("models")
+            if not isinstance(models, list):
+                raise AIInvalidResponseError("Invalid /api/tags models collection")
+
+            model_names: list[str] = []
+            for item in models:
+                if not isinstance(item, dict) or not isinstance(item.get("name"), str):
+                    raise AIInvalidResponseError("Invalid model entry in /api/tags response")
+                if item["name"].strip():
+                    model_names.append(item["name"])
             model_available = self._model_matches(self.model, model_names)
             if not model_available:
                 return {

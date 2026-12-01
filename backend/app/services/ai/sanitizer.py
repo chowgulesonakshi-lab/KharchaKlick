@@ -1,3 +1,4 @@
+import html
 import re
 from urllib.parse import urlparse, urlunparse
 
@@ -48,7 +49,10 @@ def wrap_untrusted_data(field_name: str, value: str | None, max_length: int = 12
     """Sanitize and wrap untrusted text in explicit XML-style data delimiters."""
     safe_field = re.sub(r"[^a-zA-Z0-9_]", "_", field_name)
     sanitized = sanitize_untrusted_text(value, max_length=max_length)
-    return f"<{safe_field}>{sanitized}</{safe_field}>"
+    # Escape markup after sanitization so user text cannot close this field or
+    # inject a sibling/system tag into the prompt's XML-like data envelope.
+    escaped = html.escape(sanitized, quote=False)
+    return f"<{safe_field}>{escaped}</{safe_field}>"
 
 
 def sanitize_url_for_display(raw_url: str) -> str:
