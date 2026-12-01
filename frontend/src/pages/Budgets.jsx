@@ -7,6 +7,7 @@ import {
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { financeApi } from '../services/api'
+import { useScreenContext } from '../context/ScreenContext'
 import './Budgets.css'
 
 const categories = ['Food', 'Transport', 'Shopping', 'Bills', 'Education', 'Entertainment', 'Health', 'Travel', 'Other']
@@ -53,6 +54,17 @@ function Budgets() {
     remaining: result.remaining + Number(budget.remaining || 0),
   }), { planned: 0, spent: 0, remaining: 0 }), [budgets])
   const overallPercent = totals.planned > 0 ? (totals.spent / totals.planned) * 100 : 0
+  useScreenContext(useMemo(() => ({
+    screen: 'Budgets',
+    selected_month: monthName(month, year),
+    totals,
+    budgets: budgets.slice(0, 8).map((budget) => ({
+      category: budget.category,
+      planned: budget.amount,
+      spent: budget.spent,
+      remaining: budget.remaining,
+    })),
+  }), [month, year, totals, budgets]))
   const initials = user?.name?.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'U'
 
   const changeMonth = (offset) => {
