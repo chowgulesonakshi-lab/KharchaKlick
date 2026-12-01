@@ -322,7 +322,7 @@ class AIService:
         user_id: int,
         request: NaturalLanguageQueryRequest,
     ) -> NaturalLanguageQueryResponse:
-        safe_query = sanitize_untrusted_text(request.query, max_length=300)
+        safe_query = sanitize_untrusted_text(request.query, max_length=1200)
         ref_date = request.reference_date or date.today()
         user_prompt = build_nl_query_prompt(query=safe_query, reference_date=ref_date)
 
