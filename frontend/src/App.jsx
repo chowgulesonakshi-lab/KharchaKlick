@@ -8,6 +8,7 @@ import Transactions from './pages/Transactions'
 import Budgets from './pages/Budgets'
 import Insights from './pages/Insights'
 import AIAssistant from './components/AIAssistant'
+import { ScreenContextProvider } from './context/ScreenContext'
 import './App.css'
 
 function GuestRoute({ children }) {
@@ -23,7 +24,8 @@ function App() {
   const showAssistant = user && !['/login', '/register'].includes(location.pathname)
 
   return (
-    <>
+    <ScreenContextProvider>
+      <>
       <Routes>
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
       <Route path="/login" element={<GuestRoute><Login /></GuestRoute>} />
@@ -35,7 +37,8 @@ function App() {
       <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     {showAssistant && <AIAssistant />}
-    </>
+      </>
+    </ScreenContextProvider>
   )
 }
 
