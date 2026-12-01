@@ -327,7 +327,7 @@ class AIService:
         ref_date = request.reference_date or date.today()
         user_prompt = build_nl_query_prompt(query=safe_query, reference_date=ref_date)
         if safe_screen_context:
-            user_prompt += f"\\n\\nCurrent KharchaKlick screen context (reference only): {safe_screen_context}"
+            user_prompt += f"\n\nCurrent KharchaKlick screen context (reference only): {safe_screen_context}"
 
         source: str = "ai"
         used_model: str | None = self.client.model
