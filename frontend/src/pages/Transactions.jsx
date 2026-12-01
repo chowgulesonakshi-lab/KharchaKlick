@@ -1,3 +1,4 @@
+import WorkspaceSidebar from '../components/WorkspaceSidebar'
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -189,15 +190,7 @@ function Transactions() {
 
   return (
     <div className="dashboard-layout">
-      <aside className="sidebar">
-        <div className="brand"><span className="brand-mark"><Wallet size={21} /></span><span>KharchaKlick</span></div>
-        <div className="sidebar-label">Workspace</div>
-        <Link className="sidebar-link" to="/dashboard"><LayoutDashboard size={18} /><span>Overview</span></Link>
-        <Link className="sidebar-link active" to="/transactions"><ReceiptText size={18} /><span>Transactions</span></Link>
-        <Link className="sidebar-link" to="/budgets"><PiggyBank size={18} /><span>Budgets</span></Link>
-        <Link className="sidebar-link" to="/insights"><ChartNoAxesCombined size={18} /><span>Insights</span></Link>
-        <div className="sidebar-footer">Your personal finance companion.<br />More clarity, one step at a time.</div>
-      </aside>
+      <WorkspaceSidebar />
 
       <main className="dashboard-main">
         <header className="topbar">
