@@ -1,5 +1,5 @@
 import WorkspaceSidebar from '../components/WorkspaceSidebar'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowDownLeft,
@@ -28,6 +28,7 @@ import {
 } from 'recharts'
 import { useAuth } from '../context/AuthContext'
 import { financeApi } from '../services/api'
+import { useScreenContext } from '../context/ScreenContext'
 
 const currency = new Intl.NumberFormat('en-IN', {
   style: 'currency',
@@ -89,6 +90,25 @@ function Dashboard() {
     loadDashboard()
     return () => { isActive = false }
   }, [])
+
+  useScreenContext(useMemo(() => ({
+    screen: 'Overview',
+    month: new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }),
+    totals: summary ? {
+      income: summary.total_income,
+      expenses: summary.total_expenses,
+      net_balance: summary.net_balance,
+      transaction_count: summary.transaction_count,
+    } : null,
+    spending_intelligence: intelligence ? {
+      health_status: intelligence.health_status,
+      spent_so_far: intelligence.current_month_spending,
+      expected_by_today: intelligence.comparison_spending,
+      projected_month_end: intelligence.projected_month_end_spending,
+      recommendation: intelligence.recommendation,
+    } : null,
+    recent_transaction_count: transactions.length,
+  }), [summary, intelligence, transactions.length]))
 
   const cards = [
     { label: 'Total income', value: summary?.total_income, icon: ArrowDownLeft, tone: 'income', note: 'This month' },
