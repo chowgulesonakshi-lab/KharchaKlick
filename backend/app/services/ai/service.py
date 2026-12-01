@@ -108,7 +108,9 @@ def _fallback_parse_query(sanitized_query: str) -> NaturalLanguageQueryPlan:
     lowered = sanitized_query.lower()
 
     intent: str = "summary"
-    if any(word in lowered for word in ("budget", "limit", "overrun")):
+    if any(word in lowered for word in ("compare", "comparison", "versus", " vs ", "compared")) or ("this month" in lowered and "last month" in lowered):
+        intent = "period_comparison"
+    elif any(word in lowered for word in ("budget", "limit", "overrun")):
         intent = "budget_status"
     elif any(word in lowered for word in ("category", "categories", "breakdown", "top")):
         intent = "category_breakdown"
@@ -144,6 +146,22 @@ def _fallback_parse_query(sanitized_query: str) -> NaturalLanguageQueryPlan:
 
 
 def _format_nl_answer(intent: str, data: dict[str, Any]) -> str:
+    if intent == "period_comparison":
+        current = data.get("current_period", "current month")
+        previous = data.get("previous_period", "previous month")
+        current_expenses = data.get("current_expenses", "0.00")
+        previous_expenses = data.get("previous_expenses", "0.00")
+        change = data.get("expense_change_percentage")
+        if change is None:
+            comparison = "There is no previous-period expense baseline to calculate a percentage change."
+        else:
+            direction = "higher" if float(change) > 0 else "lower" if float(change) < 0 else "unchanged"
+            comparison = f"Expenses are {abs(float(change))}% {direction}."
+        return (
+            f"Your expenses for {current} were INR {current_expenses}, compared with "
+            f"INR {previous_expenses} for {previous}. {comparison}"
+        )
+
     if intent == "budget_status":
         count = data.get("budget_count", 0)
         if count == 0:

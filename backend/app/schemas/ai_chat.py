@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class AIChatRequest(BaseModel):
@@ -18,6 +18,8 @@ class AIChatRequest(BaseModel):
 
 
 class AIChatMessageResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     role: Literal["user", "assistant"]
     content: str
@@ -25,6 +27,8 @@ class AIChatMessageResponse(BaseModel):
 
 
 class AIConversationSummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     title: str
     created_at: datetime

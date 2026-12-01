@@ -96,9 +96,13 @@ function AIChat() {
         ...(conversationId ? { conversation_id: conversationId } : {}),
       })
       setConversationId(data.conversation_id)
-      setMessages((items) => [...items.filter((item) => !item.optimistic), data.message])
-      const { data: saved } = await aiChatApi.conversations()
-      setConversations(saved)
+      setMessages((items) => [...items.map((item) => item.optimistic ? { ...item, optimistic: false } : item), data.message])
+      try {
+        const { data: saved } = await aiChatApi.conversations()
+        setConversations(saved)
+      } catch {
+        // The chat turn is already saved; keep the answer visible if history refresh fails.
+      }
     } catch (requestError) {
       setDraft(message)
       setMessages((items) => items.filter((item) => !item.optimistic))

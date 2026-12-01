@@ -87,6 +87,7 @@ Allowed intents:
 - "category_breakdown": spending broken down by category
 - "list_transactions": list matching recent transactions
 - "budget_status": budget limits, spending, and overruns
+- "period_comparison": compare current month with previous month
 
 Allowed categories (or null): {ALLOWED_CATEGORIES}
 Allowed payment methods (or null): {ALLOWED_PAYMENT_METHODS}

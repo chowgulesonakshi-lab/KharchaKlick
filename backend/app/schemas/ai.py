@@ -100,7 +100,7 @@ class NaturalLanguageQueryRequest(BaseModel):
 
 
 class NaturalLanguageQueryPlan(BaseModel):
-    intent: Literal["summary", "category_breakdown", "list_transactions", "budget_status"]
+    intent: Literal["summary", "category_breakdown", "list_transactions", "budget_status", "period_comparison"]
     category: Category | None = None
     payment_method: PaymentMethod | None = None
     transaction_type: TransactionType | None = None
