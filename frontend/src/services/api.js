@@ -33,4 +33,11 @@ export const financeApi = {
   deleteBudget: (id) => api.delete(`/budgets/${id}`),
 }
 
+export const aiChatApi = {
+  send: (payload) => api.post('/ai/chat', payload),
+  conversations: () => api.get('/ai/conversations'),
+  conversation: (id) => api.get(`/ai/conversations/${id}`),
+  deleteConversation: (id) => api.delete(`/ai/conversations/${id}`),
+}
+
 export default api

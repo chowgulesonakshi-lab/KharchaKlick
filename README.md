@@ -204,3 +204,19 @@ KharchaKlick includes a modular AI foundation powered by Ollama.
 The backend controls all financial database access. The language model does not receive unrestricted database access.
 
 For local AI configuration, refer to `backend/.env.example`.
+
+
+## AI Finance Chat (Milestone 12)
+
+Authenticated users can start and revisit saved finance conversations through the AI Finance Chat page.
+
+### Chat API
+
+- `POST /ai/chat` — send a message; optionally include `conversation_id` to continue a conversation.
+- `GET /ai/conversations` — list the authenticated user's conversations.
+- `GET /ai/conversations/{conversation_id}` — retrieve one conversation and its messages.
+- `DELETE /ai/conversations/{conversation_id}` — delete an owned conversation and its messages.
+
+Chat uses the existing AI query planner and allow-listed, user-scoped financial queries. The model interprets the question; financial totals are calculated by the backend. Conversation history is loaded server-side and is never accepted as authoritative client context. Ollama downtime uses the existing deterministic query fallback.
+
+Conversation tables are created by the application's existing SQLAlchemy metadata startup mechanism. No new environment variables are required.
