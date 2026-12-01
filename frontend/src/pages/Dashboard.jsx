@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import WorkspaceSidebar from '../components/WorkspaceSidebar'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowDownLeft,
@@ -27,6 +28,7 @@ import {
 } from 'recharts'
 import { useAuth } from '../context/AuthContext'
 import { financeApi } from '../services/api'
+import { useScreenContext } from '../context/ScreenContext'
 
 const currency = new Intl.NumberFormat('en-IN', {
   style: 'currency',
@@ -89,6 +91,25 @@ function Dashboard() {
     return () => { isActive = false }
   }, [])
 
+  useScreenContext(useMemo(() => ({
+    screen: 'Overview',
+    month: new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }),
+    totals: summary ? {
+      income: summary.total_income,
+      expenses: summary.total_expenses,
+      net_balance: summary.net_balance,
+      transaction_count: summary.transaction_count,
+    } : null,
+    spending_intelligence: intelligence ? {
+      health_status: intelligence.health_status,
+      spent_so_far: intelligence.current_month_spending,
+      expected_by_today: intelligence.comparison_spending,
+      projected_month_end: intelligence.projected_month_end_spending,
+      recommendation: intelligence.recommendation,
+    } : null,
+    recent_transaction_count: transactions.length,
+  }), [summary, intelligence, transactions.length]))
+
   const cards = [
     { label: 'Total income', value: summary?.total_income, icon: ArrowDownLeft, tone: 'income', note: 'This month' },
     { label: 'Total expenses', value: summary?.total_expenses, icon: ArrowUpRight, tone: 'expense', note: 'This month' },
@@ -98,16 +119,7 @@ function Dashboard() {
 
   return (
     <div className="dashboard-layout">
-      <aside className="sidebar">
-        <div className="brand"><span className="brand-mark"><Wallet size={21} /></span><span>KharchaKlick</span></div>
-        <div className="sidebar-label">Workspace</div>
-        <Link className="sidebar-link active" to="/dashboard"><LayoutDashboard size={18} /><span>Overview</span></Link>
-        <Link className="sidebar-link" to="/transactions"><ReceiptText size={18} /><span>Transactions</span></Link>
-        <Link className="sidebar-link" to="/budgets"><PiggyBank size={18} /><span>Budgets</span></Link>
-        <Link className="sidebar-link" to="/ai-chat"><Sparkles size={18} /><span>AI Finance Chat</span></Link>
-        <a className="sidebar-link" href="#spending-intelligence"><ChartNoAxesCombined size={18} /><span>Insights</span></a>
-        <div className="sidebar-footer">Your personal finance companion.<br />More clarity, one step at a time.</div>
-      </aside>
+      <WorkspaceSidebar />
 
       <main className="dashboard-main">
         <header className="topbar">

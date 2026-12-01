@@ -210,7 +210,7 @@ def chat_with_finance_assistant(
     answer = ai_service.answer_query(
         db=db,
         user_id=current_user.id,
-        request=NaturalLanguageQueryRequest(query=contextual_query),
+        request=NaturalLanguageQueryRequest(query=contextual_query, screen_context=payload.screen_context),
     )
 
     assistant_message = AIChatMessage(

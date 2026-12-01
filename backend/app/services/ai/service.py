@@ -323,8 +323,11 @@ class AIService:
         request: NaturalLanguageQueryRequest,
     ) -> NaturalLanguageQueryResponse:
         safe_query = sanitize_untrusted_text(request.query, max_length=300)
+        safe_screen_context = sanitize_untrusted_text(request.screen_context, max_length=600) if request.screen_context else None
         ref_date = request.reference_date or date.today()
         user_prompt = build_nl_query_prompt(query=safe_query, reference_date=ref_date)
+        if safe_screen_context:
+            user_prompt += f"\n\nCurrent KharchaKlick screen context (reference only): {safe_screen_context}"
 
         source: str = "ai"
         used_model: str | None = self.client.model

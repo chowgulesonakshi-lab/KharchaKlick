@@ -1,3 +1,4 @@
+import WorkspaceSidebar from '../components/WorkspaceSidebar'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -6,6 +7,7 @@ import {
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { financeApi } from '../services/api'
+import { useScreenContext } from '../context/ScreenContext'
 import './Budgets.css'
 
 const categories = ['Food', 'Transport', 'Shopping', 'Bills', 'Education', 'Entertainment', 'Health', 'Travel', 'Other']
@@ -52,6 +54,17 @@ function Budgets() {
     remaining: result.remaining + Number(budget.remaining || 0),
   }), { planned: 0, spent: 0, remaining: 0 }), [budgets])
   const overallPercent = totals.planned > 0 ? (totals.spent / totals.planned) * 100 : 0
+  useScreenContext(useMemo(() => ({
+    screen: 'Budgets',
+    selected_month: monthName(month, year),
+    totals,
+    budgets: budgets.slice(0, 8).map((budget) => ({
+      category: budget.category,
+      planned: budget.amount,
+      spent: budget.spent,
+      remaining: budget.remaining,
+    })),
+  }), [month, year, totals, budgets]))
   const initials = user?.name?.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'U'
 
   const changeMonth = (offset) => {
@@ -127,15 +140,7 @@ function Budgets() {
 
   return (
     <div className="dashboard-layout">
-      <aside className="sidebar">
-        <div className="brand"><span className="brand-mark"><Wallet size={21} /></span><span>KharchaKlick</span></div>
-        <div className="sidebar-label">Workspace</div>
-        <Link className="sidebar-link" to="/dashboard"><LayoutDashboard size={18} /><span>Overview</span></Link>
-        <Link className="sidebar-link" to="/transactions"><ReceiptText size={18} /><span>Transactions</span></Link>
-        <Link className="sidebar-link active" to="/budgets"><PiggyBank size={18} /><span>Budgets</span></Link>
-        <div className="sidebar-link" aria-disabled="true"><ChartNoAxesCombined size={18} /><span>Insights</span></div>
-        <div className="sidebar-footer">Your personal finance companion.<br />More clarity, one step at a time.</div>
-      </aside>
+      <WorkspaceSidebar />
 
       <main className="dashboard-main">
         <header className="topbar">

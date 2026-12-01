@@ -89,6 +89,7 @@ class SpendingExplanationResponse(BaseModel):
 class NaturalLanguageQueryRequest(BaseModel):
     query: str = Field(min_length=2, max_length=300)
     reference_date: date | None = None
+    screen_context: str | None = Field(default=None, max_length=600)
 
     @field_validator("query")
     @classmethod
