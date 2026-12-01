@@ -22,6 +22,7 @@ export const financeApi = {
   monthly: (params = {}) => api.get('/analytics/monthly', { params }),
   spendingIntelligence: (params = {}) => api.get('/analytics/spending-intelligence', { params }),
   categories: (params = {}) => api.get('/analytics/categories', { params }),
+  insights: (params = {}) => api.get('/analytics/insights', { params }),
   transactions: (params = {}) => api.get('/transactions/', { params }),
   createTransaction: (payload) => api.post('/transactions/', payload),
   updateTransaction: (id, payload) => api.patch(`/transactions/${id}`, payload),
