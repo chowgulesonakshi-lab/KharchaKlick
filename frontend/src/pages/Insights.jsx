@@ -12,6 +12,7 @@ import {
 } from 'recharts'
 import { useAuth } from '../context/AuthContext'
 import { financeApi } from '../services/api'
+import { useScreenContext } from '../context/ScreenContext'
 import './Insights.css'
 
 const currency = new Intl.NumberFormat('en-IN', {
@@ -107,6 +108,21 @@ function Insights() {
 
   const trend = (monthly?.history || []).map((item) => ({ ...item, monthLabel: monthLabel(item.month) }))
   const hasTransactions = Number(summary?.transaction_count || 0) > 0 || categories.length > 0
+  useScreenContext(useMemo(() => ({
+    screen: 'Insights',
+    totals: summary ? {
+      income: summary.total_income,
+      expenses: summary.total_expenses,
+      net_balance: summary.net_balance,
+    } : null,
+    category_breakdown: categories.slice(0, 6).map((item) => ({
+      category: item.category,
+      amount: item.amount,
+      percentage: item.percentage,
+    })),
+    savings_rate: insights?.savings_rate ?? null,
+    budget_alerts: insights?.budget_alerts || [],
+  }), [summary, categories, insights]))
 
   return (
     <div className="dashboard-layout">
