@@ -1,5 +1,5 @@
 import WorkspaceSidebar from '../components/WorkspaceSidebar'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowDownLeft,
@@ -19,6 +19,7 @@ import {
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { financeApi } from '../services/api'
+import { useScreenContext } from '../context/ScreenContext'
 
 const currency = new Intl.NumberFormat('en-IN', {
   style: 'currency',
@@ -95,6 +96,14 @@ function Transactions() {
   useEffect(() => {
     loadTransactions()
   }, [loadTransactions])
+
+  useScreenContext(useMemo(() => ({
+    screen: 'Transactions',
+    filters: { type: type || 'all types', category: category || 'all categories', merchant: merchant || null, date_from: dateFrom || null, date_to: dateTo || null },
+    visible_transaction_count: transactions.length,
+    matching_transaction_count: total,
+    current_page: page,
+  }), [type, category, merchant, dateFrom, dateTo, transactions.length, total, page]))
 
   const resetFilters = () => {
     setType('')
