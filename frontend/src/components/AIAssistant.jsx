@@ -91,11 +91,11 @@ export default function AIAssistant() {
   return (
     <div className="kk-ai-assistant">
       {open && (
-        <section className="kk-ai-panel" aria-label="KharchaKlick AI assistant">
+        <section className="kk-ai-panel" aria-label="Mitra finance assistant">
           <header className="kk-ai-header">
             <div className="kk-ai-brand-icon"><Sparkles size={18} /></div>
             <div className="kk-ai-heading">
-              <strong>KharchaKlick AI</strong>
+              <strong>Mitra</strong>
               <span><i /> Looking at: {screenNames[location.pathname] || 'your workspace'}</span>
             </div>
             <button type="button" className="kk-ai-icon-button" onClick={startNewChat} title="New conversation" aria-label="New conversation"><Plus size={17} /></button>
@@ -106,8 +106,8 @@ export default function AIAssistant() {
             {!messages.length && (
               <div className="kk-ai-welcome">
                 <div className="kk-ai-welcome-icon"><Bot size={24} /></div>
-                <strong>Your finance assistant is here.</strong>
-                <p>I know which KharchaKlick page you're viewing and can answer questions using your saved financial records.</p>
+                <strong>Hey! I'm Mitra.</strong>
+                <p>I'm your AI finance companion. I know which KharchaKlick page you're viewing and can help you understand your spending.</p>
                 <div className="kk-ai-suggestions">
                   {suggestions.map((item) => <button type="button" key={item} onClick={() => sendMessage(item)} disabled={sending}>{item}</button>)}
                 </div>
@@ -115,7 +115,7 @@ export default function AIAssistant() {
             )}
             {messages.map((item, index) => (
               <article className={`kk-ai-message ${item.role}`} key={index}>
-                <span>{item.role === 'user' ? 'You' : 'AI'}</span>
+                <span>{item.role === 'user' ? 'You' : 'Mitra'}</span>
                 <p>{item.content}</p>
               </article>
             ))}
@@ -129,11 +129,11 @@ export default function AIAssistant() {
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Ask about this page or your finances…"
+              placeholder="Ask Mitra about this page or your finances…"
               rows={2}
               maxLength={300}
               disabled={sending}
-              aria-label="Ask KharchaKlick AI"
+              aria-label="Ask Mitra"
             />
             <button type="submit" disabled={!draft.trim() || sending} aria-label="Send message"><Send size={17} /></button>
           </form>
@@ -145,10 +145,10 @@ export default function AIAssistant() {
         type="button"
         className={`kk-ai-launcher ${open ? 'is-open' : ''}`}
         onClick={() => setOpen((value) => !value)}
-        aria-label={open ? 'Close AI assistant' : 'Open AI assistant'}
+        aria-label={open ? 'Close Mitra' : 'Open Mitra'}
         aria-expanded={open}
       >
-        {open ? <X size={23} /> : <><Sparkles size={20} /><span>Ask AI</span></>}
+        {open ? <X size={23} /> : <><Sparkles size={20} /><span>Mitra</span></>}
       </button>
     </div>
   )
