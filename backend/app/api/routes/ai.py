@@ -82,6 +82,7 @@ def list_conversations(
         db.query(AIConversation)
         .filter(AIConversation.user_id == current_user.id)
         .order_by(AIConversation.updated_at.desc(), AIConversation.id.desc())
+        .limit(50)
         .all()
     )
 

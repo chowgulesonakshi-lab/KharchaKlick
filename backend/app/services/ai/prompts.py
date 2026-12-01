@@ -96,7 +96,7 @@ Allowed period (or null): "daily", "weekly", "monthly", "all"
 
 Output ONLY valid JSON matching:
 {{
-  "intent": "<summary | category_breakdown | list_transactions | budget_status>",
+  "intent": "<summary | category_breakdown | list_transactions | budget_status | period_comparison>",
   "category": <allowed category or null>,
   "payment_method": <allowed payment method or null>,
   "transaction_type": <"expense" | "income" | null>,
