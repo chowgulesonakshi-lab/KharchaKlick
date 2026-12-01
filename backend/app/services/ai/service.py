@@ -112,7 +112,9 @@ def _fallback_parse_query(sanitized_query: str) -> NaturalLanguageQueryPlan:
         intent = "period_comparison"
     elif any(word in lowered for word in ("budget", "limit", "overrun")):
         intent = "budget_status"
-    elif any(word in lowered for word in ("category", "categories", "breakdown", "top")):
+    elif any(word in lowered for word in ("biggest", "largest", "highest value", "most expensive")):
+        intent = "top_transactions"
+    elif any(word in lowered for word in ("category", "categories", "breakdown", "top", "most")) or "where did" in lowered:
         intent = "category_breakdown"
     elif any(word in lowered for word in ("list", "show", "recent", "transactions", "purchases")):
         intent = "list_transactions"
@@ -180,6 +182,16 @@ def _format_nl_answer(intent: str, data: dict[str, Any]) -> str:
             f"Total spending is INR {data.get('total')}. "
             f"Top category is {top['category']} at INR {top['amount']} ({top['percentage']}%)."
         )
+
+    if intent == "top_transactions":
+        items = data.get("transactions", [])
+        if not items:
+            return "No matching expenses were found for the selected period."
+        highlights = "; ".join(
+            f"{item['description']} ({item['category']}): INR {item['amount']}"
+            for item in items[:5]
+        )
+        return f"Your largest recorded expenses are: {highlights}."
 
     if intent == "list_transactions":
         count = data.get("total_matching_count", 0)

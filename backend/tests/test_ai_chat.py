@@ -178,3 +178,40 @@ def test_fallback_chat_supports_deterministic_monthly_comparison(client):
         assert "100.0% higher" in result.answer
     finally:
         db.close()
+
+
+
+def test_fallback_chat_returns_largest_expenses_in_amount_order(client):
+    register_and_login(client, "Largest User", "largest-chat@example.com")
+    db = TestingSessionLocal()
+    try:
+        user = db.query(User).filter(User.email == "largest-chat@example.com").first()
+        assert user is not None
+        db.add_all([
+            Transaction(
+                user_id=user.id, amount=Decimal("45.00"), description="Small snack",
+                category="Food", payment_method="UPI", transaction_type="expense",
+                transaction_date=datetime(2026, 12, 1),
+            ),
+            Transaction(
+                user_id=user.id, amount=Decimal("950.00"), description="Large grocery bill",
+                category="Food", payment_method="UPI", transaction_type="expense",
+                transaction_date=datetime(2026, 12, 2),
+            ),
+        ])
+        db.commit()
+
+        service = AIService(client=OllamaClient(enabled=False))
+        result = service.answer_query(
+            db=db,
+            user_id=user.id,
+            request=NaturalLanguageQueryRequest(
+                query="What are my biggest expenses?",
+                reference_date=date(2026, 12, 2),
+            ),
+        )
+        assert result.intent == "top_transactions"
+        assert result.data["transactions"][0]["description"] == "Large grocery bill"
+        assert "INR 950.00" in result.answer
+    finally:
+        db.close()

@@ -323,6 +323,38 @@ def execute_safe_query_plan(
             },
         }
 
+    if plan.intent == "top_transactions":
+        tx_filters = [*base_filters, Transaction.transaction_type == (plan.transaction_type or "expense")]
+        tx_rows = (
+            db.query(Transaction)
+            .filter(*tx_filters)
+            .order_by(Transaction.amount.desc(), Transaction.transaction_date.desc(), Transaction.id.desc())
+            .limit(5)
+            .all()
+        )
+        total_matching = db.query(func.count(Transaction.id)).filter(*tx_filters).scalar() or 0
+        total_sum = to_decimal(
+            db.query(func.coalesce(func.sum(Transaction.amount), 0)).filter(*tx_filters).scalar()
+        )
+        items = [
+            {
+                "id": tx.id,
+                "amount": str(tx.amount),
+                "description": sanitize_untrusted_text(tx.description, max_length=120),
+                "category": tx.category,
+                "transaction_date": tx.transaction_date.isoformat(),
+            }
+            for tx in tx_rows
+        ]
+        return {
+            "filters_applied": filters_applied,
+            "data": {
+                "total_matching_count": total_matching,
+                "total_amount": str(total_sum),
+                "transactions": items,
+            },
+        }
+
     if plan.intent == "list_transactions":
         tx_filters = list(base_filters)
         if plan.transaction_type is not None:
