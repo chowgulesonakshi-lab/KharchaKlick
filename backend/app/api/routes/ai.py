@@ -196,7 +196,7 @@ def chat_with_finance_assistant(
             f"User question: {payload.message}"
         )
     if prior_user_message is not None:
-        prefix = f"Previous question: {prior_user_message.content[:400]}. "
+        prefix = f"Previous question: {prior_user_message.content[:250]}. "
         contextual_query = f"{prefix}{contextual_query}"
     contextual_query = contextual_query[:1200]
 
