@@ -4,7 +4,6 @@ import {
   LayoutDashboard,
   PiggyBank,
   ReceiptText,
-  Sparkles,
   Wallet,
 } from 'lucide-react'
 
@@ -13,7 +12,6 @@ const links = [
   { to: '/transactions', label: 'Transactions', icon: ReceiptText },
   { to: '/budgets', label: 'Budgets', icon: PiggyBank },
   { to: '/insights', label: 'Insights', icon: ChartNoAxesCombined },
-  { to: '/ai-chat', label: 'AI Finance Chat', icon: Sparkles },
 ]
 
 export function WorkspaceNav() {
