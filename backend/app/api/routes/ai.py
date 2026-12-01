@@ -190,9 +190,12 @@ def chat_with_finance_assistant(
     # "what about food?" retain the earlier period without trusting client history.
     contextual_query = payload.message
     if prior_user_message is not None:
-        prior_text = prior_user_message.content[:120]
-        contextual_query = f"Previous question: {prior_text}. Current question: {payload.message}"
-    contextual_query = contextual_query[:300]
+        prefix = "Previous question: "
+        suffix = f". Current question: {payload.message}"
+        available = max(0, 300 - len(prefix) - len(suffix))
+        if available:
+            prior_text = prior_user_message.content[:available]
+            contextual_query = f"{prefix}{prior_text}{suffix}"
 
     user_message = AIChatMessage(
         conversation_id=conversation.id,

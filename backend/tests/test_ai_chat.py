@@ -1,4 +1,5 @@
-from datetime import datetime
+from datetime import date, datetime
+from decimal import Decimal
 
 import pytest
 from fastapi.testclient import TestClient
@@ -9,8 +10,11 @@ from sqlalchemy.pool import StaticPool
 from app.api.routes.ai import get_ai_service
 from app.core.database import Base, get_db
 from app.main import app
-from app.schemas.ai import NaturalLanguageQueryResponse
+from app.models.transaction import Transaction
+from app.models.user import User
+from app.schemas.ai import NaturalLanguageQueryRequest, NaturalLanguageQueryResponse
 from app.services.ai.client import OllamaClient
+from app.services.ai.service import AIService
 
 test_engine = create_engine(
     "sqlite://",
@@ -135,3 +139,42 @@ def test_user_can_delete_own_conversation(client):
     deleted = client.delete(f"/ai/conversations/{conversation_id}", headers=headers)
     assert deleted.status_code == 204
     assert client.get(f"/ai/conversations/{conversation_id}", headers=headers).status_code == 404
+
+
+
+def test_fallback_chat_supports_deterministic_monthly_comparison(client):
+    headers = register_and_login(client, "Compare User", "compare-chat@example.com")
+    db = TestingSessionLocal()
+    try:
+        user = db.query(User).filter(User.email == "compare-chat@example.com").first()
+        assert user is not None
+        db.add_all([
+            Transaction(
+                user_id=user.id, amount=Decimal("100.00"), description="Previous month",
+                category="Food", payment_method="UPI", transaction_type="expense",
+                transaction_date=datetime(2026, 11, 10),
+            ),
+            Transaction(
+                user_id=user.id, amount=Decimal("200.00"), description="Current month",
+                category="Food", payment_method="UPI", transaction_type="expense",
+                transaction_date=datetime(2026, 12, 1),
+            ),
+        ])
+        db.commit()
+
+        service = AIService(client=OllamaClient(enabled=False))
+        result = service.answer_query(
+            db=db,
+            user_id=user.id,
+            request=NaturalLanguageQueryRequest(
+                query="Compare this month with last month",
+                reference_date=date(2026, 12, 1),
+            ),
+        )
+        assert result.intent == "period_comparison"
+        assert result.data["current_expenses"] == "200.00"
+        assert result.data["previous_expenses"] == "100.00"
+        assert result.data["expense_change_percentage"] == 100.0
+        assert "100.0% higher" in result.answer
+    finally:
+        db.close()
