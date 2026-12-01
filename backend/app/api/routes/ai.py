@@ -190,15 +190,13 @@ def chat_with_finance_assistant(
     # Carry the most recent user question into follow-ups so references such as
     # "what about food?" retain the earlier period without trusting client history.
     contextual_query = payload.message
-    if payload.screen_context:
-        contextual_query = (
-            f"Current screen context: {payload.screen_context}. "
-            f"User question: {payload.message}"
-        )
     if prior_user_message is not None:
-        prefix = f"Previous question: {prior_user_message.content[:250]}. "
-        contextual_query = f"{prefix}{contextual_query}"
-    contextual_query = contextual_query[:1200]
+        prefix = "Previous question: "
+        suffix = f". Current question: {payload.message}"
+        available = max(0, 300 - len(prefix) - len(suffix))
+        if available:
+            prior_text = prior_user_message.content[:available]
+            contextual_query = f"{prefix}{prior_text}{suffix}"
 
     user_message = AIChatMessage(
         conversation_id=conversation.id,
@@ -212,7 +210,7 @@ def chat_with_finance_assistant(
     answer = ai_service.answer_query(
         db=db,
         user_id=current_user.id,
-        request=NaturalLanguageQueryRequest(query=contextual_query),
+        request=NaturalLanguageQueryRequest(query=contextual_query, screen_context=payload.screen_context),
     )
 
     assistant_message = AIChatMessage(
