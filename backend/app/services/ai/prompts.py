@@ -87,6 +87,8 @@ Allowed intents:
 - "category_breakdown": spending broken down by category
 - "list_transactions": list matching recent transactions
 - "budget_status": budget limits, spending, and overruns
+- "period_comparison": compare current month with previous month
+- "top_transactions": return the five largest matching transactions
 
 Allowed categories (or null): {ALLOWED_CATEGORIES}
 Allowed payment methods (or null): {ALLOWED_PAYMENT_METHODS}
@@ -95,7 +97,7 @@ Allowed period (or null): "daily", "weekly", "monthly", "all"
 
 Output ONLY valid JSON matching:
 {{
-  "intent": "<summary | category_breakdown | list_transactions | budget_status>",
+  "intent": "<summary | category_breakdown | list_transactions | budget_status | period_comparison | top_transactions>",
   "category": <allowed category or null>,
   "payment_method": <allowed payment method or null>,
   "transaction_type": <"expense" | "income" | null>,

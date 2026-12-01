@@ -178,6 +178,72 @@ def execute_safe_query_plan(
     if plan.payment_method is not None:
         base_filters.append(Transaction.payment_method == plan.payment_method)
 
+    if plan.intent == "period_comparison":
+        ref = reference_date or date.today()
+        current_start, current_end = get_month_range(ref.year, ref.month)
+        if ref.month == 1:
+            previous_year, previous_month = ref.year - 1, 12
+        else:
+            previous_year, previous_month = ref.year, ref.month - 1
+        previous_start, previous_end = get_month_range(previous_year, previous_month)
+
+        def period_totals(start: datetime, end: datetime) -> tuple[Decimal, Decimal]:
+            period_filters = [
+                Transaction.user_id == user_id,
+                Transaction.transaction_date >= start,
+                Transaction.transaction_date <= end,
+            ]
+            if plan.category is not None:
+                period_filters.append(Transaction.category == plan.category)
+            if plan.payment_method is not None:
+                period_filters.append(Transaction.payment_method == plan.payment_method)
+            income_value = to_decimal(
+                db.query(func.coalesce(func.sum(Transaction.amount), 0))
+                .filter(*period_filters, Transaction.transaction_type == "income")
+                .scalar()
+            )
+            expense_value = to_decimal(
+                db.query(func.coalesce(func.sum(Transaction.amount), 0))
+                .filter(*period_filters, Transaction.transaction_type == "expense")
+                .scalar()
+            )
+            if plan.transaction_type == "income":
+                expense_value = Decimal("0.00")
+            elif plan.transaction_type == "expense":
+                income_value = Decimal("0.00")
+            return income_value, expense_value
+
+        current_income, current_expenses = period_totals(current_start, current_end)
+        previous_income, previous_expenses = period_totals(previous_start, previous_end)
+        expense_delta = (current_expenses - previous_expenses).quantize(Decimal("0.01"))
+        income_delta = (current_income - previous_income).quantize(Decimal("0.01"))
+        expense_pct = (
+            round(float((expense_delta / previous_expenses) * 100), 2)
+            if previous_expenses > 0 else None
+        )
+        income_pct = (
+            round(float((income_delta / previous_income) * 100), 2)
+            if previous_income > 0 else None
+        )
+        return {
+            "filters_applied": {
+                **filters_applied,
+                "comparison": "current_month_vs_previous_month",
+            },
+            "data": {
+                "current_period": f"{ref.year:04d}-{ref.month:02d}",
+                "previous_period": f"{previous_year:04d}-{previous_month:02d}",
+                "current_income": str(current_income),
+                "previous_income": str(previous_income),
+                "income_change_amount": str(income_delta),
+                "income_change_percentage": income_pct,
+                "current_expenses": str(current_expenses),
+                "previous_expenses": str(previous_expenses),
+                "expense_change_amount": str(expense_delta),
+                "expense_change_percentage": expense_pct,
+            },
+        }
+
     if plan.intent == "budget_status":
         ref = reference_date or eff_end or eff_start or date.today()
         month_start, month_end = get_month_range(ref.year, ref.month)
@@ -254,6 +320,38 @@ def execute_safe_query_plan(
             "data": {
                 "total": str(total),
                 "categories": breakdown,
+            },
+        }
+
+    if plan.intent == "top_transactions":
+        tx_filters = [*base_filters, Transaction.transaction_type == (plan.transaction_type or "expense")]
+        tx_rows = (
+            db.query(Transaction)
+            .filter(*tx_filters)
+            .order_by(Transaction.amount.desc(), Transaction.transaction_date.desc(), Transaction.id.desc())
+            .limit(5)
+            .all()
+        )
+        total_matching = db.query(func.count(Transaction.id)).filter(*tx_filters).scalar() or 0
+        total_sum = to_decimal(
+            db.query(func.coalesce(func.sum(Transaction.amount), 0)).filter(*tx_filters).scalar()
+        )
+        items = [
+            {
+                "id": tx.id,
+                "amount": str(tx.amount),
+                "description": sanitize_untrusted_text(tx.description, max_length=120),
+                "category": tx.category,
+                "transaction_date": tx.transaction_date.isoformat(),
+            }
+            for tx in tx_rows
+        ]
+        return {
+            "filters_applied": filters_applied,
+            "data": {
+                "total_matching_count": total_matching,
+                "total_amount": str(total_sum),
+                "transactions": items,
             },
         }
 
