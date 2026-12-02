@@ -352,12 +352,15 @@ class AIService:
         )
         metrics: DeterministicSpendingMetrics = context["metrics"]
         categories = context.get("categories", [])[:5]
+        category_summary = ", ".join(
+            "{} INR {}".format(item["category"], item["amount"]) for item in categories
+        ) or "none recorded"
         finance_context = (
             f"Current month ({context['period']}) verified data: "
             f"income INR {metrics.total_income}; expenses INR {metrics.total_expenses}; "
             f"net balance INR {metrics.net_balance}; "
             f"transaction count {metrics.transaction_count}. "
-            f"Top categories: {', '.join(f\"{item['category']} INR {item['amount']}\" for item in categories) or 'none recorded'}."
+            f"Top categories: {category_summary}."
         )
         system_prompt = (
             "You are Mitra, the friendly, practical personal-finance companion inside KharchaKlick. "
