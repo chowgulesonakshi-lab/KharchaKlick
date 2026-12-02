@@ -460,7 +460,7 @@ class AIService:
                 for item in history[-8:]
                 if item.get("role") in {"user", "assistant"} and isinstance(item.get("content"), str)
             )
-        messages.append({"role": "user", "content": safe_message))
+        messages.append({"role": "user", "content": safe_message})
 
         try:
             answer = self.client.generate_text(messages, operation="mitra_conversation")
