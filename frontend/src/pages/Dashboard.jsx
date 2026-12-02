@@ -27,6 +27,7 @@ import {
 } from 'recharts'
 import { useAuth } from '../context/AuthContext'
 import { financeApi } from '../services/api'
+import MitraChatWidget from '../components/MitraChatWidget'
 
 const currency = new Intl.NumberFormat('en-IN', {
   style: 'currency',
@@ -104,7 +105,6 @@ function Dashboard() {
         <Link className="sidebar-link active" to="/dashboard"><LayoutDashboard size={18} /><span>Overview</span></Link>
         <Link className="sidebar-link" to="/transactions"><ReceiptText size={18} /><span>Transactions</span></Link>
         <Link className="sidebar-link" to="/budgets"><PiggyBank size={18} /><span>Budgets</span></Link>
-        <Link className="sidebar-link" to="/ai-chat"><Sparkles size={18} /><span>AI Finance Chat</span></Link>
         <a className="sidebar-link" href="#spending-intelligence"><ChartNoAxesCombined size={18} /><span>Insights</span></a>
         <div className="sidebar-footer">Your personal finance companion.<br />More clarity, one step at a time.</div>
       </aside>
@@ -249,6 +249,7 @@ function Dashboard() {
           </div>
         </section>
       </main>
+      <MitraChatWidget />
     </div>
   )
 }
