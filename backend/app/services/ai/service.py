@@ -328,6 +328,35 @@ class AIService:
         )
         return any(term in lowered for term in indicators)
 
+    @staticmethod
+    def _is_greeting(message: str) -> bool:
+        normalized = message.lower().strip(" .,!?")
+        return normalized in {"hi", "hello", "hey", "hi mitra", "hello mitra", "hey mitra", "good morning", "good afternoon", "good evening"}
+
+    @staticmethod
+    def _is_capabilities_question(message: str) -> bool:
+        lowered = message.lower()
+        return any(phrase in lowered for phrase in (
+            "what can you help", "what can you do", "how can you help",
+            "what do you do", "your features", "what are your features",
+        ))
+
+    @staticmethod
+    def _is_spending_analysis_request(message: str) -> bool:
+        lowered = message.lower()
+        return any(phrase in lowered for phrase in (
+            "analyse my spending", "analyze my spending", "spending habits",
+            "analyse my expenses", "analyze my expenses", "spending pattern",
+            "spending patterns", "where am i spending",
+        ))
+
+    @staticmethod
+    def _is_savings_goal_request(message: str) -> bool:
+        lowered = message.lower()
+        return any(word in lowered for word in ("save", "saving", "savings")) and any(
+            word in lowered for word in ("month", "monthly", "every month", "goal", "₹", "rs", "inr")
+        )
+
     def chat_response(
         self,
         db: Session,
@@ -335,8 +364,28 @@ class AIService:
         message: str,
         history: list[dict[str, str]] | None = None,
     ) -> NaturalLanguageQueryResponse:
-        """Answer conversationally while keeping recorded financial figures deterministic."""
+        """Answer naturally, routing financial facts through deterministic data access."""
         safe_message = sanitize_untrusted_text(message, max_length=300)
+        if self._is_greeting(safe_message):
+            return NaturalLanguageQueryResponse(
+                query=safe_message,
+                intent="conversation",
+                filters_applied={},
+                answer="Hi! I'm Mitra, your KharchaKlick money companion. I can help you understand your spending, track budgets, find saving opportunities, compare months, and answer questions about your recorded transactions. What would you like to explore?",
+                data={},
+                source="fallback",
+                model=None,
+            )
+        if self._is_capabilities_question(safe_message):
+            return NaturalLanguageQueryResponse(
+                query=safe_message,
+                intent="conversation",
+                filters_applied={},
+                answer="I can summarise your income and expenses, break spending down by category, spot patterns, check budgets, compare months, find large or recent transactions, and help build a realistic savings plan. Ask me about your KharchaKlick records or a money goal.",
+                data={},
+                source="fallback",
+                model=None,
+            )
         if self._is_financial_data_lookup(safe_message):
             return self.answer_query(
                 db=db,
@@ -352,25 +401,57 @@ class AIService:
         )
         metrics: DeterministicSpendingMetrics = context["metrics"]
         categories = context.get("categories", [])[:5]
-        category_summary = ", ".join(
-            "{} INR {}".format(item["category"], item["amount"]) for item in categories
-        ) or "none recorded"
+        category_summary = "\n".join(
+            f"- {item['category']}: INR {item['amount']} "
+            f"({item['percentage']}% of recorded expenses; {item['transaction_count']} transactions)"
+            for item in categories
+        ) or "- No expense categories recorded"
+
+        if self._is_spending_analysis_request(safe_message):
+            task_prompt = (
+                "Analyse the user's recorded spending for the current calendar month. "
+                "Identify the largest category and its share, distinguish observations from suggestions, "
+                "and give at most three specific practical actions. Do not call a category excessive or "
+                "significant without a meaningful comparison. If there is too little history, say so. "
+                "Do not invent trends: this context contains one month's data, not historical patterns. "
+                "Do not repeat generic advice. Keep the answer under 180 words.\n\n"
+            )
+        elif self._is_savings_goal_request(safe_message):
+            task_prompt = (
+                "Help the user evaluate their stated monthly savings goal. First calculate whether the "
+                "goal can be supported by the recorded monthly income and expenses. Do not assume income "
+                "that is not recorded. If recorded income is zero or missing, explicitly say that no "
+                "income is recorded for this month and ask what monthly amount is available to save; do "
+                "not claim the user has no income. If the target exceeds the current recorded net balance, "
+                "say so clearly and do not pretend small expense cuts can cover the gap. Offer only "
+                "proportionate ideas grounded in the category breakdown. Give a short calculation and "
+                "one focused follow-up if essential information is missing. Keep under 180 words.\n\n"
+            )
+        else:
+            task_prompt = (
+                "Answer the user's actual question directly. Use the financial context only if relevant. "
+                "Do not volunteer a spending summary when the user did not ask for one. Keep the answer "
+                "concise (under 120 words), and ask at most one focused follow-up.\n\n"
+            )
+
         finance_context = (
-            f"Current month ({context['period']}) verified data: "
-            f"income INR {metrics.total_income}; expenses INR {metrics.total_expenses}; "
-            f"net balance INR {metrics.net_balance}; "
-            f"transaction count {metrics.transaction_count}. "
-            f"Top categories: {category_summary}."
+            f"Verified records for current month ({context['period']}):\n"
+            f"- Recorded income: INR {metrics.total_income}\n"
+            f"- Recorded expenses: INR {metrics.total_expenses}\n"
+            f"- Net balance (recorded income minus recorded expenses): INR {metrics.net_balance}\n"
+            f"- Transaction count: {metrics.transaction_count}\n"
+            f"- Expense categories:\n{category_summary}\n"
+            f"- Budget overruns: {', '.join(metrics.budget_overruns) if metrics.budget_overruns else 'none recorded'}"
         )
         system_prompt = (
-            "You are Mitra, the friendly, practical personal-finance companion inside KharchaKlick. "
-            "Speak naturally and answer the user's actual question; do not turn greetings or general "
-            "questions into financial summaries. Be concise, warm, and useful. You may help with "
-            "budgeting, saving habits, and general financial education. The verified financial context "
-            "below belongs to the signed-in user: use it only when relevant. Never invent transactions, "
-            "amounts, categories, or account details. If a requested exact figure is not in the context, "
-            "say so and ask a focused follow-up. Do not claim to remember personal facts outside this "
-            "conversation.\n\n" + finance_context
+            "You are Mitra, the practical and friendly personal-finance companion inside KharchaKlick. "
+            "Answer the user's latest message, not a different question. The financial figures below are "
+            "verified database aggregates for the signed-in user; never change, extrapolate, or invent "
+            "them. The recorded net balance is not necessarily disposable income. A missing or zero "
+            "recorded income value does not prove the user has no income. Do not claim multi-month trends "
+            "from one month of data. Avoid filler, repeated tips, unsolicited summaries, and unfinished "
+            "sentences. Use Indian rupees (₹), clear arithmetic, and plain language.\n\n"
+            + task_prompt + finance_context
         )
         messages = [{"role": "system", "content": system_prompt}]
         if history:
@@ -379,7 +460,7 @@ class AIService:
                 for item in history[-8:]
                 if item.get("role") in {"user", "assistant"} and isinstance(item.get("content"), str)
             )
-        messages.append({"role": "user", "content": safe_message})
+        messages.append({"role": "user", "content": safe_message))
 
         try:
             answer = self.client.generate_text(messages, operation="mitra_conversation")
@@ -387,7 +468,25 @@ class AIService:
             used_model: str | None = self.client.model
         except AIServiceError as exc:
             logger.warning("Mitra conversation fallback: reason=%s", type(exc).__name__)
-            answer = "I'm having trouble reaching my AI service right now. Please try again in a moment."
+            if self._is_spending_analysis_request(safe_message):
+                answer = (
+                    f"For the current month, recorded expenses are ₹{metrics.total_expenses} "
+                    f"across {metrics.transaction_count} transactions. Category breakdown: "
+                    + (", ".join(
+                        f"{item['category']} ₹{item['amount']} ({item['percentage']}%)"
+                        for item in categories
+                    ) or "no expenses recorded")
+                    + ". I can't generate deeper AI commentary right now."
+                )
+            elif self._is_savings_goal_request(safe_message):
+                answer = (
+                    f"This month, KharchaKlick records income of ₹{metrics.total_income}, "
+                    f"expenses of ₹{metrics.total_expenses}, and a net balance of ₹{metrics.net_balance}. "
+                    "I can't verify whether the savings target is affordable without your intended "
+                    "monthly saving amount and any income not recorded here."
+                )
+            else:
+                answer = "I'm having trouble reaching my AI service right now. Please try again in a moment."
             source = "fallback"
             used_model = None
 
@@ -396,7 +495,14 @@ class AIService:
             intent="conversation",
             filters_applied={},
             answer=sanitize_untrusted_text(answer, max_length=2000),
-            data={"period": context["period"], "transaction_count": metrics.transaction_count},
+            data={
+                "period": context["period"],
+                "transaction_count": metrics.transaction_count,
+                "total_income": str(metrics.total_income),
+                "total_expenses": str(metrics.total_expenses),
+                "net_balance": str(metrics.net_balance),
+                "categories": categories,
+            },
             source=source,  # type: ignore[arg-type]
             model=used_model,
         )
