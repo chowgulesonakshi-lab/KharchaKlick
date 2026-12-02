@@ -316,6 +316,88 @@ class AIService:
                 model=None,
             )
 
+    @staticmethod
+    def _is_financial_data_lookup(message: str) -> bool:
+        """Route requests for the user's recorded figures through deterministic queries."""
+        lowered = message.lower()
+        indicators = (
+            "how much", "how many", "total ", "spent", "spending", "expenses",
+            "expense", "income", "net balance", "transactions", "transaction",
+            "category breakdown", "top category", "budget status", "over budget",
+            "compare", "last month", "this month", "where did my",
+        )
+        return any(term in lowered for term in indicators)
+
+    def chat_response(
+        self,
+        db: Session,
+        user_id: int,
+        message: str,
+        history: list[dict[str, str]] | None = None,
+    ) -> NaturalLanguageQueryResponse:
+        """Answer conversationally while keeping recorded financial figures deterministic."""
+        safe_message = sanitize_untrusted_text(message, max_length=300)
+        if self._is_financial_data_lookup(safe_message):
+            return self.answer_query(
+                db=db,
+                user_id=user_id,
+                request=NaturalLanguageQueryRequest(query=safe_message),
+            )
+
+        context = get_user_spending_context(
+            db=db,
+            user_id=user_id,
+            period="monthly",
+            reference_date=date.today(),
+        )
+        metrics: DeterministicSpendingMetrics = context["metrics"]
+        categories = context.get("categories", [])[:5]
+        finance_context = (
+            f"Current month ({context['period']}) verified data: "
+            f"income INR {metrics.total_income}; expenses INR {metrics.total_expenses}; "
+            f"net balance INR {metrics.net_balance}; "
+            f"transaction count {metrics.transaction_count}. "
+            f"Top categories: {', '.join(f\"{item['category']} INR {item['amount']}\" for item in categories) or 'none recorded'}."
+        )
+        system_prompt = (
+            "You are Mitra, the friendly, practical personal-finance companion inside KharchaKlick. "
+            "Speak naturally and answer the user's actual question; do not turn greetings or general "
+            "questions into financial summaries. Be concise, warm, and useful. You may help with "
+            "budgeting, saving habits, and general financial education. The verified financial context "
+            "below belongs to the signed-in user: use it only when relevant. Never invent transactions, "
+            "amounts, categories, or account details. If a requested exact figure is not in the context, "
+            "say so and ask a focused follow-up. Do not claim to remember personal facts outside this "
+            "conversation.\n\n" + finance_context
+        )
+        messages = [{"role": "system", "content": system_prompt}]
+        if history:
+            messages.extend(
+                {"role": item["role"], "content": sanitize_untrusted_text(item["content"], max_length=1000)}
+                for item in history[-8:]
+                if item.get("role") in {"user", "assistant"} and isinstance(item.get("content"), str)
+            )
+        messages.append({"role": "user", "content": safe_message})
+
+        try:
+            answer = self.client.generate_text(messages, operation="mitra_conversation")
+            source: str = "ai"
+            used_model: str | None = self.client.model
+        except AIServiceError as exc:
+            logger.warning("Mitra conversation fallback: reason=%s", type(exc).__name__)
+            answer = "I'm having trouble reaching my AI service right now. Please try again in a moment."
+            source = "fallback"
+            used_model = None
+
+        return NaturalLanguageQueryResponse(
+            query=safe_message,
+            intent="conversation",
+            filters_applied={},
+            answer=sanitize_untrusted_text(answer, max_length=2000),
+            data={"period": context["period"], "transaction_count": metrics.transaction_count},
+            source=source,  # type: ignore[arg-type]
+            model=used_model,
+        )
+
     def answer_query(
         self,
         db: Session,
