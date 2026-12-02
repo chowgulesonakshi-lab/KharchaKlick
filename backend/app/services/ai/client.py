@@ -170,7 +170,7 @@ class OllamaClient:
             "stream": False,
             "options": {
                 "temperature": max(self.temperature, 0.3),
-                "num_predict": 256,
+                "num_predict": 512,
             },
             "keep_alive": "5m",
         }
