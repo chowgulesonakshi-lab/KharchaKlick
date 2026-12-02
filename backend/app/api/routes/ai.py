@@ -207,10 +207,26 @@ def chat_with_finance_assistant(
     db.add(user_message)
     db.flush()
 
-    answer = ai_service.answer_query(
+    history_rows = (
+        db.query(AIChatMessage)
+        .filter(
+            AIChatMessage.conversation_id == conversation.id,
+            AIChatMessage.user_id == current_user.id,
+            AIChatMessage.id != user_message.id,
+        )
+        .order_by(AIChatMessage.created_at.desc(), AIChatMessage.id.desc())
+        .limit(8)
+        .all()
+    )
+    history = [
+        {"role": item.role, "content": item.content}
+        for item in reversed(history_rows)
+    ]
+    answer = ai_service.chat_response(
         db=db,
         user_id=current_user.id,
-        request=NaturalLanguageQueryRequest(query=contextual_query),
+        message=payload.message,
+        history=history,
     )
 
     assistant_message = AIChatMessage(
