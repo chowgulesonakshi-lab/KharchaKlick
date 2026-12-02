@@ -386,7 +386,7 @@ class AIService:
                 source="fallback",
                 model=None,
             )
-        if self._is_financial_data_lookup(safe_message):
+        if self._is_financial_data_lookup(safe_message) and not self._is_spending_analysis_request(safe_message):
             return self.answer_query(
                 db=db,
                 user_id=user_id,
