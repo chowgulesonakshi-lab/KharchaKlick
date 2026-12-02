@@ -155,6 +155,65 @@ class OllamaClient:
             if should_close:
                 client.close()
 
+    def generate_text(
+        self,
+        messages: list[dict[str, str]],
+        operation: str = "chat_response",
+    ) -> str:
+        """Generate a natural-language assistant reply from a bounded chat history."""
+        if not self.enabled:
+            raise AIServiceDisabledError("AI integration is disabled by configuration.")
+
+        payload = {
+            "model": self.model,
+            "messages": messages[-12:],
+            "stream": False,
+            "options": {
+                "temperature": max(self.temperature, 0.3),
+                "num_predict": 256,
+            },
+            "keep_alive": "5m",
+        }
+        last_error: AIServiceError | None = None
+        for attempt in range(1, self.max_retries + 2):
+            started = time.monotonic()
+            client, should_close = self._get_client(timeout=self.timeout_seconds)
+            try:
+                response = client.post(
+                    f"{self.base_url}/api/chat",
+                    json=payload,
+                    timeout=self.timeout_seconds,
+                )
+                if response.status_code == 404:
+                    raise AIModelUnavailableError(f"Requested model '{self.model}' was not found on Ollama.")
+                if response.status_code >= 500:
+                    raise AIConnectionError(f"Ollama server returned HTTP {response.status_code}.")
+                if response.status_code >= 400:
+                    raise AIInvalidResponseError(f"Ollama rejected request with HTTP {response.status_code}.")
+                body = response.json()
+                message = body.get("message") if isinstance(body, dict) else None
+                content = message.get("content") if isinstance(message, dict) else None
+                if not isinstance(content, str) or not content.strip():
+                    raise AIInvalidResponseError("Ollama response omitted message.content.")
+                logger.info(
+                    "AI chat succeeded: operation=%s model=%s attempt=%d duration_ms=%.1f",
+                    operation, self.model, attempt, (time.monotonic() - started) * 1000,
+                )
+                return content.strip()
+            except (AIModelUnavailableError, AIInvalidResponseError):
+                raise
+            except httpx.TimeoutException as exc:
+                last_error = AITimeoutError("Ollama chat request timed out.")
+            except (httpx.HTTPError, AIConnectionError) as exc:
+                last_error = AIConnectionError("Unable to reach Ollama service.")
+            finally:
+                if should_close:
+                    client.close()
+            if attempt <= self.max_retries and self.retry_backoff_seconds > 0:
+                time.sleep(self.retry_backoff_seconds * attempt)
+        assert last_error is not None
+        raise last_error
+
     def generate_structured(
         self,
         system_prompt: str,
