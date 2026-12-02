@@ -539,6 +539,8 @@ class AIService:
             reference_date=ref_date,
         )
         answer = _format_nl_answer(plan.intent, query_result["data"])
+        if plan.intent == "summary" and plan.period == "monthly":
+            answer = f"For {ref_date.strftime('%B %Y')}, {answer}"
 
         return NaturalLanguageQueryResponse(
             query=safe_query,
