@@ -321,10 +321,10 @@ class AIService:
         """Route requests for the user's recorded figures through deterministic queries."""
         lowered = message.lower()
         indicators = (
-            "how much", "how many", "total ", "spent", "spending", "expenses",
-            "expense", "income", "net balance", "transactions", "transaction",
-            "category breakdown", "top category", "budget status", "over budget",
-            "compare", "last month", "this month", "where did my",
+            "how much", "how many", "total ", "spent", "income", "net balance",
+            "transactions", "transaction", "category breakdown", "top category",
+            "budget status", "over budget", "compare", "last month", "this month",
+            "where did my", "what are my expenses", "show my expenses",
         )
         return any(term in lowered for term in indicators)
 
