@@ -72,6 +72,20 @@ class FakeAIService:
             model=None,
         )
 
+    def chat_response(self, db, user_id, message, history=None):
+        previous_messages = [
+            item["content"]
+            for item in (history or [])
+            if item.get("role") == "user"
+        ]
+        combined_query = " ".join(previous_messages + [message])
+
+        return self.answer_query(
+            db=db,
+            user_id=user_id,
+            request=NaturalLanguageQueryRequest(query=combined_query),
+        )
+
 
 def test_chat_persists_conversation_and_messages(client):
     headers = register_and_login(client, "Chat User", "chat-user@example.com")
