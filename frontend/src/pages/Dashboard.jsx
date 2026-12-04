@@ -27,7 +27,6 @@ import {
 } from 'recharts'
 import { useAuth } from '../context/AuthContext'
 import { financeApi } from '../services/api'
-import MitraChatWidget from '../components/MitraChatWidget'
 
 const currency = new Intl.NumberFormat('en-IN', {
   style: 'currency',
@@ -299,7 +298,6 @@ function Dashboard() {
           </div>
         </section>
       </main>
-      <MitraChatWidget />
     </div>
   )
 }
