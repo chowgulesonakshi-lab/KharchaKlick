@@ -26,7 +26,7 @@ const compactCurrency = (value) => {
 }
 const monthLabel = (value) => {
   const [year, month] = value.split('-').map(Number)
-  return new Date(year, month - 1, 1).toLocaleDateString('en-IN', { month: 'short' })
+  return new Date(year, month - 1, 1).toLocaleDateString('en-IN', { month: 'short', year: '2-digit' })
 }
 const currentMonthRange = () => {
   const now = new Date()
@@ -82,7 +82,7 @@ function Insights() {
     net: Number(item.net || 0),
   })), [trend])
 
-  const categoryData = categories?.categories || []
+  const categoryData = (categories?.categories || []).map((item) => ({ ...item, amount: Number(item.amount || 0) }))
   const expenseChange = Number(trend?.expense_change_amount || 0)
   const expenseChangePct = trend?.expense_change_percentage
   const savingRate = insights?.savings_rate
