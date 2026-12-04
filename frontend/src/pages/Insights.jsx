@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  AlertTriangle, ArrowDownRight, ArrowUpRight, ChartNoAxesCombined,
+  AlertTriangle, ArrowUpRight, ChartNoAxesCombined,
   LayoutDashboard, Lightbulb, LogOut, PiggyBank, ReceiptText, Sparkles, Wallet,
 } from 'lucide-react'
 import {
