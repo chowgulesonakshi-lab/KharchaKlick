@@ -178,7 +178,6 @@ python -m pytest backend/tests -v
 
 ## Roadmap
 
-- AI-assisted explanations for changes in spending patterns.
 - Personalized suggestions based on transaction history.
 - Natural-language queries such as: *"How much did I spend on food over the last three months?"*
 
@@ -220,3 +219,15 @@ Authenticated users can start and revisit saved finance conversations through th
 Chat uses the existing AI query planner and allow-listed, user-scoped financial queries. The model interprets the question; financial totals are calculated by the backend. Conversation history is loaded server-side and is never accepted as authoritative client context. Ollama downtime uses the existing deterministic query fallback.
 
 Conversation tables are created by the application's existing SQLAlchemy metadata startup mechanism. No new environment variables are required.
+
+## AI Spending Explanations — Milestone 13
+
+The dashboard now offers an on-demand AI explanation alongside deterministic spending intelligence.
+
+- Generates a concise monthly financial summary with key observations and practical next steps.
+- Reuses the authenticated `POST /ai/explain-spending` endpoint and the existing Ollama-backed AI service.
+- Keeps income, expense, balance, category totals, and budget-overrun figures grounded in backend calculations.
+- Displays whether the response came from the configured AI model or the deterministic fallback.
+- Handles loading and request errors without blocking the rest of the dashboard.
+- Preserves the compact floating Mitra assistant; no permanent chat sidebar is introduced.
+
