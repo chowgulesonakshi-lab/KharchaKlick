@@ -52,6 +52,9 @@ function Dashboard() {
   const [summary, setSummary] = useState(null)
   const [monthly, setMonthly] = useState(null)
   const [intelligence, setIntelligence] = useState(null)
+  const [spendingExplanation, setSpendingExplanation] = useState(null)
+  const [isExplanationLoading, setIsExplanationLoading] = useState(false)
+  const [explanationError, setExplanationError] = useState('')
   const [transactions, setTransactions] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
@@ -89,6 +92,19 @@ function Dashboard() {
     loadDashboard()
     return () => { isActive = false }
   }, [])
+
+  async function generateSpendingExplanation() {
+    setIsExplanationLoading(true)
+    setExplanationError('')
+    try {
+      const response = await financeApi.explainSpending({ period: 'monthly' })
+      setSpendingExplanation(response.data)
+    } catch {
+      setExplanationError('We could not generate your explanation. Please try again.')
+    } finally {
+      setIsExplanationLoading(false)
+    }
+  }
 
   const cards = [
     { label: 'Total income', value: summary?.total_income, icon: ArrowDownLeft, tone: 'income', note: 'This month' },
@@ -190,6 +206,40 @@ function Dashboard() {
                 </div>
                 <div className="intelligence-recommendation"><div className="recommendation-icon"><Lightbulb size={19} /></div><div><strong>Suggested next step</strong><p>{intelligence.recommendation}</p></div></div>
                 <p className="intelligence-footnote">{intelligence.explanation}</p>
+                <div className="ai-explanation-action">
+                  <div>
+                    <strong>Want a deeper explanation?</strong>
+                    <p>Get an AI-written summary of your income, expenses and biggest spending categories.</p>
+                  </div>
+                  <button type="button" className="explanation-button" onClick={generateSpendingExplanation} disabled={isExplanationLoading}>
+                    <Sparkles size={16} /> {isExplanationLoading ? 'Generating...' : spendingExplanation ? 'Refresh explanation' : 'Explain my spending'}
+                  </button>
+                </div>
+                {explanationError && <p className="explanation-error" role="alert">{explanationError}</p>}
+                {spendingExplanation && (
+                  <section className="ai-explanation-result" aria-live="polite">
+                    <div className="ai-explanation-result-heading">
+                      <h3><Sparkles size={17} /> Your spending explained</h3>
+                      <span>{spendingExplanation.source === 'ai' ? 'AI generated' : 'Smart fallback'}</span>
+                    </div>
+                    <p className="ai-explanation-summary">{spendingExplanation.summary}</p>
+                    <div className="ai-explanation-columns">
+                      <div>
+                        <h4>Key observations</h4>
+                        {spendingExplanation.key_observations?.length ? (
+                          <ul>{spendingExplanation.key_observations.map((item, index) => <li key={index}>{item}</li>)}</ul>
+                        ) : <p>No additional observations for this period.</p>}
+                      </div>
+                      <div>
+                        <h4>Ideas to consider</h4>
+                        {spendingExplanation.actionable_tips?.length ? (
+                          <ul>{spendingExplanation.actionable_tips.map((item, index) => <li key={index}>{item}</li>)}</ul>
+                        ) : <p>No suggestions are available for this period.</p>}
+                      </div>
+                    </div>
+                    <p className="ai-explanation-footnote">Financial totals are calculated by KharchaKlick from your transactions. {spendingExplanation.source === 'fallback' ? 'AI is currently unavailable, so this explanation uses the built-in fallback.' : 'Generated with ' + (spendingExplanation.model || 'your configured AI model') + '.'}</p>
+                  </section>
+                )}
               </>
             ) : <div className="chart-empty">Spending intelligence is temporarily unavailable.</div>}
           </section>

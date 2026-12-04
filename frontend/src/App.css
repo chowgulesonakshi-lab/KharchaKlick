@@ -861,3 +861,30 @@
 @media(prefers-reduced-motion:reduce) {
   .summary-card,.panel,.sidebar-link { transition:none; }
 }
+
+
+/* Milestone 13 — on-demand AI spending explanations */
+.ai-explanation-action { display:flex; align-items:center; justify-content:space-between; gap:18px; margin-top:18px; padding:16px 0 2px; border-top:1px solid #edf1ed; }
+.ai-explanation-action strong { color:var(--ink); font-size:.82rem; }
+.ai-explanation-action p { margin:5px 0 0; color:#849188; font-size:.75rem; line-height:1.5; }
+.explanation-button { display:inline-flex; flex:0 0 auto; align-items:center; justify-content:center; gap:8px; min-height:40px; padding:0 14px; border:1px solid #cfe1cf; border-radius:10px; color:#27643d; background:#f4faf2; font:inherit; font-size:.76rem; font-weight:750; cursor:pointer; transition:background .18s ease,border-color .18s ease; }
+.explanation-button:hover { border-color:#a9cba9; background:#eaf5e7; }
+.explanation-button:disabled { opacity:.6; cursor:wait; }
+.explanation-error { margin:10px 0 0; color:#b04435; font-size:.76rem; }
+.ai-explanation-result { margin-top:16px; padding:18px; border:1px solid #e4ece3; border-radius:13px; background:#fbfdfb; }
+.ai-explanation-result-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.ai-explanation-result-heading h3 { display:flex; align-items:center; gap:8px; margin:0; color:var(--ink); font-size:.9rem; }
+.ai-explanation-result-heading h3 svg { color:#65956d; }
+.ai-explanation-result-heading span { padding:5px 8px; border-radius:99px; color:#6d806f; background:#eef5ed; font-size:.66rem; font-weight:700; }
+.ai-explanation-summary { margin:13px 0; color:#46594b; font-size:.83rem; line-height:1.7; }
+.ai-explanation-columns { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+.ai-explanation-columns h4 { margin:0 0 8px; color:#405447; font-size:.76rem; }
+.ai-explanation-columns ul { margin:0; padding-left:18px; color:#6d7c70; font-size:.75rem; line-height:1.7; }
+.ai-explanation-columns li+li { margin-top:5px; }
+.ai-explanation-columns p { margin:0; color:#89968d; font-size:.74rem; }
+.ai-explanation-footnote { margin:14px 0 0; padding-top:10px; border-top:1px solid #edf1ed; color:#98a39b; font-size:.68rem; line-height:1.55; }
+@media(max-width:650px) {
+  .ai-explanation-action { align-items:stretch; flex-direction:column; }
+  .explanation-button { width:100%; }
+  .ai-explanation-columns { grid-template-columns:1fr; }
+}
