@@ -47,7 +47,7 @@ function Insights() {
   const [insights, setInsights] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const initials = user?.name?.trim().split(/\\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'U'
+  const initials = user?.name?.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'U'
 
   useEffect(() => {
     let active = true
