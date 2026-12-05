@@ -231,7 +231,18 @@ AI_TEMPERATURE=0.1
 
 You can change `OLLAMA_MODEL` to another model available in your Ollama installation. To run without local AI, set `AI_ENABLED=false`; core finance features remain available and AI-backed operations use their configured fallback behavior.
 
-### Receipt OCR setup\n\nReceipt scanning uses the local Tesseract OCR engine through `pytesseract`. Install Tesseract on the machine running the backend and set `TESSERACT_CMD` in `backend/.env` when it is not available on `PATH`. On Windows, a typical executable path is `C:\\Program Files\\Tesseract-OCR\\tesseract.exe`. Restart the backend after configuration. The API accepts JPG, PNG, and WEBP images up to 5 MB. Receipt scans are kept as short-lived review records for 20 minutes; image files and raw OCR text are not persisted. A transaction is created only after the user confirms the edited details.\n\nReceipt API endpoints:\n\n- `POST /receipts/scan` — upload and extract receipt fields.\n- `POST /receipts/confirm` — create an expense from the user's reviewed fields.\n\nOCR extraction is best-effort: merchant, date, subtotal, tax, final total, and payment method may be unavailable on unclear or unusual layouts. Line-item extraction is not currently included.\n\n### 4. Start the frontend
+### Receipt OCR setup
+
+Receipt scanning uses the local Tesseract OCR engine through `pytesseract`. Install Tesseract on the machine running the backend and set `TESSERACT_CMD` in `backend/.env` when it is not available on `PATH`. On Windows, a typical executable path is `C:\Program Files\Tesseract-OCR\tesseract.exe`. Restart the backend after configuration. The API accepts JPG, PNG, and WEBP images up to 5 MB. Receipt scans are kept as short-lived review records for 20 minutes; image files and raw OCR text are not persisted. A transaction is created only after the user confirms the edited details.
+
+Receipt API endpoints:
+
+- `POST /receipts/scan` — upload and extract receipt fields.
+- `POST /receipts/confirm` — create an expense from the user's reviewed fields.
+
+OCR extraction is best-effort: merchant, date, subtotal, tax, final total, and payment method may be unavailable on unclear or unusual layouts. Line-item extraction is not currently included.
+
+### 4. Start the frontend
 
 Open a second terminal from the repository root:
 
