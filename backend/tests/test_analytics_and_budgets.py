@@ -465,10 +465,38 @@ def test_spending_intelligence_comparison_forecast_and_category_drivers(client, 
     assert data["comparison_spending"] is not None
     assert data["spending_change_amount"] is not None
     assert data["projected_month_end_spending"] is not None
+    assert data["forecast_month"] == "2026-12"
+    assert data["projected_next_month_spending"] == "400.00"
+    assert data["forecast_confidence"] == "high"
+    assert data["forecast_months_with_data"] == 3
+    assert [item["category"] for item in data["category_forecasts"]] == ["Food", "Transport"]
+    assert data["category_forecasts"][0]["projected_spending"] == "300.00"
     assert data["monthly_budget"] == "2000.00"
     assert data["category_changes"][0]["category"] == "Food"
     assert float(data["category_changes"][0]["change_amount"]) > 0
     assert "three most recent completed months" in data["explanation"]
+
+
+
+
+def test_spending_intelligence_category_forecast_counts_zero_spend_months(client, user_a_headers):
+    add_tx(client, user_a_headers, "300.00", "expense", "Food", "2026-08-05T10:00:00")
+    add_tx(client, user_a_headers, "120.00", "expense", "Transport", "2026-08-06T10:00:00")
+    add_tx(client, user_a_headers, "300.00", "expense", "Food", "2026-09-05T10:00:00")
+    add_tx(client, user_a_headers, "300.00", "expense", "Food", "2026-10-05T10:00:00")
+
+    response = client.get(
+        "/analytics/spending-intelligence",
+        params={"reference_date": "2026-11-15"},
+        headers=user_a_headers,
+    )
+
+    assert response.status_code == 200
+    data = response.json()
+    forecasts = {item["category"]: item for item in data["category_forecasts"]}
+    assert data["projected_next_month_spending"] == "340.00"
+    assert forecasts["Food"]["projected_spending"] == "300.00"
+    assert forecasts["Transport"]["projected_spending"] == "40.00"
 
 
 def test_spending_intelligence_builds_baseline_without_history(client, user_a_headers):
