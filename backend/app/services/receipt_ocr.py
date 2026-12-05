@@ -1,0 +1,194 @@
+import hashlib
+import io
+import os
+import re
+from datetime import date, datetime
+from decimal import Decimal, InvalidOperation
+from typing import Any
+
+from PIL import Image, UnidentifiedImageError
+import pytesseract
+from pytesseract import TesseractNotFoundError
+
+from app.schemas.ai import CategorySuggestionRequest
+from app.services.ai.service import AIService
+
+MAX_RECEIPT_BYTES = 5 * 1024 * 1024
+MAX_IMAGE_PIXELS = 20_000_000
+ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP"}
+
+
+class ReceiptImageError(ValueError):
+    pass
+
+
+class ReceiptOCRError(RuntimeError):
+    pass
+
+
+def validate_receipt_image(content: bytes) -> tuple[Image.Image, str]:
+    if not content:
+        raise ReceiptImageError("The uploaded image is empty.")
+    if len(content) > MAX_RECEIPT_BYTES:
+        raise ReceiptImageError("Receipt images must be 5 MB or smaller.")
+
+    try:
+        image = Image.open(io.BytesIO(content))
+        image_format = (image.format or "").upper()
+        if image_format not in ALLOWED_FORMATS:
+            raise ReceiptImageError("Only JPG, PNG, and WEBP receipt images are supported.")
+        if image.width * image.height > MAX_IMAGE_PIXELS:
+            raise ReceiptImageError("The image dimensions are too large to process safely.")
+        image.verify()
+        image = Image.open(io.BytesIO(content)).convert("RGB")
+        return image, image_format
+    except ReceiptImageError:
+        raise
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
+        raise ReceiptImageError("The uploaded file is not a valid supported image.") from exc
+
+
+def _parse_amount(text: str) -> Decimal | None:
+    cleaned = text.replace(",", "").strip()
+    try:
+        value = Decimal(cleaned)
+        return value if value >= 0 else None
+    except InvalidOperation:
+        return None
+
+
+def _amount_from_line(line: str) -> Decimal | None:
+    matches = re.findall(r"(?<!\d)(\d[\d,]*(?:\.\d{1,2})?)(?!\d)", line)
+    for candidate in reversed(matches):
+        value = _parse_amount(candidate)
+        if value is not None:
+            return value
+    return None
+
+
+def _parse_receipt_date(text: str) -> date | None:
+    patterns = (
+        r"\b(\d{1,2}[/-]\d{1,2}[/-]\d{2,4})\b",
+        r"\b(\d{4}-\d{1,2}-\d{1,2})\b",
+        r"\b(\d{1,2}\s+[A-Za-z]{3,9}\s+\d{2,4})\b",
+    )
+    formats = ("%d/%m/%Y", "%d-%m-%Y", "%d/%m/%y", "%d-%m-%y",
+               "%Y-%m-%d", "%d %b %Y", "%d %B %Y", "%d %b %y", "%d %B %y")
+    for pattern in patterns:
+        match = re.search(pattern, text, flags=re.IGNORECASE)
+        if not match:
+            continue
+        raw = re.sub(r"\s+", " ", match.group(1))
+        for fmt in formats:
+            try:
+                return datetime.strptime(raw, fmt).date()
+            except ValueError:
+                continue
+    return None
+
+
+def parse_receipt_text(text: str) -> dict[str, Any]:
+    lines = [re.sub(r"\s+", " ", line).strip(" |\t") for line in text.splitlines()]
+    lines = [line for line in lines if line]
+    merchant = next(
+        (line[:120] for line in lines[:8]
+         if not re.search(r"receipt|invoice|tax invoice|gstin|date\s*[:#]", line, re.I)
+         and not re.search(r"\b\d{2}[/-]\d{2}[/-]\d{2,4}\b", line)),
+        None,
+    )
+
+    total_amount = None
+    total_patterns = re.compile(r"\b(grand\s*total|total\s*amount|amount\s*payable|net\s*amount|balance\s*due|amount\s*due|payable|total)\b", re.I)
+    for line in reversed(lines):
+        lowered = line.lower()
+        if re.search(r"sub\s*total|tax\s*total|total\s*(?:tax|discount)", lowered):
+            continue
+        if total_patterns.search(line):
+            candidate = _amount_from_line(line)
+            if candidate is not None and candidate > 0:
+                total_amount = candidate
+                break
+
+    subtotal = None
+    tax_amount = None
+    for line in lines:
+        lowered = line.lower()
+        amount = _amount_from_line(line)
+        if amount is None:
+            continue
+        if subtotal is None and re.search(r"\bsub\s*total\b", lowered):
+            subtotal = amount
+        if re.search(r"\b(cgst|sgst|igst|gst|tax)\b", lowered) and not re.search(r"gstin", lowered):
+            tax_amount = (tax_amount or Decimal("0")) + amount
+
+    payment_method = "Other"
+    payment_patterns = (
+        (r"\bupi\b|gpay|google pay|phonepe|paytm", "UPI"),
+        (r"\bcash\b", "Cash"),
+        (r"\bcredit\s*card\b", "Credit Card"),
+        (r"\bdebit\s*card\b", "Debit Card"),
+        (r"\bcard\b|visa|mastercard|rupay", "Card"),
+        (r"net\s*banking", "Net Banking"),
+        (r"wallet", "Wallet"),
+    )
+    for pattern, method in payment_patterns:
+        if re.search(pattern, text, re.I):
+            payment_method = method
+            break
+
+    return {
+        "merchant": merchant,
+        "receipt_date": _parse_receipt_date(text),
+        "total_amount": total_amount,
+        "subtotal": subtotal,
+        "tax_amount": tax_amount,
+        "currency": "INR" if re.search(r"₹|\bINR\b|\bRs\.?\b", text, re.I) else "INR",
+        "payment_method": payment_method,
+        "items": [],
+    }
+
+
+def extract_receipt_fields(image: Image.Image) -> dict[str, Any]:
+    configured_command = os.getenv("TESSERACT_CMD", "").strip()
+    if configured_command:
+        pytesseract.pytesseract.tesseract_cmd = configured_command
+    try:
+        text = pytesseract.image_to_string(image, config="--psm 6")
+    except TesseractNotFoundError as exc:
+        raise ReceiptOCRError(
+            "Local OCR is unavailable. Install Tesseract OCR and configure TESSERACT_CMD if needed."
+        ) from exc
+    except Exception as exc:
+        raise ReceiptOCRError("The receipt could not be read. Try a clearer image.") from exc
+    if not text.strip():
+        raise ReceiptOCRError("No readable text was found. Try a clearer, well-lit receipt image.")
+    return parse_receipt_text(text)
+
+
+def scan_receipt_image(content: bytes) -> tuple[str, dict[str, Any]]:
+    image, _ = validate_receipt_image(content)
+    image_hash = hashlib.sha256(content).hexdigest()
+    extracted = extract_receipt_fields(image)
+
+    merchant = extracted.get("merchant")
+    amount = extracted.get("total_amount")
+    description = f"Receipt at {merchant}" if merchant else "Receipt expense"
+    suggestion = AIService().suggest_category(
+        CategorySuggestionRequest(
+            description=description,
+            merchant=merchant,
+            amount=amount,
+            transaction_type="expense",
+        )
+    )
+    extracted.update({
+        "suggested_category": suggestion.suggested_category,
+        "category_confidence": suggestion.confidence,
+        "category_reasoning": suggestion.reasoning,
+    })
+    if isinstance(extracted.get("receipt_date"), date):
+        extracted["receipt_date"] = extracted["receipt_date"].isoformat()
+    for field in ("total_amount", "subtotal", "tax_amount"):
+        if extracted.get(field) is not None:
+            extracted[field] = str(extracted[field])
+    return image_hash, extracted
