@@ -524,3 +524,5 @@ def test_spending_intelligence_is_user_scoped(client, user_a_headers, user_b_hea
     assert response.status_code == 200
     assert response.json()["current_month_spending"] == "0.00"
     assert response.json()["has_sufficient_history"] is False
+    assert response.json()["projected_next_month_spending"] is None
+    assert response.json()["category_forecasts"] == []
