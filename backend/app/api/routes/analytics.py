@@ -644,11 +644,47 @@ def get_spending_intelligence(
             if cursor <= tx.transaction_date < month_end:
                 totals[tx.category] = totals.get(tx.category, Decimal("0.00")) + to_decimal(tx.amount)
         month_totals.append(sum(totals.values(), Decimal("0.00")))
-        for category, amount in totals.items():
-            category_month_totals.setdefault(category, []).append(amount)
+        category_month_totals[cursor.strftime("%Y-%m")] = totals
         cursor = month_end
 
-    has_history = bool(historical_transactions) and any(value > 0 for value in month_totals)
+    historical_category_names = {
+        category
+        for month_values in category_month_totals.values()
+        for category in month_values
+    }
+    category_month_totals = {
+        category: [
+            month_values.get(category, Decimal("0.00"))
+            for month_values in category_month_totals.values()
+        ]
+        for category in historical_category_names
+    }
+    months_with_data = sum(value > 0 for value in month_totals)
+    has_history = months_with_data > 0
+    forecast_confidence = (
+        "high" if months_with_data == 3
+        else "medium" if months_with_data == 2
+        else "low" if months_with_data == 1
+        else "insufficient"
+    )
+    category_forecasts = []
+    projected_next_month = None
+    if has_history:
+        projected_next_month = (
+            sum(month_totals, Decimal("0.00")) / Decimal(3)
+        ).quantize(Decimal("0.01"))
+        for category, monthly_values in category_month_totals.items():
+            average_spend = (
+                sum(monthly_values, Decimal("0.00")) / Decimal(3)
+            ).quantize(Decimal("0.01"))
+            category_forecasts.append({
+                "category": category,
+                "average_historical_spending": average_spend,
+                "projected_spending": average_spend,
+            })
+        category_forecasts.sort(
+            key=lambda item: item["projected_spending"], reverse=True
+        )
     category_changes: list[SpendingChange] = []
     comparison_spend: Decimal | None = None
     change_amount: Decimal | None = None
@@ -765,12 +801,20 @@ def get_spending_intelligence(
         category_changes=category_changes[:5],
         unusual_transactions=unusual[:3],
         projected_month_end_spending=projected_spend,
+        forecast_month=(
+            f"{(ref.year + (1 if ref.month == 12 else 0)):04d}-"
+            f"{(1 if ref.month == 12 else ref.month + 1):02d}"
+        ),
+        projected_next_month_spending=projected_next_month,
+        forecast_confidence=forecast_confidence,
+        forecast_months_with_data=months_with_data,
+        category_forecasts=category_forecasts,
         monthly_budget=monthly_budget,
         projected_budget_overrun=projected_overrun,
         recommendation=recommendation,
         explanation=(
             "Comparison uses the average daily expense across the three most recent completed months, scaled to the elapsed days in this month. "
-            "Month-end spending is a straight-line projection from month-to-date spending; it is an estimate, not a guarantee."
+            "Month-end spending is a straight-line projection from month-to-date spending. Next-month and category forecasts use the average of the three most recent completed calendar months, including zero-spend months; all projections are estimates, not guarantees."
             if has_history else
             "Not enough completed-month expense history is available for a personal comparison or projection."
         ),
