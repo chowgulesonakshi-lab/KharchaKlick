@@ -1,0 +1,227 @@
+from datetime import datetime, timedelta
+from decimal import Decimal
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
+
+from app.api.deps import get_current_user
+from app.core.database import Base, get_db
+from app.main import app
+from app.models.receipt_scan import ReceiptScan
+from app.models.transaction import Transaction
+from app.models.user import User
+
+test_engine = create_engine(
+    "sqlite://",
+    connect_args={"check_same_thread": False},
+    poolclass=StaticPool,
+)
+TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=test_engine)
+
+
+@pytest.fixture()
+def receipt_client(monkeypatch):
+    Base.metadata.create_all(bind=test_engine)
+    db = TestingSessionLocal()
+    user = User(name="Receipt User", email="receipt@example.com", hashed_password="hashed")
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    db.close()
+    active_user_id = {"value": user.id}
+
+    def override_get_db():
+        session = TestingSessionLocal()
+        try:
+            yield session
+        finally:
+            session.close()
+
+    def override_get_current_user():
+        session = TestingSessionLocal()
+        try:
+            return session.get(User, active_user_id["value"])
+        finally:
+            session.close()
+
+    app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_current_user] = override_get_current_user
+    app.router.on_startup.clear()
+    with TestClient(app) as client:
+        yield client, active_user_id
+    app.dependency_overrides.clear()
+    Base.metadata.drop_all(bind=test_engine)
+
+
+def mocked_scan(content):
+    return "a" * 64, {
+        "merchant": "STAR CAFE",
+        "receipt_date": "2026-12-05",
+        "total_amount": "105.00",
+        "subtotal": "100.00",
+        "tax_amount": "5.00",
+        "currency": "INR",
+        "payment_method": "UPI",
+        "items": [],
+        "suggested_category": "Food",
+        "category_confidence": 0.65,
+        "category_reasoning": "Matched cafe merchant keywords.",
+    }
+
+
+def receipt_payload(scan_id):
+    return {
+        "scan_id": scan_id,
+        "transaction": {
+            "amount": "105.00",
+            "description": "Purchase at STAR CAFE",
+            "merchant": "STAR CAFE",
+            "category": "Food",
+            "payment_method": "UPI",
+            "transaction_type": "expense",
+            "transaction_date": "2026-12-05T12:00:00",
+        },
+    }
+
+
+def test_receipt_scan_extracts_fields_without_creating_transaction(receipt_client, monkeypatch):
+    from app.api.routes import receipts
+
+    monkeypatch.setattr(receipts, "scan_receipt_image", mocked_scan)
+    client, _ = receipt_client
+    response = client.post("/receipts/scan", files={"file": ("receipt.png", b"image bytes", "image/png")})
+
+    assert response.status_code == 200
+    result = response.json()
+    assert result["extracted"]["merchant"] == "STAR CAFE"
+    assert result["extracted"]["total_amount"] == "105.00"
+    assert result["extracted"]["tax_amount"] == "5.00"
+    assert result["extracted"]["suggested_category"] == "Food"
+
+    db = TestingSessionLocal()
+    assert db.query(Transaction).count() == 0
+    assert db.query(ReceiptScan).count() == 1
+    db.close()
+
+
+def test_receipt_requires_authentication():
+    with TestClient(app) as client:
+        response = client.post("/receipts/scan", files={"file": ("receipt.png", b"x", "image/png")})
+    assert response.status_code == 401
+
+
+def test_receipt_scan_rejects_invalid_image(receipt_client):
+    client, _ = receipt_client
+    response = client.post("/receipts/scan", files={"file": ("receipt.png", b"not an image", "image/png")})
+    assert response.status_code == 422
+
+
+def test_receipt_confirmation_creates_expense_once(receipt_client, monkeypatch):
+    from app.api.routes import receipts
+
+    monkeypatch.setattr(receipts, "scan_receipt_image", mocked_scan)
+    client, _ = receipt_client
+    scanned = client.post("/receipts/scan", files={"file": ("receipt.png", b"image bytes", "image/png")}).json()
+    scan_id = scanned["scan_id"]
+
+    db = TestingSessionLocal()
+    assert db.query(Transaction).count() == 0
+    db.close()
+
+    confirmed = client.post("/receipts/confirm", json=receipt_payload(scan_id))
+    assert confirmed.status_code == 201
+    assert confirmed.json()["transaction"]["amount"] == "105.00"
+    assert confirmed.json()["already_confirmed"] is False
+
+    repeated = client.post("/receipts/confirm", json=receipt_payload(scan_id))
+    assert repeated.status_code == 201
+    assert repeated.json()["already_confirmed"] is True
+
+    db = TestingSessionLocal()
+    assert db.query(Transaction).count() == 1
+    db.close()
+
+
+def test_receipt_scan_detects_duplicate_image(receipt_client, monkeypatch):
+    from app.api.routes import receipts
+
+    monkeypatch.setattr(receipts, "scan_receipt_image", mocked_scan)
+    client, _ = receipt_client
+    first = client.post("/receipts/scan", files={"file": ("receipt.png", b"image bytes", "image/png")})
+    second = client.post("/receipts/scan", files={"file": ("receipt.png", b"image bytes", "image/png")})
+
+    assert first.status_code == 200
+    assert second.status_code == 200
+    assert second.json()["duplicate_detected"] is True
+    assert second.json()["scan_id"] == first.json()["scan_id"]
+
+
+def test_receipt_scan_is_user_scoped(receipt_client, monkeypatch):
+    from app.api.routes import receipts
+
+    monkeypatch.setattr(receipts, "scan_receipt_image", mocked_scan)
+    client, active_user_id = receipt_client
+    scanned = client.post("/receipts/scan", files={"file": ("receipt.png", b"image bytes", "image/png")}).json()
+
+    db = TestingSessionLocal()
+    other_user = User(name="Other User", email="other-receipt@example.com", hashed_password="hashed")
+    db.add(other_user)
+    db.commit()
+    db.refresh(other_user)
+    active_user_id["value"] = other_user.id
+    db.close()
+
+    response = client.post("/receipts/confirm", json=receipt_payload(scanned["scan_id"]))
+    assert response.status_code == 404
+
+
+def test_receipt_confirm_rejects_income(receipt_client, monkeypatch):
+    from app.api.routes import receipts
+
+    monkeypatch.setattr(receipts, "scan_receipt_image", mocked_scan)
+    client, _ = receipt_client
+    scanned = client.post("/receipts/scan", files={"file": ("receipt.png", b"image bytes", "image/png")}).json()
+    payload = receipt_payload(scanned["scan_id"])
+    payload["transaction"]["transaction_type"] = "income"
+
+    response = client.post("/receipts/confirm", json=payload)
+    assert response.status_code == 422
+
+    db = TestingSessionLocal()
+    assert db.query(Transaction).count() == 0
+    db.close()
+
+
+def test_receipt_confirmation_expires(receipt_client, monkeypatch):
+    from app.api.routes import receipts
+
+    monkeypatch.setattr(receipts, "scan_receipt_image", mocked_scan)
+    client, _ = receipt_client
+    scanned = client.post("/receipts/scan", files={"file": ("receipt.png", b"image bytes", "image/png")}).json()
+
+    db = TestingSessionLocal()
+    record = db.query(ReceiptScan).filter(ReceiptScan.id == scanned["scan_id"]).first()
+    record.expires_at = datetime.utcnow() - timedelta(minutes=1)
+    db.commit()
+    db.close()
+
+    response = client.post("/receipts/confirm", json=receipt_payload(scanned["scan_id"]))
+    assert response.status_code == 410
+
+
+def test_parse_indian_receipt_totals_and_payment():
+    from app.services.receipt_ocr import parse_receipt_text
+
+    parsed = parse_receipt_text(
+        "STAR CAFE\nDate: 05/12/2026\nSubtotal Rs. 100.00\n"
+        "CGST Rs. 2.50\nSGST Rs. 2.50\nGrand Total Rs. 105.00\nPaid via UPI"
+    )
+    assert parsed["merchant"] == "STAR CAFE"
+    assert parsed["receipt_date"].isoformat() == "2026-12-05"
+    assert parsed["subtotal"] == Decimal("100.00")
+    assert parsed["tax_amount"] == Decimal("5.00")
+    assert parsed["total_amount"] == Decimal("105.00")
+    assert parsed["payment_method"] == "UPI"
