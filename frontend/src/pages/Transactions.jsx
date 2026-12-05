@@ -12,6 +12,7 @@ import {
   PiggyBank,
   Plus,
   ReceiptText,
+  ScanLine,
   Trash2,
   Wallet,
   X,
@@ -218,6 +219,7 @@ function Transactions() {
             </div>
             <div className="transactions-heading-actions">
               <span className="current-period">{total} {total === 1 ? 'transaction' : 'transactions'}</span>
+              <Link className="receipt-open-button" to="/receipts"><ScanLine size={16} /> Scan receipt</Link>
               <button className="primary-button add-transaction-button" type="button" onClick={openAddForm}>
                 <Plus size={17} /> Add transaction
               </button>
