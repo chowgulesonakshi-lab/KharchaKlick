@@ -1,3 +1,4 @@
+import hashlib
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
@@ -36,15 +37,15 @@ async def scan_receipt(
     """Extract receipt fields without retaining the uploaded image or creating a transaction."""
     content = await file.read(MAX_RECEIPT_BYTES + 1)
     await file.close()
-    try:
-        image_hash, extracted = scan_receipt_image(content)
-    except ReceiptImageError as exc:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
-    except ReceiptOCRError as exc:
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from exc
-
+    image_hash = hashlib.sha256(content).hexdigest()
     now = datetime.now(timezone.utc).replace(tzinfo=None)
-    db.query(ReceiptScan).filter(ReceiptScan.user_id == current_user.id, ReceiptScan.status == "pending", ReceiptScan.expires_at <= now).delete(synchronize_session=False)
+
+    db.query(ReceiptScan).filter(
+        ReceiptScan.user_id == current_user.id,
+        ReceiptScan.status == "pending",
+        ReceiptScan.expires_at <= now,
+    ).delete(synchronize_session=False)
+
     existing = (
         db.query(ReceiptScan)
         .filter(
@@ -53,30 +54,30 @@ async def scan_receipt(
         )
         .first()
     )
+    if existing is not None and existing.status == "confirmed":
+        return ReceiptScanResponse(
+            duplicate_detected=True,
+            already_confirmed=True,
+            existing_transaction_id=existing.transaction_id,
+            message="This receipt has already been used to create a transaction.",
+        )
     if existing is not None:
-        if existing.status == "confirmed":
-            return ReceiptScanResponse(
-                duplicate_detected=True,
-                already_confirmed=True,
-                existing_transaction_id=existing.transaction_id,
-                message="This receipt has already been used to create a transaction.",
-            )
-        if existing.expires_at > now:
-            return ReceiptScanResponse(
-                scan_id=existing.id,
-                duplicate_detected=True,
-                message="This receipt is already awaiting review.",
-                extracted=ReceiptExtractedData.model_validate(existing.extracted_data),
-            )
-        existing.extracted_data = extracted
-        existing.expires_at = now + timedelta(minutes=SCAN_TTL_MINUTES)
-        db.commit()
-        db.refresh(existing)
         return ReceiptScanResponse(
             scan_id=existing.id,
-            message="Receipt scanned. Review the extracted details before saving.",
-            extracted=ReceiptExtractedData.model_validate(extracted),
+            duplicate_detected=True,
+            message="This receipt is already awaiting review.",
+            extracted=ReceiptExtractedData.model_validate(existing.extracted_data),
         )
+
+    try:
+        scanned_hash, extracted = scan_receipt_image(content)
+    except ReceiptImageError as exc:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
+    except ReceiptOCRError as exc:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from exc
+
+    if scanned_hash != image_hash:
+        raise HTTPException(status_code=409, detail="Receipt image validation failed.")
 
     scan = ReceiptScan(
         user_id=current_user.id,
