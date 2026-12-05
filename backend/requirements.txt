@@ -11,3 +11,5 @@ httpx
 bcrypt
 pyjwt
 email-validator
+Pillow
+pytesseract

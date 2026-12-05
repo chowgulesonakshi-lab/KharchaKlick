@@ -1,0 +1,43 @@
+.receipt-page { max-width: 1040px; }
+.receipt-back-link { display:inline-flex; align-items:center; gap:7px; margin-bottom:20px; color:#6c8171; font-size:.8rem; font-weight:700; text-decoration:none; }
+.receipt-back-link:hover { color:#216b43; }
+.receipt-privacy { display:inline-flex; align-items:center; gap:7px; padding:9px 12px; border:1px solid #dce9dc; border-radius:99px; color:#52775a; background:#f7fbf6; font-size:.74rem; font-weight:700; white-space:nowrap; }
+.receipt-upload-panel,.receipt-review-panel { margin-top:22px; padding:25px; }
+.receipt-panel-heading { display:flex; align-items:center; gap:13px; margin-bottom:19px; }
+.receipt-heading-icon { display:grid; width:42px; height:42px; flex:0 0 auto; place-items:center; border-radius:12px; color:#286a43; background:#eaf5e8; }
+.receipt-panel-heading h2 { margin:0; color:var(--ink); font-size:1rem; }
+.receipt-panel-heading p { margin:5px 0 0; color:#8b988e; font-size:.76rem; }
+.receipt-suggestion-tag { display:inline-flex; align-items:center; gap:5px; margin-left:auto; padding:7px 10px; border-radius:99px; color:#607e62; background:#f0f7ed; font-size:.68rem; font-weight:700; }
+.receipt-dropzone { display:grid; width:100%; min-height:260px; place-items:center; padding:20px; border:1.5px dashed #cbdccc; border-radius:13px; background:#fbfdfb; cursor:pointer; }
+.receipt-dropzone:hover { border-color:#82b28a; background:#f7fbf6; }
+.receipt-upload-empty { display:flex; align-items:center; flex-direction:column; gap:8px; color:#78877b; font-size:.8rem; }
+.receipt-upload-empty strong { color:#3d5143; font-size:.9rem; }
+.receipt-upload-empty small { margin-top:5px; color:#9aa69d; font-size:.7rem; }
+.receipt-upload-icon { display:grid; width:48px; height:48px; place-items:center; margin-bottom:4px; border-radius:14px; color:#47794e; background:#eaf5e8; }
+.receipt-preview { display:block; max-width:100%; max-height:440px; object-fit:contain; border-radius:7px; }
+.receipt-file-input { display:none; }
+.receipt-upload-actions { display:flex; align-items:center; justify-content:space-between; gap:15px; margin-top:15px; }
+.receipt-file-name { display:inline-flex; min-width:0; align-items:center; gap:7px; overflow:hidden; color:#849188; font-size:.75rem; text-overflow:ellipsis; }
+.receipt-upload-actions > div { display:flex; flex:0 0 auto; gap:9px; }
+.receipt-scan-button { display:inline-flex; align-items:center; gap:7px; min-height:40px; padding:0 14px; }
+.receipt-secondary-button { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:40px; padding:0 13px; border:1px solid var(--line); border-radius:9px; color:#65756a; background:#fff; font:inherit; font-size:.77rem; font-weight:700; cursor:pointer; }
+.receipt-secondary-button:disabled { opacity:.5; cursor:not-allowed; }
+.receipt-notice { margin-top:15px; padding:12px 14px; border:1px solid #dce9dc; border-radius:10px; color:#426b4b; background:#f5faf3; font-size:.8rem; }
+.receipt-review-panel { border-color:#dce9dc; }
+.receipt-review-form { display:grid; gap:17px; }
+.receipt-review-grid { display:grid; grid-template-columns:1fr 1fr; gap:15px; }
+.receipt-review-form .field { display:grid; gap:7px; }
+.receipt-review-form .field label { color:#65756a; font-size:.75rem; font-weight:700; }
+.receipt-review-form .field input,.receipt-review-form .field select { width:100%; min-height:43px; padding:0 11px; border:1px solid #dce5dd; border-radius:9px; outline:none; color:#34443b; background:#fff; font:inherit; font-size:.82rem; }
+.receipt-review-form .field input:focus,.receipt-review-form .field select:focus { border-color:#75ad82; box-shadow:0 0 0 3px rgba(44,125,78,.1); }
+.receipt-review-form .field input[readonly] { color:#87938a; background:#f7f9f7; }
+.receipt-confirm-note { display:flex; align-items:center; gap:8px; padding:12px 13px; border-radius:9px; color:#54765a; background:#f3f8f1; font-size:.75rem; }
+.receipt-confirm-note svg { flex:0 0 auto; }
+.receipt-review-form .transaction-form-actions { justify-content:space-between; }
+@media(max-width:650px) {
+  .receipt-upload-panel,.receipt-review-panel { padding:18px; }
+  .receipt-review-grid { grid-template-columns:1fr; }
+  .receipt-upload-actions { align-items:stretch; flex-direction:column; }
+  .receipt-upload-actions > div { justify-content:flex-end; }
+  .receipt-privacy,.receipt-suggestion-tag { display:none; }
+}
