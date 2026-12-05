@@ -265,7 +265,6 @@ python -m pytest backend/tests -v
 
 Planned areas for future development:
 
-- Receipt scanning and OCR-based transaction entry.
 - Smarter transaction categorization.
 - Personalized savings coaching.
 - What-if simulations for financial decisions.
