@@ -44,6 +44,7 @@ async def scan_receipt(
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from exc
 
     now = datetime.utcnow()
+    db.query(ReceiptScan).filter(ReceiptScan.user_id == current_user.id, ReceiptScan.status == "pending", ReceiptScan.expires_at <= now).delete(synchronize_session=False)
     existing = (
         db.query(ReceiptScan)
         .filter(
@@ -162,6 +163,7 @@ def confirm_receipt(
     db.flush()
     scan.status = "confirmed"
     scan.transaction_id = transaction.id
+    scan.extracted_data = {}
     db.commit()
     db.refresh(transaction)
     return ReceiptConfirmResponse(transaction=transaction)
