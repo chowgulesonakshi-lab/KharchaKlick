@@ -30,7 +30,8 @@ Financial records and analytics are scoped to the authenticated user. AI feature
 | **Dashboard** | Review income, expenses, net balance, category-wise spending, monthly summaries, and spending signals. |
 | **Budgets** | Create monthly or category budgets and monitor spending, remaining amounts, utilization, and alerts. |
 | **Insights** | Explore income and expense trends, spending composition, month-on-month changes, savings rate, personal signals, and budget alerts. |
-| **Spending intelligence** | Identify budget overruns, category concentration, unusual transactions, and a current-month spending projection when sufficient history is available. |
+| **Spending intelligence** | Identify budget overruns, category concentration, unusual transactions, and current-month spending projections. |
+| **Smart expense forecasting** | Estimate next-month and category-wise spending from the three most recent completed months, show historical-data confidence, and flag projected current-month budget overruns. |
 | **Mitra assistant** | Access the floating finance assistant across authenticated pages without a permanent chat sidebar. |
 | **AI finance queries** | Ask natural-language questions using allow-listed, user-scoped financial query plans. |
 | **AI spending explanations** | Get concise monthly summaries and practical observations based on deterministic financial calculations. |
@@ -43,6 +44,9 @@ KharchaKlick uses transaction and budget history to surface signals worth review
 - **Category concentration:** Highlight categories that account for a large share of expenses.
 - **Unusual transactions:** Compare a transaction against its category's historical pattern when enough prior observations exist.
 - **Spending comparison:** Compare current spending with the user's recent completed-month baseline.
+- **Month-end estimate:** Project current-month spending using the observed daily pace.
+- **Next-month forecast:** Estimate next month's total and category-wise spending using a three-month historical average, including zero-spend months.
+- **Forecast confidence:** Show whether one, two, or all three historical months contain expense activity; estimates are indicative, not guarantees.
 - **Month-end projection:** Estimate current-month spending using the available daily spending pace.
 
 These features are intended to explain recorded spending patterns. They are not fraud detection and do not provide financial advice. When there is not enough history for a meaningful comparison, the application indicates that a baseline is still being built.
@@ -260,7 +264,6 @@ python -m pytest backend/tests -v
 
 Planned areas for future development:
 
-- Smarter multi-month and category-wise expense forecasting.
 - Receipt scanning and OCR-based transaction entry.
 - Smarter transaction categorization.
 - Personalized savings coaching.
