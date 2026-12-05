@@ -26,6 +26,8 @@ export const financeApi = {
   insights: (params = {}) => api.get('/analytics/insights', { params }),
   transactions: (params = {}) => api.get('/transactions/', { params }),
   createTransaction: (payload) => api.post('/transactions/', payload),
+  scanReceipt: (formData) => api.post('/receipts/scan', formData, { headers: { 'Content-Type': 'multipart/form-data' } }),
+  confirmReceipt: (payload) => api.post('/receipts/confirm', payload),
   updateTransaction: (id, payload) => api.patch(`/transactions/${id}`, payload),
   deleteTransaction: (id) => api.delete(`/transactions/${id}`),
   budgets: (params = {}) => api.get('/budgets/', { params }),
