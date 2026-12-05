@@ -101,7 +101,7 @@ def parse_receipt_text(text: str) -> dict[str, Any]:
     total_patterns = re.compile(r"\b(grand\s*total|total\s*amount|amount\s*payable|net\s*amount|balance\s*due|amount\s*due|payable|total)\b", re.I)
     for line in reversed(lines):
         lowered = line.lower()
-        if re.search(r"sub\s*total|tax\s*total|total\s*(?:tax|discount)", lowered):
+        if re.search(r"sub\s*total|tax\s*total|total\s*(?:tax|discount|items?|qty|quantity)", lowered):
             continue
         if total_patterns.search(line):
             candidate = _amount_from_line(line)
