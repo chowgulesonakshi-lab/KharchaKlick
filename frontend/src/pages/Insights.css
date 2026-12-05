@@ -66,3 +66,24 @@
  .comparison-grid { grid-template-columns:1fr; }
  .insight-chart-panel,.category-panel,.month-compare-panel { padding:18px; }
 }
+
+
+/* Smart expense forecasting */
+.forecast-panel { margin-top:17px; padding:23px; }
+.forecast-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:19px; }
+.forecast-summary > div { display:flex; min-width:0; flex-direction:column; gap:7px; padding:15px; border:1px solid #edf1ed; border-radius:12px; background:#fbfcfa; }
+.forecast-summary span,.forecast-summary small { color:#89968d; font-size:.69rem; line-height:1.5; }
+.forecast-summary strong { overflow-wrap:anywhere; color:#34483a; font-size:clamp(1rem,2vw,1.35rem); letter-spacing:-.04em; text-transform:capitalize; }
+.forecast-summary .confidence-high { color:#3f8050; }
+.forecast-summary .confidence-medium { color:#9a773b; }
+.forecast-summary .confidence-low,.forecast-summary .confidence-insufficient { color:#a56c52; }
+.forecast-category-list { display:grid; gap:0; margin-top:20px; }
+.forecast-list-heading,.forecast-category-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:11px 2px; border-bottom:1px solid #edf1ed; }
+.forecast-list-heading { color:#89968d; font-size:.69rem; }
+.forecast-list-heading strong { color:#526357; font-size:.75rem; }
+.forecast-category-row { color:#758278; font-size:.76rem; }
+.forecast-category-row strong { color:#34483a; font-size:.77rem; }
+.forecast-budget-warning { display:flex; align-items:flex-start; gap:8px; margin-top:15px; padding:12px; border:1px solid #f0dfd4; border-radius:10px; color:#986347; background:#fff8f3; font-size:.74rem; line-height:1.5; }
+.forecast-budget-warning svg { flex:0 0 auto; margin-top:1px; }
+.forecast-footnote { margin:13px 0 0; color:#98a39b; font-size:.68rem; line-height:1.55; }
+@media(max-width:700px) { .forecast-summary { grid-template-columns:1fr; } .forecast-panel { padding:18px; } }
