@@ -225,3 +225,25 @@ def test_parse_indian_receipt_totals_and_payment():
     assert parsed["tax_amount"] == Decimal("5.00")
     assert parsed["total_amount"] == Decimal("105.00")
     assert parsed["payment_method"] == "UPI"
+
+
+def test_confirmed_receipt_is_detected_when_uploaded_again(receipt_client, monkeypatch):
+    from app.api.routes import receipts
+
+    monkeypatch.setattr(receipts, "scan_receipt_image", mocked_scan)
+    client, _ = receipt_client
+    scanned = client.post("/receipts/scan", files={"file": ("receipt.png", b"image bytes", "image/png")}).json()
+    client.post("/receipts/confirm", json=receipt_payload(scanned["scan_id"]))
+
+    duplicate = client.post("/receipts/scan", files={"file": ("receipt.png", b"image bytes", "image/png")})
+    assert duplicate.status_code == 200
+    assert duplicate.json()["duplicate_detected"] is True
+    assert duplicate.json()["already_confirmed"] is True
+    assert duplicate.json()["existing_transaction_id"] is not None
+
+
+def test_ocr_parser_does_not_treat_total_item_count_as_amount():
+    from app.services.receipt_ocr import parse_receipt_text
+
+    parsed = parse_receipt_text("CORNER STORE\\nTotal Items: 3\\nSubtotal 50.00")
+    assert parsed["total_amount"] is None
