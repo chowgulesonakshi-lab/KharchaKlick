@@ -49,6 +49,7 @@ function ReceiptScanner() {
     setNotice('')
     setScan(null)
     setForm(null)
+    setFile(null)
     if (!nextFile) return
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(nextFile.type)) {
       setError('Choose a JPG, PNG or WEBP image.')
