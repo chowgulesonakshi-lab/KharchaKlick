@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
@@ -43,7 +43,7 @@ async def scan_receipt(
     except ReceiptOCRError as exc:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from exc
 
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
     db.query(ReceiptScan).filter(ReceiptScan.user_id == current_user.id, ReceiptScan.status == "pending", ReceiptScan.expires_at <= now).delete(synchronize_session=False)
     existing = (
         db.query(ReceiptScan)
@@ -132,6 +132,7 @@ def confirm_receipt(
             ReceiptScan.id == payload.scan_id,
             ReceiptScan.user_id == current_user.id,
         )
+        .with_for_update()
         .first()
     )
     if scan is None:
@@ -148,7 +149,7 @@ def confirm_receipt(
         if transaction is None:
             raise HTTPException(status_code=409, detail="The transaction created from this receipt no longer exists.")
         return ReceiptConfirmResponse(transaction=transaction, already_confirmed=True)
-    if scan.expires_at <= datetime.utcnow():
+    if scan.expires_at <= datetime.now(timezone.utc).replace(tzinfo=None):
         raise HTTPException(status_code=410, detail="This receipt review has expired. Please upload it again.")
     if payload.transaction.transaction_type != "expense":
         raise HTTPException(status_code=422, detail="A receipt can only be saved as an expense.")
