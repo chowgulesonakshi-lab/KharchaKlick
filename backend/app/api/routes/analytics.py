@@ -631,7 +631,7 @@ def get_spending_intelligence(
     )
 
     month_totals: list[Decimal] = []
-    category_month_totals: dict[str, list[Decimal]] = {}
+    category_month_totals: dict[str, dict[str, Decimal]] = {}
     cursor = historical_start
     while cursor < month_start:
         month_end = (
