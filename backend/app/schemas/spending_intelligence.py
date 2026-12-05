@@ -90,6 +90,12 @@ class UnusualTransaction(BaseModel):
     date: date
 
 
+class CategoryForecast(BaseModel):
+    category: str
+    average_historical_spending: Decimal
+    projected_spending: Decimal
+
+
 class SpendingIntelligenceResponse(BaseModel):
     has_sufficient_history: bool
     health_status: str
@@ -100,6 +106,11 @@ class SpendingIntelligenceResponse(BaseModel):
     category_changes: list[SpendingChange]
     unusual_transactions: list[UnusualTransaction]
     projected_month_end_spending: Decimal | None = None
+    forecast_month: str
+    projected_next_month_spending: Decimal | None = None
+    forecast_confidence: str
+    forecast_months_with_data: int
+    category_forecasts: list[CategoryForecast]
     monthly_budget: Decimal | None = None
     projected_budget_overrun: Decimal | None = None
     recommendation: str

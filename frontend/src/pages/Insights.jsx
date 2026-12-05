@@ -45,6 +45,7 @@ function Insights() {
   const [trend, setTrend] = useState(null)
   const [categories, setCategories] = useState(null)
   const [insights, setInsights] = useState(null)
+  const [forecast, setForecast] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const initials = user?.name?.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'U'
@@ -55,15 +56,17 @@ function Insights() {
       setLoading(true)
       setError('')
       try {
-        const [trendResult, categoryResult, insightResult] = await Promise.all([
+        const [trendResult, categoryResult, insightResult, forecastResult] = await Promise.all([
           financeApi.monthly({ months: Number(months) }),
           financeApi.categories(currentMonthRange()),
           financeApi.insights(),
+          financeApi.spendingIntelligence(),
         ])
         if (!active) return
         setTrend(trendResult.data)
         setCategories(categoryResult.data)
         setInsights(insightResult.data)
+        setForecast(forecastResult.data)
       } catch (requestError) {
         if (active) setError(requestError?.response?.data?.detail || 'We could not load your insights. Please refresh and try again.')
       } finally {
@@ -212,6 +215,36 @@ function Insights() {
                   <article><span>Current month net</span><strong className={Number(trend?.current_month_net || 0) >= 0 ? 'positive' : 'negative'}>{currency.format(Number(trend?.current_month_net || 0))}</strong><small>Income after recorded expenses</small></article>
                   <article><span>Previous month net</span><strong>{currency.format(Number(trend?.previous_month_net || 0))}</strong><small>Last calendar month</small></article>
                 </div>
+              </section>
+
+              <section className="panel forecast-panel">
+                <div className="insight-panel-heading">
+                  <div><span className="eyebrow">Looking ahead</span><h2>Smart expense forecast</h2><p>Estimates based on your three most recent completed months.</p></div>
+                  <Sparkles size={20} />
+                </div>
+                {forecast?.projected_next_month_spending != null ? (
+                  <>
+                    <div className="forecast-summary">
+                      <div><span>Projected spending · {monthLabel(forecast.forecast_month)}</span><strong>{currency.format(Number(forecast.projected_next_month_spending))}</strong></div>
+                      <div><span>Month-end estimate</span><strong>{forecast.projected_month_end_spending == null ? '—' : currency.format(Number(forecast.projected_month_end_spending))}</strong></div>
+                      <div><span>Forecast confidence</span><strong className={`confidence-${forecast.forecast_confidence}`}>{forecast.forecast_confidence}</strong><small>{forecast.forecast_months_with_data} of 3 historical months contain spending</small></div>
+                    </div>
+                    <div className="forecast-category-list">
+                      <div className="forecast-list-heading"><strong>Next-month category outlook</strong><span>Monthly average</span></div>
+                      {forecast.category_forecasts?.length ? forecast.category_forecasts.map((item) => (
+                        <div className="forecast-category-row" key={item.category}>
+                          <span>{item.category}</span><strong>{currency.format(Number(item.projected_spending || 0))}</strong>
+                        </div>
+                      )) : <div className="insights-empty compact">Category forecasts will appear as spending history grows.</div>}
+                    </div>
+                  </>
+                ) : (
+                  <div className="insights-empty compact">Add completed-month expense history to unlock a personal forecast. Estimates appear after your first month with recorded spending and become more reliable as history grows.</div>
+                )}
+                {forecast?.projected_budget_overrun != null && Number(forecast.projected_budget_overrun) > 0 && (
+                  <div className="forecast-budget-warning"><AlertTriangle size={16} />Your current-month spending is projected to exceed its budget by {currency.format(Number(forecast.projected_budget_overrun))}.</div>
+                )}
+                {forecast?.explanation && <p className="forecast-footnote">{forecast.explanation}</p>}
               </section>
 
               <div className="insights-lower-grid">

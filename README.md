@@ -1,37 +1,90 @@
 # KharchaKlick
 
-### Personal Finance & Expense Intelligence
+### Personal Finance & AI-Powered Spending Companion
 
-KharchaKlick is a full-stack personal finance application that helps users track transactions, stay within budgets, and understand their spending patterns. It combines secure, user-scoped financial records with analytics and rule-based insights that highlight budget overruns, category concentration, and unusual transactions.
+KharchaKlick is a full-stack personal finance application that helps users track income and expenses, manage budgets, and understand their financial habits. It combines user-scoped financial data, analytics, explainable spending insights, and an optional Ollama-powered AI layer.
 
-**Built with:** React · FastAPI · PostgreSQL · SQLAlchemy · JWT
+**Built with:** React · FastAPI · PostgreSQL · SQLAlchemy · JWT · Ollama
 
 ---
 
-## Why KharchaKlick?
+## Overview
 
-Recording expenses is only the first step. KharchaKlick brings transactions, budgets, and spending insights together so users can move from simply tracking money to understanding their financial habits.
+Tracking transactions is only the starting point. KharchaKlick brings day-to-day money management and financial analysis into one workspace:
 
-## Key Features
+- Record and manage income and expense transactions.
+- Monitor monthly and category-wise budgets.
+- Review financial summaries, spending composition, and trends.
+- Explore personal insights based on recorded activity.
+- Ask questions about financial activity with the Mitra assistant.
+- Get AI-generated spending explanations grounded in backend-calculated figures.
 
-| Area | What it does |
+Financial records and analytics are scoped to the authenticated user. AI features are optional and have deterministic fallbacks when the configured model is unavailable.
+
+## Features
+
+| Area | Capabilities |
 |---|---|
-| **Transaction management** | Create, update, delete, search, filter, sort, and paginate income and expense records. |
-| **Financial dashboard** | Summarize income, expenses, net balance, category-wise spending, and monthly trends. |
-| **Budget tracking** | Set monthly or category budgets and monitor actual spending, remaining balance, and utilization. |
-| **Spending insights** | Surface budget overruns, high category concentration, and unusual transactions using category-level spending patterns. |
-| **Authentication** | Support registration and login with bcrypt password hashing and JWT-protected API requests. |
-| **Data isolation** | Scope financial records to the authenticated user. |
+| **Authentication** | User registration and login, bcrypt password hashing, and JWT-protected API requests. |
+| **Transactions** | Create, update, delete, search, filter, sort, and paginate income and expense records. |
+| **Dashboard** | Review income, expenses, net balance, category-wise spending, monthly summaries, and spending signals. |
+| **Budgets** | Create monthly or category budgets and monitor spending, remaining amounts, utilization, and alerts. |
+| **Insights** | Explore income and expense trends, spending composition, month-on-month changes, savings rate, personal signals, and budget alerts. |
+| **Spending intelligence** | Identify budget overruns, category concentration, unusual transactions, and current-month spending projections. |
+| **Smart expense forecasting** | Estimate next-month and category-wise spending from the three most recent completed months, show historical-data confidence, and flag projected current-month budget overruns. |
+| **Mitra assistant** | Access the floating finance assistant across authenticated pages without a permanent chat sidebar. |
+| **AI finance queries** | Ask natural-language questions using allow-listed, user-scoped financial query plans. |
+| **AI spending explanations** | Get concise monthly summaries and practical observations based on deterministic financial calculations. |
 
-## Unusual Transaction Detection
+## Spending Intelligence
 
-KharchaKlick includes rule-based checks to help bring noteworthy spending activity to the user's attention:
+KharchaKlick uses transaction and budget history to surface signals worth reviewing:
 
-- **Budget overrun:** Detects when spending exceeds a configured budget.
-- **Category concentration:** Highlights when a large share of total spending is concentrated in one category.
-- **Unusual transaction:** Compares a transaction with the spending pattern of its category and flags outliers when sufficient transaction history is available.
+- **Budget overruns:** Identify when recorded spending exceeds a configured budget.
+- **Category concentration:** Highlight categories that account for a large share of expenses.
+- **Unusual transactions:** Compare a transaction against its category's historical pattern when enough prior observations exist.
+- **Spending comparison:** Compare current spending with the user's recent completed-month baseline.
+- **Month-end estimate:** Project current-month spending using the observed daily pace.
+- **Next-month forecast:** Estimate next month's total and category-wise spending using a three-month historical average, including zero-spend months.
+- **Forecast confidence:** Show whether one, two, or all three historical months contain expense activity; estimates are indicative, not guarantees.
+- **Month-end projection:** Estimate current-month spending using the available daily spending pace.
 
-These checks are designed to make spending patterns easier to review; they are not presented as fraud detection or financial advice.
+These features are intended to explain recorded spending patterns. They are not fraud detection and do not provide financial advice. When there is not enough history for a meaningful comparison, the application indicates that a baseline is still being built.
+
+## AI Capabilities
+
+The AI layer is built around a configurable Ollama client and is designed to keep financial calculations under backend control.
+
+- Centralized model configuration, request timeouts, retries, and error handling.
+- Validated request and response schemas using Pydantic.
+- Sanitization of user-provided financial text.
+- Authenticated AI endpoints for health checks, category suggestions, spending explanations, and financial queries.
+- Deterministic calculations and fallback responses when AI is disabled or unavailable.
+- Allow-listed query plans and user-scoped financial context; the model does not receive unrestricted database access.
+
+### Mitra and finance conversations
+
+Mitra is a compact floating assistant available throughout the authenticated workspace. The interface avoids a persistent sidebar so it does not take over the main finance screens.
+
+The conversation API supports:
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/ai/chat` | Send a message and optionally continue a conversation. |
+| GET | `/ai/conversations` | List the authenticated user's conversations. |
+| GET | `/ai/conversations/{conversation_id}` | Retrieve an owned conversation and its messages. |
+| DELETE | `/ai/conversations/{conversation_id}` | Delete an owned conversation and its messages. |
+
+Conversation history is loaded server-side. Financial figures are calculated by the backend rather than trusted from model-generated text.
+
+### AI API endpoints
+
+- `GET /ai/health`
+- `POST /ai/suggest-category`
+- `POST /ai/explain-spending`
+- `POST /ai/query`
+
+For configuration details, see [backend/.env.example](backend/.env.example).
 
 ## Application Architecture
 
@@ -41,25 +94,29 @@ flowchart LR
     FE -->|HTTP / JSON| API[FastAPI REST API]
     API --> AUTH[JWT Authentication]
     API --> DB[(PostgreSQL)]
-    API --> ANALYTICS[Analytics and Budget Logic]
+    API --> DOMAIN[Transactions, Budgets and Analytics]
+    API --> AI[AI Services]
+    AI --> OLLAMA[Ollama - optional]
     DB --> API
-    ANALYTICS --> API
+    DOMAIN --> API
+    OLLAMA --> AI
     API --> FE
 ```
 
-The frontend communicates with the backend through REST endpoints. FastAPI handles request validation, authentication, and application logic, while SQLAlchemy manages PostgreSQL persistence.
+The frontend communicates with FastAPI through REST endpoints. FastAPI handles validation, authentication, and application logic; SQLAlchemy manages PostgreSQL persistence. AI services receive controlled financial context prepared by the backend.
 
 ## Technology Stack
 
 | Layer | Tools |
 |---|---|
-| Frontend | React 19, Vite, React Router, Axios |
-| Styling & UI | Tailwind CSS 4, Lucide React |
+| Frontend | React 19, Vite, React Router |
+| Styling and UI | Tailwind CSS 4, Lucide React |
+| Charts | Recharts |
 | Backend | Python, FastAPI, Pydantic |
 | Database | PostgreSQL, SQLAlchemy 2.0 |
 | Security | JWT, bcrypt |
+| AI | Ollama, configurable local language model |
 | Testing | Pytest, HTTPX TestClient |
-| Charts | Recharts |
 
 ## Project Structure
 
@@ -67,10 +124,10 @@ The frontend communicates with the backend through REST endpoints. FastAPI handl
 KharchaKlick/
 ├── backend/
 │   ├── app/
-│   │   ├── api/routes/       # Auth, transactions, budgets, analytics
-│   │   ├── core/             # Database, configuration, security
-│   │   ├── models/           # SQLAlchemy models
-│   │   ├── schemas/          # Pydantic schemas
+│   │   ├── api/routes/       # Authentication, transactions, budgets, analytics and AI
+│   │   ├── core/             # Database, configuration and security
+│   │   ├── models/            # SQLAlchemy models
+│   │   ├── schemas/           # Pydantic schemas
 │   │   └── main.py
 │   ├── tests/
 │   ├── .env.example
@@ -90,9 +147,11 @@ KharchaKlick/
 ## Run Locally
 
 ### Prerequisites
+
 - Python 3.10+
 - Node.js and npm
 - PostgreSQL
+- Ollama (optional, for local model-powered responses)
 
 ### 1. Clone the repository
 
@@ -101,31 +160,30 @@ git clone https://github.com/chowgulesonakshi-lab/KharchaKlick.git
 cd KharchaKlick
 ```
 
-### 2. Configure and start the backend
+### 2. Configure the backend
 
-```bash
+Create and activate a virtual environment:
+
+```powershell
 cd backend
 python -m venv venv
+.\venv\Scripts\Activate.ps1
 ```
 
-Activate the environment:
+On macOS or Linux, activate it with:
 
 ```bash
-# Windows PowerShell
-.\venv\Scripts\Activate.ps1
-
-# macOS / Linux
 source venv/bin/activate
 ```
 
 Install dependencies and create your environment file:
 
-```bash
+```powershell
 pip install -r requirements.txt
-cp .env.example .env
+Copy-Item .env.example .env
 ```
 
-Set your PostgreSQL credentials and JWT configuration in `.env`:
+Update the PostgreSQL credentials and JWT settings in `.env`. The example configuration uses:
 
 ```env
 DB_USER=postgres
@@ -134,22 +192,47 @@ DB_HOST=localhost
 DB_PORT=5432
 DB_NAME=kharchaklick
 
-JWT_SECRET_KEY=your_secure_secret_key_at_least_32_characters
+JWT_SECRET_KEY=replace_with_a_secure_secret_of_at_least_32_characters
 JWT_ALGORITHM=HS256
 ACCESS_TOKEN_EXPIRE_MINUTES=60
+CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
 ```
 
-Start the API:
+Create the `kharchaklick` PostgreSQL database before starting the API.
+
+Start the backend from the `backend` directory:
 
 ```bash
 uvicorn app.main:app --reload --port 8000
 ```
 
-Interactive API documentation: **http://localhost:8000/docs**
+Interactive API documentation: [http://localhost:8000/docs](http://localhost:8000/docs)
 
-### 3. Start the frontend
+### 3. Configure optional AI support
 
-Open another terminal from the repository root:
+Install and start [Ollama](https://ollama.com/), then pull the model configured in `backend/.env`. The example configuration uses `llama3.2`:
+
+```bash
+ollama pull llama3.2
+```
+
+Relevant environment settings:
+
+```env
+AI_ENABLED=true
+OLLAMA_BASE_URL=http://localhost:11434
+OLLAMA_MODEL=llama3.2
+AI_TIMEOUT_SECONDS=30.0
+AI_MAX_RETRIES=2
+AI_RETRY_BACKOFF_SECONDS=0.5
+AI_TEMPERATURE=0.1
+```
+
+You can change `OLLAMA_MODEL` to another model available in your Ollama installation. To run without local AI, set `AI_ENABLED=false`; core finance features remain available and AI-backed operations use their configured fallback behavior.
+
+### 4. Start the frontend
+
+Open a second terminal from the repository root:
 
 ```bash
 cd frontend
@@ -157,11 +240,11 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite (usually **http://localhost:5173**).
+Open the local URL printed by Vite (usually [http://localhost:5173](http://localhost:5173)).
 
-### 4. Run backend tests
+### 5. Run backend tests
 
-From the repository root:
+From the repository root, with the backend dependencies installed:
 
 ```bash
 python -m pytest backend/tests -v
@@ -170,64 +253,22 @@ python -m pytest backend/tests -v
 ## Engineering Highlights
 
 - REST API design with request and response validation.
-- JWT-based authentication and user-level data access control.
+- JWT authentication and user-level data isolation.
 - Relational data modelling with PostgreSQL and SQLAlchemy.
-- Filtering, sorting, and database-level pagination for transaction records.
-- Aggregation-based financial analytics and budget utilization calculations.
+- Search, filtering, sorting, and database-level pagination.
+- Backend-calculated financial summaries, comparisons, and projections.
+- AI integration with controlled context, validated schemas, retries, and deterministic fallbacks.
 - Automated backend tests using Pytest and HTTPX.
 
 ## Roadmap
 
-- Personalized suggestions based on transaction history.
-- Natural-language queries such as: *"How much did I spend on food over the last three months?"*
+Planned areas for future development:
+
+- Receipt scanning and OCR-based transaction entry.
+- Smarter transaction categorization.
+- Personalized savings coaching.
+- What-if simulations for financial decisions.
 
 ---
 
 **Repository:** [chowgulesonakshi-lab/KharchaKlick](https://github.com/chowgulesonakshi-lab/KharchaKlick)
-
-## AI Foundation — Milestone 11
-
-KharchaKlick includes a modular AI foundation powered by Ollama.
-
-- Centralised AI client with configurable model, timeouts, retries, and error handling.
-- Structured Pydantic request and response validation.
-- Prompt-injection sanitization for user-provided financial text.
-- User-scoped financial context using deterministic backend calculations.
-- Authenticated endpoints:
-  - `/ai/health`
-  - `/ai/suggest-category`
-  - `/ai/explain-spending`
-  - `/ai/query`
-- Deterministic fallbacks when AI is disabled or unavailable.
-
-The backend controls all financial database access. The language model does not receive unrestricted database access.
-
-For local AI configuration, refer to `backend/.env.example`.
-
-
-## AI Finance Chat (Milestone 12)
-
-Authenticated users can start and revisit saved finance conversations through the AI Finance Chat page.
-
-### Chat API
-
-- `POST /ai/chat` — send a message; optionally include `conversation_id` to continue a conversation.
-- `GET /ai/conversations` — list the authenticated user's conversations.
-- `GET /ai/conversations/{conversation_id}` — retrieve one conversation and its messages.
-- `DELETE /ai/conversations/{conversation_id}` — delete an owned conversation and its messages.
-
-Chat uses the existing AI query planner and allow-listed, user-scoped financial queries. The model interprets the question; financial totals are calculated by the backend. Conversation history is loaded server-side and is never accepted as authoritative client context. Ollama downtime uses the existing deterministic query fallback.
-
-Conversation tables are created by the application's existing SQLAlchemy metadata startup mechanism. No new environment variables are required.
-
-## AI Spending Explanations — Milestone 13
-
-The dashboard now offers an on-demand AI explanation alongside deterministic spending intelligence.
-
-- Generates a concise monthly financial summary with key observations and practical next steps.
-- Reuses the authenticated `POST /ai/explain-spending` endpoint and the existing Ollama-backed AI service.
-- Keeps income, expense, balance, category totals, and budget-overrun figures grounded in backend calculations.
-- Displays whether the response came from the configured AI model or the deterministic fallback.
-- Handles loading and request errors without blocking the rest of the dashboard.
-- Preserves the compact floating Mitra assistant; no permanent chat sidebar is introduced.
-
