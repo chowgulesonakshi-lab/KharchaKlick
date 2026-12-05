@@ -1,3 +1,4 @@
+import hashlib
 from datetime import datetime, timedelta
 from decimal import Decimal
 
@@ -57,7 +58,7 @@ def receipt_client(monkeypatch):
 
 
 def mocked_scan(content):
-    return "a" * 64, {
+    return hashlib.sha256(content).hexdigest(), {
         "merchant": "STAR CAFE",
         "receipt_date": "2026-12-05",
         "total_amount": "105.00",
