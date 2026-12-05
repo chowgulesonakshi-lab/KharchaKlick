@@ -6,6 +6,7 @@ import Dashboard from './pages/Dashboard'
 import Transactions from './pages/Transactions'
 import Budgets from './pages/Budgets'
 import Insights from './pages/Insights'
+import ReceiptScanner from './pages/ReceiptScanner'
 import ProtectedRoute from './components/ProtectedRoute'
 import './App.css'
 
@@ -23,6 +24,7 @@ function App() {
       <Route element={<ProtectedRoute />}>
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/transactions" element={<Transactions />} />
+        <Route path="/receipts" element={<ReceiptScanner />} />
         <Route path="/budgets" element={<Budgets />} />
         <Route path="/insights" element={<Insights />} />
       </Route>
