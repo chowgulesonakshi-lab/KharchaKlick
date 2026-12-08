@@ -6,7 +6,7 @@ from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
-from PIL import Image, UnidentifiedImageError
+from PIL import Image, ImageEnhance, ImageFilter, ImageOps, UnidentifiedImageError
 import pytesseract
 from pytesseract import TesseractNotFoundError
 
@@ -70,40 +70,73 @@ def _parse_receipt_date(text: str) -> date | None:
     patterns = (
         r"\b(\d{1,2}[/-]\d{1,2}[/-]\d{2,4})\b",
         r"\b(\d{4}-\d{1,2}-\d{1,2})\b",
+        r"\b(\d{1,2}[/-][A-Za-z]{3,9}[/-]\d{2,4})\b",
         r"\b(\d{1,2}\s+[A-Za-z]{3,9}\s+\d{2,4})\b",
     )
-    formats = ("%d/%m/%Y", "%d-%m-%Y", "%d/%m/%y", "%d-%m-%y",
-               "%Y-%m-%d", "%d %b %Y", "%d %B %Y", "%d %b %y", "%d %B %y")
+    formats = (
+        "%d/%m/%Y", "%d-%m-%Y", "%d/%m/%y", "%d-%m-%y",
+        "%Y-%m-%d", "%d/%b/%Y", "%d-%b-%Y", "%d/%B/%Y",
+        "%d-%B-%Y", "%d/%b/%y", "%d-%b-%y", "%d %b %Y",
+        "%d %B %Y", "%d %b %y", "%d %B %y",
+    )
     for pattern in patterns:
-        match = re.search(pattern, text, flags=re.IGNORECASE)
+        for match in re.finditer(pattern, text, flags=re.IGNORECASE):
+            raw = re.sub(r"\s+", " ", match.group(1))
+            for fmt in formats:
+                try:
+                    return datetime.strptime(raw, fmt).date()
+                except ValueError:
+                    continue
+    return None
+
+
+def _label_value(lines: list[str], labels: tuple[str, ...]) -> str | None:
+    label_pattern = re.compile(
+        r"^\s*(?:" + "|".join(labels) + r")\s*[:#-]?\s*(.*?)\s*$",
+        re.IGNORECASE,
+    )
+    for index, line in enumerate(lines):
+        match = label_pattern.match(line)
         if not match:
             continue
-        raw = re.sub(r"\s+", " ", match.group(1))
-        for fmt in formats:
-            try:
-                return datetime.strptime(raw, fmt).date()
-            except ValueError:
-                continue
+        value = match.group(1).strip(" :#-")
+        if value:
+            return value[:180]
+        if index + 1 < len(lines):
+            next_value = lines[index + 1].strip()
+            if next_value:
+                return next_value[:180]
     return None
 
 
 def parse_receipt_text(text: str) -> dict[str, Any]:
-    lines = [re.sub(r"\s+", " ", line).strip(" |\t") for line in text.splitlines()]
+    lines = [re.sub(r"\s+", " ", line).strip(" |\\t") for line in text.splitlines()]
     lines = [line for line in lines if line]
-    merchant = next(
-        (line[:120] for line in lines[:8]
-         if not re.search(r"receipt|invoice|tax invoice|gstin|date\s*[:#]", line, re.I)
-         and not re.search(r"\b\d{2}[/-]\d{2}[/-]\d{2,4}\b", line)),
-        None,
-    )
 
+    merchant = None
+    for line in lines[:12]:
+        candidate = re.sub(r"^(?:payment\s+receipt|receipt|tax\s+invoice)\s*", "", line, flags=re.I).strip(" :-")
+        if not candidate:
+            continue
+        if re.search(r"\b(?:date|transaction|account|amount|received|paid|towards|tel|www\.|gstin)\b", candidate, re.I):
+            continue
+        if re.search(r"\b\d{1,2}[/-][A-Za-z]{3,9}[/-]\d{2,4}\b", candidate, re.I):
+            continue
+        if re.search(r"\d{5,}", candidate):
+            continue
+        merchant = candidate[:120]
+        break
+
+    amount_labels = re.compile(
+        r"\b(grand\s*total|total\s*amount|amount\s*payable|net\s*amount|balance\s*due|amount\s*due|payable|amount|total)\b",
+        re.I,
+    )
     total_amount = None
-    total_patterns = re.compile(r"\b(grand\s*total|total\s*amount|amount\s*payable|net\s*amount|balance\s*due|amount\s*due|payable|total)\b", re.I)
     for line in reversed(lines):
         lowered = line.lower()
-        if re.search(r"sub\s*total|tax\s*total|total\s*(?:tax|discount|items?|qty|quantity)", lowered):
+        if re.search(r"sub\s*total|tax\s*total|total\s*(?:tax|discount|items?|qty|quantity)|account\s*(?:number|no)", lowered):
             continue
-        if total_patterns.search(line):
+        if amount_labels.search(line):
             candidate = _amount_from_line(line)
             if candidate is not None and candidate > 0:
                 total_amount = candidate
@@ -125,6 +158,7 @@ def parse_receipt_text(text: str) -> dict[str, Any]:
     payment_patterns = (
         (r"\bupi\b|gpay|google pay|phonepe|paytm", "UPI"),
         (r"\bcash\b", "Cash"),
+        (r"\bcheque\b|\bcheck\b", "Cheque"),
         (r"\bcredit\s*card\b", "Credit Card"),
         (r"\bdebit\s*card\b", "Debit Card"),
         (r"\bcard\b|visa|mastercard|rupay", "Card"),
@@ -136,16 +170,37 @@ def parse_receipt_text(text: str) -> dict[str, Any]:
             payment_method = method
             break
 
+    description = _label_value(lines, (r"towards", r"for"))
+    payer = _label_value(lines, (r"received\s+with\s+thanks\s+from", r"received\s+from", r"customer\s+name", r"payer"))
+    transaction_number = _label_value(lines, (r"payment\s+transaction\s*(?:no\.?|number)", r"transaction\s*(?:no\.?|number)"))
+
     return {
         "merchant": merchant,
         "receipt_date": _parse_receipt_date(text),
         "total_amount": total_amount,
         "subtotal": subtotal,
         "tax_amount": tax_amount,
-        "currency": "INR" if re.search(r"₹|\bINR\b|\bRs\.?\b", text, re.I) else "INR",
+        "currency": "INR",
         "payment_method": payment_method,
+        "description": description,
+        "payer": payer,
+        "transaction_number": transaction_number,
         "items": [],
     }
+
+
+def _prepare_ocr_images(image: Image.Image) -> list[Image.Image]:
+    grayscale = ImageOps.grayscale(image)
+    if max(grayscale.size) < 1800:
+        scale = min(3.0, 1800 / max(grayscale.size))
+        grayscale = grayscale.resize(
+            (int(grayscale.width * scale), int(grayscale.height * scale)),
+            Image.Resampling.LANCZOS,
+        )
+    enhanced = ImageEnhance.Contrast(grayscale).enhance(1.7)
+    enhanced = ImageEnhance.Sharpness(enhanced).enhance(1.5)
+    thresholded = enhanced.point(lambda pixel: 255 if pixel > 175 else 0)
+    return [enhanced, thresholded, enhanced.filter(ImageFilter.UnsharpMask(radius=1.5, percent=140, threshold=3))]
 
 
 def extract_receipt_fields(image: Image.Image) -> dict[str, Any]:
@@ -153,7 +208,24 @@ def extract_receipt_fields(image: Image.Image) -> dict[str, Any]:
     if configured_command:
         pytesseract.pytesseract.tesseract_cmd = configured_command
     try:
-        text = pytesseract.image_to_string(image, config="--psm 6")
+        candidates = []
+        for prepared in _prepare_ocr_images(image):
+            for page_segmentation in (6, 4, 11):
+                data = pytesseract.image_to_data(
+                    prepared,
+                    config=f"--oem 3 --psm {page_segmentation}",
+                    output_type=pytesseract.Output.DICT,
+                )
+                words = [word.strip() for word in data["text"] if word.strip()]
+                confidences = [
+                    float(value) for value, word in zip(data["conf"], data["text"])
+                    if word.strip() and str(value).strip() not in ("-1", "")
+                ]
+                recognized = " ".join(words)
+                if recognized:
+                    confidence = sum(confidences) / len(confidences) if confidences else 0
+                    candidates.append((confidence, recognized))
+        text = max(candidates, key=lambda candidate: (candidate[0], len(candidate[1])))[1] if candidates else ""
     except TesseractNotFoundError as exc:
         raise ReceiptOCRError(
             "Local OCR is unavailable. Install Tesseract OCR and configure TESSERACT_CMD if needed."
