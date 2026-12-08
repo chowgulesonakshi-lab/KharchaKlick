@@ -183,7 +183,9 @@ def parse_receipt_text(text: str) -> dict[str, Any]:
             tax_line = re.sub(r"\b\d+(?:\.\d+)?\s*%", "", line)
             amount = _amount_from_line(tax_line[tax_label.search(tax_line).end():]) if tax_label.search(tax_line) else None
             if amount is None and index + 1 < len(lines) and tax_label.search(tax_line):
-                amount = _amount_from_line(lines[index + 1])
+                next_line = lines[index + 1]
+                if not re.search(r"\b(?:date|time|invoice|gstin|phone|mobile|subtotal|total)\b", next_line, re.I):
+                    amount = _amount_from_line(next_line)
             if amount is not None:
                 tax_amount = (tax_amount or Decimal("0")) + amount
 
