@@ -144,6 +144,8 @@ def parse_receipt_text(text: str) -> dict[str, Any]:
         ).strip(" :-")
         if not candidate or heading_pattern.match(candidate):
             continue
+        if re.fullmatch(r"(?:gst|cgst|sgst|igst|tax)\s*\d+(?:\.\d+)?\s*%", candidate, re.I):
+            continue
         if re.search(r"\b(?:date|time|transaction|account|amount|received|paid|towards|tel|www\.|gstin|invoice\s*(?:no|number))\b", candidate, re.I):
             continue
         if re.search(r"\b\d{1,2}[/-][A-Za-z]{3,9}[/-]\d{2,4}\b", candidate, re.I):
