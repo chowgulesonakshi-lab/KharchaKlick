@@ -163,7 +163,7 @@ def parse_receipt_text(text: str) -> dict[str, Any]:
         merchant = food_business or merchant_candidates[0]
 
     total_label = re.compile(
-        r"\b(?:grand\s*total|total\s*(?:payable|amount|value)?|net\s*(?:payable|amount)|amount\s*(?:payable|due|paid|received)?|balance\s*due|invoice\s*value|payable\s*amount)\b",
+        r"\b(?:grand\s*total|total\s*(?:payable|amount|value)?|net\s*(?:payable|amount)|amount\s*(?:payable|due|paid|received)?|balance(?:\s*due)?|invoice\s*value|payable\s*amount)\b",
         re.I,
     )
     total_amount = None
@@ -187,11 +187,11 @@ def parse_receipt_text(text: str) -> dict[str, Any]:
             amount = _amount_from_line(tax_line[tax_label.search(tax_line).end():]) if tax_label.search(tax_line) else None
             if amount is None and index + 1 < len(lines) and tax_label.search(tax_line):
                 next_line = lines[index + 1]
-                if re.search(r"\d+(?:\.\d+)?\s*%", next_line):
-                    if index + 2 < len(lines):
-                        amount = _amount_from_line(lines[index + 2])
-                elif not re.search(r"\b(?:date|time|invoice|gstin|gst|cgst|sgst|igst|tax|phone|mobile|subtotal|total)\b|%", next_line, re.I):
-                    amount = _amount_from_line(next_line)
+                next_line_without_rate = re.sub(r"\d+(?:\.\d+)?\s*%", "", next_line)
+                if not re.search(r"\b(?:date|time|invoice|gstin|gst|cgst|sgst|igst|tax|phone|mobile|subtotal|total)\b", next_line_without_rate, re.I):
+                    amount = _amount_from_line(next_line_without_rate)
+                if amount is None and re.search(r"\d+(?:\.\d+)?\s*%", next_line) and index + 2 < len(lines):
+                    amount = _amount_from_line(lines[index + 2])
             if amount is not None:
                 tax_amount = (tax_amount or Decimal("0")) + amount
 
