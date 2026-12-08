@@ -22,6 +22,9 @@ class ReceiptExtractedData(BaseModel):
     tax_amount: Decimal | None = Field(default=None, ge=0)
     currency: str = "INR"
     payment_method: str = "Other"
+    description: str | None = Field(default=None, max_length=180)
+    payer: str | None = Field(default=None, max_length=180)
+    transaction_number: str | None = Field(default=None, max_length=80)
     items: list[ReceiptItem] = Field(default_factory=list)
     suggested_category: str = "Other"
     category_confidence: float = Field(default=0.4, ge=0, le=1)
