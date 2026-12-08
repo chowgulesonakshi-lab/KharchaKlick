@@ -276,7 +276,10 @@ def extract_receipt_fields(image: Image.Image) -> dict[str, Any]:
         raise ReceiptOCRError("The receipt could not be read. Try a clearer image.") from exc
     if not text.strip():
         raise ReceiptOCRError("No readable text was found. Try a clearer, well-lit receipt image.")
-    return parse_receipt_text(text)
+    parsed = parse_receipt_text(text)
+    if os.getenv("RECEIPT_OCR_DEBUG", "").strip().lower() in {"1", "true", "yes"}:
+        parsed["ocr_debug_text"] = text[:12000]
+    return parsed
 
 
 def scan_receipt_image(content: bytes) -> tuple[str, dict[str, Any]]:
