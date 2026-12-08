@@ -246,7 +246,7 @@ def test_confirmed_receipt_is_detected_when_uploaded_again(receipt_client, monke
 def test_ocr_parser_does_not_treat_total_item_count_as_amount():
     from app.services.receipt_ocr import parse_receipt_text
 
-    parsed = parse_receipt_text("CORNER STORE\\nTotal Items: 3\\nSubtotal 50.00")
+    parsed = parse_receipt_text("CORNER STORE\nTotal Items: 3\nSubtotal 50.00")
     assert parsed["total_amount"] is None
 
 
@@ -254,17 +254,17 @@ def test_parse_act_corp_payment_receipt_fields():
     from app.services.receipt_ocr import parse_receipt_text
 
     parsed = parse_receipt_text(
-        "PAYMENT RECEIPT\\n"
-        "ACT Corp\\n"
-        "#8-2-610/A,Road\\n"
-        "Banjara Hills, Hyderabad-500034\\n"
-        "Payment Transaction No: 10116651620\\n"
-        "Payment Date: 15/NOV/2016\\n"
-        "Received with thanks from: NEST AWAY TECHNOLOGIES PRIVATE LIMITED\\n"
-        "Account Number: 101011395114\\n"
-        "Amount: Rs.748\\n"
-        "Paid through: Cheque\\n"
-        "Towards: Package Subscription Charges\\n"
+        "PAYMENT RECEIPT\n"
+        "ACT Corp\n"
+        "#8-2-610/A,Road\n"
+        "Banjara Hills, Hyderabad-500034\n"
+        "Payment Transaction No: 10116651620\n"
+        "Payment Date: 15/NOV/2016\n"
+        "Received with thanks from: NEST AWAY TECHNOLOGIES PRIVATE LIMITED\n"
+        "Account Number: 101011395114\n"
+        "Amount: Rs.748\n"
+        "Paid through: Cheque\n"
+        "Towards: Package Subscription Charges\n"
     )
 
     assert parsed["merchant"] == "ACT Corp"
