@@ -9,7 +9,7 @@ import { financeApi } from '../services/api'
 import './ReceiptScanner.css'
 
 const categories = ['Food', 'Transport', 'Shopping', 'Bills', 'Education', 'Entertainment', 'Health', 'Travel', 'Other']
-const paymentMethods = ['Cash', 'UPI', 'Credit Card', 'Debit Card', 'Card', 'Net Banking', 'Wallet', 'Other']
+const paymentMethods = ['Cash', 'UPI', 'Cheque', 'Credit Card', 'Debit Card', 'Card', 'Net Banking', 'Wallet', 'Other']
 const today = () => {
   const now = new Date()
   return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10)
@@ -80,6 +80,9 @@ function ReceiptScanner() {
       const extracted = result.extracted || {}
       setForm({
         merchant: extracted.merchant || '',
+        description: extracted.description || (extracted.merchant ? `Purchase at ${extracted.merchant}` : 'Receipt expense'),
+        payer: extracted.payer || '',
+        transaction_number: extracted.transaction_number || '',
         transaction_date: extracted.receipt_date || today(),
         amount: extracted.total_amount || '',
         subtotal: extracted.subtotal || '',
@@ -114,7 +117,7 @@ function ReceiptScanner() {
         scan_id: scan.scan_id,
         transaction: {
           amount: amount.toFixed(2),
-          description: form.merchant.trim() ? `Purchase at ${form.merchant.trim()}` : 'Receipt expense',
+          description: form.description.trim() || (form.merchant.trim() ? `Purchase at ${form.merchant.trim()}` : 'Receipt expense'),
           merchant: form.merchant.trim() || null,
           category: form.category,
           payment_method: form.payment_method,
@@ -219,8 +222,11 @@ function ReceiptScanner() {
               <form className="receipt-review-form" onSubmit={confirmExpense}>
                 <div className="receipt-review-grid">
                   <div className="field"><label htmlFor="receipt-merchant">Merchant</label><input id="receipt-merchant" maxLength="120" value={form.merchant} onChange={(event) => updateField('merchant', event.target.value)} placeholder="Merchant name" /></div>
+                  <div className="field"><label htmlFor="receipt-description">Description / purpose</label><input id="receipt-description" maxLength="180" value={form.description} onChange={(event) => updateField('description', event.target.value)} placeholder="What was this payment for?" /></div>
                   <div className="field"><label htmlFor="receipt-date">Receipt date</label><input id="receipt-date" type="date" required value={form.transaction_date} onChange={(event) => updateField('transaction_date', event.target.value)} /></div>
                   <div className="field"><label htmlFor="receipt-total">Total amount (₹)</label><input id="receipt-total" type="number" min="0.01" step="0.01" required value={form.amount} onChange={(event) => updateField('amount', event.target.value)} placeholder="Enter the final payable amount" /></div>
+                  <div className="field"><label htmlFor="receipt-payer">Payer / customer (extracted)</label><input id="receipt-payer" value={form.payer} readOnly placeholder="Not detected" /></div>
+                  <div className="field"><label htmlFor="receipt-reference">Transaction reference (extracted)</label><input id="receipt-reference" value={form.transaction_number} readOnly placeholder="Not detected" /></div>
                   <div className="field"><label htmlFor="receipt-category">Expense category</label><select id="receipt-category" value={form.category} onChange={(event) => updateField('category', event.target.value)}>{categories.map((item) => <option key={item}>{item}</option>)}</select></div>
                   <div className="field"><label htmlFor="receipt-payment">Payment method</label><select id="receipt-payment" value={form.payment_method} onChange={(event) => updateField('payment_method', event.target.value)}>{paymentMethods.map((item) => <option key={item}>{item}</option>)}</select></div>
                   <div className="field"><label htmlFor="receipt-subtotal">Subtotal (extracted)</label><input id="receipt-subtotal" value={form.subtotal} readOnly placeholder="Not detected" /></div>
