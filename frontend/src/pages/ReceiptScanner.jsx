@@ -10,10 +10,6 @@ import './ReceiptScanner.css'
 
 const categories = ['Food', 'Transport', 'Shopping', 'Bills', 'Education', 'Entertainment', 'Health', 'Travel', 'Other']
 const paymentMethods = ['Cash', 'UPI', 'Cheque', 'Credit Card', 'Debit Card', 'Card', 'Net Banking', 'Wallet', 'Other']
-const today = () => {
-  const now = new Date()
-  return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10)
-}
 const messageFrom = (error, fallback) => {
   const detail = error.response?.data?.detail
   return typeof detail === 'string' ? detail : fallback
@@ -83,7 +79,7 @@ function ReceiptScanner() {
         description: extracted.description || (extracted.merchant ? `Purchase at ${extracted.merchant}` : 'Receipt expense'),
         payer: extracted.payer || '',
         transaction_number: extracted.transaction_number || '',
-        transaction_date: extracted.receipt_date || today(),
+        transaction_date: extracted.receipt_date || '',
         amount: extracted.total_amount || '',
         subtotal: extracted.subtotal || '',
         tax_amount: extracted.tax_amount || '',
