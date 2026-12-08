@@ -216,12 +216,22 @@ def extract_receipt_fields(image: Image.Image) -> dict[str, Any]:
                     config=f"--oem 3 --psm {page_segmentation}",
                     output_type=pytesseract.Output.DICT,
                 )
-                words = [word.strip() for word in data["text"] if word.strip()]
-                confidences = [
-                    float(value) for value, word in zip(data["conf"], data["text"])
-                    if word.strip() and str(value).strip() not in ("-1", "")
-                ]
-                recognized = " ".join(words)
+                line_words: dict[tuple[int, int, int], list[str]] = {}
+                confidences = []
+                for index, raw_word in enumerate(data["text"]):
+                    word = raw_word.strip()
+                    if not word:
+                        continue
+                    key = (
+                        data["block_num"][index],
+                        data["par_num"][index],
+                        data["line_num"][index],
+                    )
+                    line_words.setdefault(key, []).append(word)
+                    raw_confidence = str(data["conf"][index]).strip()
+                    if raw_confidence not in ("-1", ""):
+                        confidences.append(float(raw_confidence))
+                recognized = "\n".join(" ".join(words) for words in line_words.values())
                 if recognized:
                     confidence = sum(confidences) / len(confidences) if confidences else 0
                     candidates.append((confidence, recognized))
