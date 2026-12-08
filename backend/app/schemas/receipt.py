@@ -29,6 +29,7 @@ class ReceiptExtractedData(BaseModel):
     suggested_category: str = "Other"
     category_confidence: float = Field(default=0.4, ge=0, le=1)
     category_reasoning: str = ""
+    ocr_debug_text: str | None = None
 
 
 class ReceiptScanResponse(BaseModel):
