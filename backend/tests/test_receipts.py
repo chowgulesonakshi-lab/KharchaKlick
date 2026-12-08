@@ -374,3 +374,29 @@ def test_parse_shreyansh_infra_tax_invoice_with_standalone_total_and_credit():
     assert parsed["total_amount"] == Decimal("2999.56")
     assert parsed["payment_method"] == "Credit"
     assert parsed["transaction_number"] == "398"
+
+
+def test_parse_invoice_balance_total_and_tax_amounts_with_rates():
+    from app.services.receipt_ocr import parse_receipt_text
+
+    parsed = parse_receipt_text(
+        "SHREYANSH INFRA\n"
+        "Invoice No.: 398\n"
+        "Date: 16-11-2024\n"
+        "Sub Total\n"
+        "2,542.00\n"
+        "SGST@9.0%\n"
+        "228.78\n"
+        "CGST@9.0%\n"
+        "2% 228.78\n"
+        "Balance\n"
+        "% 2,999.56\n"
+        "Payment Mode\n"
+        "Credit"
+    )
+
+    assert parsed["subtotal"] == Decimal("2542.00")
+    assert parsed["tax_amount"] == Decimal("457.56")
+    assert parsed["total_amount"] == Decimal("2999.56")
+    assert parsed["payment_method"] == "Credit"
+    assert parsed["transaction_number"] == "398"
