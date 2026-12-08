@@ -302,6 +302,36 @@ def test_parse_gst_invoice_with_heading_company_name_and_multiline_total():
     assert parsed["description"] is None
 
 
+def test_parse_dhaba_receipt_with_tax_rates_on_separate_lines():
+    from app.services.receipt_ocr import parse_receipt_text
+
+    parsed = parse_receipt_text(
+        "REq\\n"
+        "EEPAK PUNIABE\\n"
+        "PHABA\\n"
+        "Yising Restaure\\n"
+        "Date: 02/06/23 21:40\\n"
+        "Subtotal\\n"
+        "990.00\\n"
+        "CGST\\n"
+        "7.5%\\n"
+        "24.75\\n"
+        "SGST\\n"
+        "2.5%\\n"
+        "24.75\\n"
+        "Round off\\n"
+        "+0.50\\n"
+        "Grand Total\\n"
+        "1040.00"
+    )
+
+    assert parsed["receipt_date"].isoformat() == "2023-06-02"
+    assert parsed["subtotal"] == Decimal("990.00")
+    assert parsed["tax_amount"] == Decimal("49.50")
+    assert parsed["total_amount"] == Decimal("1040.00")
+    assert parsed["merchant"] == "Yising Restaure"
+
+
 def test_parser_does_not_use_invoice_heading_as_merchant_or_tax_rate_as_tax():
     from app.services.receipt_ocr import parse_receipt_text
 
