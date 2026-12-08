@@ -351,19 +351,19 @@ def test_parse_shreyansh_infra_tax_invoice_with_standalone_total_and_credit():
     from app.services.receipt_ocr import parse_receipt_text
 
     parsed = parse_receipt_text(
-        "SHREYANSH INFRA\\n"
-        "Tax Invoice\\n"
-        "Invoice No.: 398\\n"
-        "Date: 16-11-2024\\n"
-        "Sub Total\\n"
-        "2,542.00\\n"
-        "SGST@9.0%\\n"
-        "228.78\\n"
-        "CGST@9.0%\\n"
-        "228.78\\n"
-        "Total\\n"
-        "2,999.56\\n"
-        "Payment Mode\\n"
+        "SHREYANSH INFRA\n"
+        "Tax Invoice\n"
+        "Invoice No.: 398\n"
+        "Date: 16-11-2024\n"
+        "Sub Total\n"
+        "2,542.00\n"
+        "SGST@9.0%\n"
+        "228.78\n"
+        "CGST@9.0%\n"
+        "228.78\n"
+        "Total\n"
+        "2,999.56\n"
+        "Payment Mode\n"
         "Credit"
     )
 
