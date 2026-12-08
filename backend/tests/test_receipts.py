@@ -274,3 +274,44 @@ def test_parse_act_corp_payment_receipt_fields():
     assert parsed["description"] == "Package Subscription Charges"
     assert parsed["payer"] == "NEST AWAY TECHNOLOGIES PRIVATE LIMITED"
     assert parsed["transaction_number"] == "10116651620"
+
+
+def test_parse_gst_invoice_with_heading_company_name_and_multiline_total():
+    from app.services.receipt_ocr import parse_receipt_text
+
+    parsed = parse_receipt_text(
+        "GST INVOICE\n"
+        "SOFTWORLD (INDIA) PVT. LTD.\n"
+        "Invoice No: SW-2021-0042\n"
+        "Date: 23/06/2021\n"
+        "Subtotal\n"
+        "7,275.00\n"
+        "CGST 9% 654.82\n"
+        "SGST 9% 654.83\n"
+        "Grand Total\n"
+        "8,584.65\n"
+        "Paid via UPI\n"
+    )
+
+    assert parsed["merchant"] == "SOFTWORLD (INDIA) PVT. LTD."
+    assert parsed["receipt_date"].isoformat() == "2021-06-23"
+    assert parsed["subtotal"] == Decimal("7275.00")
+    assert parsed["tax_amount"] == Decimal("1309.65")
+    assert parsed["total_amount"] == Decimal("8584.65")
+    assert parsed["payment_method"] == "UPI"
+    assert parsed["description"] is None
+
+
+def test_parser_does_not_use_invoice_heading_as_merchant_or_tax_rate_as_tax():
+    from app.services.receipt_ocr import parse_receipt_text
+
+    parsed = parse_receipt_text(
+        "TAX INVOICE\n"
+        "GST 18%\n"
+        "Date: 08/12/2026\n"
+        "Invoice Number: 12345678\n"
+    )
+
+    assert parsed["merchant"] is None
+    assert parsed["tax_amount"] is None
+    assert parsed["total_amount"] is None
