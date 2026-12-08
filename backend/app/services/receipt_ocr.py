@@ -159,7 +159,8 @@ def parse_receipt_text(text: str) -> dict[str, Any]:
     company_suffix = re.compile(r"\b(?:pvt\.?\s*ltd\.?|private\s+limited|limited|llp|inc\.?)\b", re.I)
     merchant = next((item for item in merchant_candidates if company_suffix.search(item)), None)
     if merchant is None and merchant_candidates:
-        merchant = merchant_candidates[0]
+        food_business = next((item for item in merchant_candidates if re.search(r"dhaba|restaur|hotel|cafe|diner", item, re.I)), None)
+        merchant = food_business or merchant_candidates[0]
 
     total_label = re.compile(
         r"\b(?:grand\s*total|total\s*(?:payable|amount|value)|net\s*(?:payable|amount)|amount\s*(?:payable|due|paid|received)?|balance\s*due|invoice\s*value|payable\s*amount)\b",
@@ -186,7 +187,10 @@ def parse_receipt_text(text: str) -> dict[str, Any]:
             amount = _amount_from_line(tax_line[tax_label.search(tax_line).end():]) if tax_label.search(tax_line) else None
             if amount is None and index + 1 < len(lines) and tax_label.search(tax_line):
                 next_line = lines[index + 1]
-                if not re.search(r"\b(?:date|time|invoice|gstin|gst|cgst|sgst|igst|tax|phone|mobile|subtotal|total)\b|%", next_line, re.I):
+                if re.search(r"\d+(?:\.\d+)?\s*%", next_line):
+                    if index + 2 < len(lines):
+                        amount = _amount_from_line(lines[index + 2])
+                elif not re.search(r"\b(?:date|time|invoice|gstin|gst|cgst|sgst|igst|tax|phone|mobile|subtotal|total)\b|%", next_line, re.I):
                     amount = _amount_from_line(next_line)
             if amount is not None:
                 tax_amount = (tax_amount or Decimal("0")) + amount
