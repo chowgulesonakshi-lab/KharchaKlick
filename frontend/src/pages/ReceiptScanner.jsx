@@ -207,6 +207,12 @@ function ReceiptScanner() {
 
           {error && <div className="dashboard-error" role="alert">{error}</div>}
           {notice && <div className="receipt-notice" role="status">{notice}</div>}
+          {scan?.extracted?.ocr_debug_text && (
+            <details className="receipt-ocr-debug">
+              <summary>Recognized OCR text (development diagnostic)</summary>
+              <pre>{scan.extracted.ocr_debug_text}</pre>
+            </details>
+          )}
 
           {form && scan?.scan_id && (
             <section className="panel receipt-review-panel">
