@@ -160,7 +160,7 @@ def parse_receipt_text(text: str) -> dict[str, Any]:
         merchant = merchant_candidates[0]
 
     total_label = re.compile(
-        r"\b(?:grand\s*total|total\s*(?:payable|amount|value)|net\s*(?:payable|amount)|amount\s*(?:payable|due|paid|received)|balance\s*due|invoice\s*value|payable\s*amount)\b",
+        r"\b(?:grand\s*total|total\s*(?:payable|amount|value)|net\s*(?:payable|amount)|amount\s*(?:payable|due|paid|received)?|balance\s*due|invoice\s*value|payable\s*amount)\b",
         re.I,
     )
     total_amount = None
