@@ -163,7 +163,7 @@ def parse_receipt_text(text: str) -> dict[str, Any]:
         merchant = food_business or merchant_candidates[0]
 
     total_label = re.compile(
-        r"\b(?:grand\s*total|total\s*(?:payable|amount|value)|net\s*(?:payable|amount)|amount\s*(?:payable|due|paid|received)?|balance\s*due|invoice\s*value|payable\s*amount)\b",
+        r"\b(?:grand\s*total|total\s*(?:payable|amount|value)?|net\s*(?:payable|amount)|amount\s*(?:payable|due|paid|received)?|balance\s*due|invoice\s*value|payable\s*amount)\b",
         re.I,
     )
     total_amount = None
@@ -182,7 +182,7 @@ def parse_receipt_text(text: str) -> dict[str, Any]:
     for index, line in enumerate(lines):
         if subtotal is None:
             subtotal = _line_amount(lines, index, subtotal_label)
-        if re.search(r"\b(?:cgst|sgst|igst|gst|tax)\b", line, re.I) and not re.search(r"\b(?:gstin|tax\s+invoice|gst\s+invoice)\b", line, re.I):
+        if re.match(r"^\s*(?:cgst|sgst|igst|gst|tax)\b", line, re.I) and not re.search(r"\b(?:gstin|tax\s+invoice|gst\s+invoice)\b", line, re.I):
             tax_line = re.sub(r"\b\d+(?:\.\d+)?\s*%", "", line)
             amount = _amount_from_line(tax_line[tax_label.search(tax_line).end():]) if tax_label.search(tax_line) else None
             if amount is None and index + 1 < len(lines) and tax_label.search(tax_line):
@@ -201,6 +201,7 @@ def parse_receipt_text(text: str) -> dict[str, Any]:
         (r"\bcash\b", "Cash"),
         (r"\bcheque\b|\bcheck\b", "Cheque"),
         (r"\bcredit\s*card\b", "Credit Card"),
+        (r"\bcredit\b", "Credit"),
         (r"\bdebit\s*card\b", "Debit Card"),
         (r"\bcard\b|visa|mastercard|rupay", "Card"),
         (r"net\s*banking|\bneft\b|\bimps\b|\brtgs\b|bank\s*transfer", "Net Banking"),
@@ -213,7 +214,7 @@ def parse_receipt_text(text: str) -> dict[str, Any]:
 
     description = _label_value(lines, (r"towards", r"purpose", r"payment\s+for", r"description"))
     payer = _label_value(lines, (r"received\s+with\s+thanks\s+from", r"received\s+from", r"customer\s+name", r"payer"))
-    transaction_number = _label_value(lines, (r"payment\s+transaction\s*(?:no\.?|number)", r"transaction\s*(?:id|no\.?|number)", r"reference\s*(?:no\.?|number)"))
+    transaction_number = _label_value(lines, (r"payment\s+transaction\s*(?:no\.?|number)", r"transaction\s*(?:id|no\.?|number)", r"reference\s*(?:no\.?|number)", r"invoice\s*(?:no\.?|number)"))
 
     return {
         "merchant": merchant,
