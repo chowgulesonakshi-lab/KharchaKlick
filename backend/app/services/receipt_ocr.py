@@ -173,14 +173,17 @@ def parse_receipt_text(text: str) -> dict[str, Any]:
             break
 
     subtotal_label = re.compile(r"\bsub\s*total\b", re.I)
-    tax_label = re.compile(r"\b(?:cgst|sgst|igst|gst\s*(?:amount|tax)|tax\s*(?:amount|total))\b", re.I)
+    tax_label = re.compile(r"\b(?:cgst|sgst|igst|gst|tax)\b", re.I)
     subtotal = None
     tax_amount = None
     for index, line in enumerate(lines):
         if subtotal is None:
             subtotal = _line_amount(lines, index, subtotal_label)
-        if re.search(r"\b(?:cgst|sgst|igst|gst\s*(?:amount|tax)|tax\s*(?:amount|total))\b", line, re.I) and not re.search(r"\bgstin\b", line, re.I):
-            amount = _line_amount(lines, index, tax_label)
+        if re.search(r"\b(?:cgst|sgst|igst|gst|tax)\b", line, re.I) and not re.search(r"\bgstin\b", line, re.I):
+            tax_line = re.sub(r"\b\d+(?:\.\d+)?\s*%", "", line)
+            amount = _amount_from_line(tax_line[tax_label.search(tax_line).end():]) if tax_label.search(tax_line) else None
+            if amount is None and index + 1 < len(lines) and tax_label.search(tax_line):
+                amount = _amount_from_line(lines[index + 1])
             if amount is not None:
                 tax_amount = (tax_amount or Decimal("0")) + amount
 
