@@ -104,8 +104,24 @@ def _label_value(lines: list[str], labels: tuple[str, ...]) -> str | None:
             return value[:180]
         if index + 1 < len(lines):
             next_value = lines[index + 1].strip()
-            if next_value:
+            if next_value and not re.search(r"^(?:date|time|amount|total|gst|tax)\b", next_value, re.I):
                 return next_value[:180]
+    return None
+
+
+def _line_amount(lines: list[str], index: int, label_pattern: re.Pattern) -> Decimal | None:
+    line = lines[index]
+    match = label_pattern.search(line)
+    if not match:
+        return None
+    remainder = line[match.end():].strip(" :#=-")
+    amount = _amount_from_line(remainder) if remainder else None
+    if amount is not None:
+        return amount
+    if index + 1 < len(lines):
+        next_line = lines[index + 1]
+        if not re.search(r"\b(?:date|invoice|gstin|phone|mobile|subtotal|tax|cgst|sgst|igst)\b", next_line, re.I):
+            return _amount_from_line(next_line)
     return None
 
 
@@ -113,46 +129,60 @@ def parse_receipt_text(text: str) -> dict[str, Any]:
     lines = [re.sub(r"\s+", " ", line).strip(" |\\t") for line in text.splitlines()]
     lines = [line for line in lines if line]
 
+    heading_pattern = re.compile(
+        r"^(?:gst\s+)?(?:tax\s+)?(?:invoice|bill|receipt|cash\s+memo|original|duplicate|customer\s+copy|merchant\s+copy|payment\s+receipt)\b",
+        re.I,
+    )
     merchant = None
-    for line in lines[:12]:
-        candidate = re.sub(r"^(?:payment\s+receipt|receipt|tax\s+invoice)\s*", "", line, flags=re.I).strip(" :-")
-        if not candidate:
+    merchant_candidates = []
+    for line in lines[:20]:
+        candidate = re.sub(
+            r"^(?:payment\s+receipt|receipt|tax\s+invoice|gst\s+invoice|invoice)\s*[:#-]?\s*",
+            "",
+            line,
+            flags=re.I,
+        ).strip(" :-")
+        if not candidate or heading_pattern.match(candidate):
             continue
-        if re.search(r"\b(?:date|transaction|account|amount|received|paid|towards|tel|www\.|gstin)\b", candidate, re.I):
+        if re.search(r"\b(?:date|time|transaction|account|amount|received|paid|towards|tel|www\.|gstin|invoice\s*(?:no|number))\b", candidate, re.I):
             continue
         if re.search(r"\b\d{1,2}[/-][A-Za-z]{3,9}[/-]\d{2,4}\b", candidate, re.I):
             continue
         if re.search(r"\d{5,}", candidate):
             continue
-        merchant = candidate[:120]
-        break
+        if len(candidate) < 3 or re.fullmatch(r"[\W\d_]+", candidate):
+            continue
+        merchant_candidates.append(candidate[:120])
 
-    amount_labels = re.compile(
-        r"\b(grand\s*total|total\s*amount|amount\s*payable|net\s*amount|balance\s*due|amount\s*due|payable|amount|total)\b",
+    company_suffix = re.compile(r"\b(?:pvt\.?\s*ltd\.?|private\s+limited|limited|llp|inc\.?)\b", re.I)
+    merchant = next((item for item in merchant_candidates if company_suffix.search(item)), None)
+    if merchant is None and merchant_candidates:
+        merchant = merchant_candidates[0]
+
+    total_label = re.compile(
+        r"\b(?:grand\s*total|total\s*(?:payable|amount|value)|net\s*(?:payable|amount)|amount\s*(?:payable|due|paid|received)|balance\s*due|invoice\s*value|payable\s*amount)\b",
         re.I,
     )
     total_amount = None
-    for line in reversed(lines):
-        lowered = line.lower()
-        if re.search(r"sub\s*total|tax\s*total|total\s*(?:tax|discount|items?|qty|quantity)|account\s*(?:number|no)", lowered):
+    for index in range(len(lines) - 1, -1, -1):
+        if re.search(r"\b(?:sub\s*total|tax\s*total|total\s*(?:tax|discount|items?|qty|quantity)|account\s*(?:number|no))\b", lines[index], re.I):
             continue
-        if amount_labels.search(line):
-            candidate = _amount_from_line(line)
-            if candidate is not None and candidate > 0:
-                total_amount = candidate
-                break
+        candidate = _line_amount(lines, index, total_label)
+        if candidate is not None and candidate > 0:
+            total_amount = candidate
+            break
 
+    subtotal_label = re.compile(r"\bsub\s*total\b", re.I)
+    tax_label = re.compile(r"\b(?:cgst|sgst|igst|gst\s*(?:amount|tax)|tax\s*(?:amount|total))\b", re.I)
     subtotal = None
     tax_amount = None
-    for line in lines:
-        lowered = line.lower()
-        amount = _amount_from_line(line)
-        if amount is None:
-            continue
-        if subtotal is None and re.search(r"\bsub\s*total\b", lowered):
-            subtotal = amount
-        if re.search(r"\b(cgst|sgst|igst|gst|tax)\b", lowered) and not re.search(r"gstin", lowered):
-            tax_amount = (tax_amount or Decimal("0")) + amount
+    for index, line in enumerate(lines):
+        if subtotal is None:
+            subtotal = _line_amount(lines, index, subtotal_label)
+        if re.search(r"\b(?:cgst|sgst|igst|gst\s*(?:amount|tax)|tax\s*(?:amount|total))\b", line, re.I) and not re.search(r"\bgstin\b", line, re.I):
+            amount = _line_amount(lines, index, tax_label)
+            if amount is not None:
+                tax_amount = (tax_amount or Decimal("0")) + amount
 
     payment_method = "Other"
     payment_patterns = (
@@ -162,7 +192,7 @@ def parse_receipt_text(text: str) -> dict[str, Any]:
         (r"\bcredit\s*card\b", "Credit Card"),
         (r"\bdebit\s*card\b", "Debit Card"),
         (r"\bcard\b|visa|mastercard|rupay", "Card"),
-        (r"net\s*banking", "Net Banking"),
+        (r"net\s*banking|\bneft\b|\bimps\b|\brtgs\b|bank\s*transfer", "Net Banking"),
         (r"wallet", "Wallet"),
     )
     for pattern, method in payment_patterns:
@@ -170,9 +200,9 @@ def parse_receipt_text(text: str) -> dict[str, Any]:
             payment_method = method
             break
 
-    description = _label_value(lines, (r"towards", r"for"))
+    description = _label_value(lines, (r"towards", r"purpose", r"payment\s+for", r"description"))
     payer = _label_value(lines, (r"received\s+with\s+thanks\s+from", r"received\s+from", r"customer\s+name", r"payer"))
-    transaction_number = _label_value(lines, (r"payment\s+transaction\s*(?:no\.?|number)", r"transaction\s*(?:no\.?|number)"))
+    transaction_number = _label_value(lines, (r"payment\s+transaction\s*(?:no\.?|number)", r"transaction\s*(?:id|no\.?|number)", r"reference\s*(?:no\.?|number)"))
 
     return {
         "merchant": merchant,
@@ -187,7 +217,6 @@ def parse_receipt_text(text: str) -> dict[str, Any]:
         "transaction_number": transaction_number,
         "items": [],
     }
-
 
 def _prepare_ocr_images(image: Image.Image) -> list[Image.Image]:
     grayscale = ImageOps.grayscale(image)
