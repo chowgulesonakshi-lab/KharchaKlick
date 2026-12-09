@@ -9,10 +9,6 @@ class SavingsGoalCreate(BaseModel):
     target_amount: Decimal = Field(gt=0, max_digits=12, decimal_places=2)
     target_date: date
 
-    @classmethod
-    def validate_name(cls, value: str) -> str:
-        return value.strip()
-
 
 class SavingsGoalUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=100)
@@ -45,4 +41,4 @@ class SavingsGoalResponse(BaseModel):
     progress_percentage: float
     status: str
     created_at: datetime
-    contributions: list[SavingsContributionResponse] = []
+    contributions: list[SavingsContributionResponse] = Field(default_factory=list)
