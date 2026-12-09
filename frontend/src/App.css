@@ -1010,3 +1010,108 @@
   color:#e4e9e5; background:#2a332d; border-color:#465249;
   box-shadow:0 4px 14px rgba(0,0,0,.18);
 }
+
+
+/* Dark theme refresh: clear surface hierarchy, crisp text and confident teal accents */
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] .dashboard-layout,
+:root[data-theme="dark"] .dashboard-main { background:#141b2a; color:#f1f5fb; }
+:root[data-theme="dark"] .sidebar { background:#182337; border-color:#34445d; }
+:root[data-theme="dark"] .topbar { background:#1b273b; border-color:#3b4c65; }
+:root[data-theme="dark"] .panel,
+:root[data-theme="dark"] .summary-card,
+:root[data-theme="dark"] .foundation-card,
+:root[data-theme="dark"] .spending-panel,
+:root[data-theme="dark"] .recent-panel,
+:root[data-theme="dark"] .insight-chart-panel,
+:root[data-theme="dark"] .category-panel,
+:root[data-theme="dark"] .month-compare-panel,
+:root[data-theme="dark"] .savings-form-panel,
+:root[data-theme="dark"] .savings-result-panel,
+:root[data-theme="dark"] .transaction-modal {
+  background:#202c40; border-color:#3b4c65; color:#f1f5fb;
+}
+:root[data-theme="dark"] .welcome-card,
+:root[data-theme="dark"] .insight-pulse,
+:root[data-theme="dark"] .intelligence-panel {
+  background:linear-gradient(130deg,#263a50,#203b3d); border-color:#3d6270;
+}
+:root[data-theme="dark"] .sidebar-link { color:#c0ccdc; }
+:root[data-theme="dark"] .sidebar-link.active {
+  color:#72e4b6; background:#25463f; box-shadow:inset 3px 0 #58d6a5;
+}
+:root[data-theme="dark"] .sidebar-link:hover { color:#f1f5fb; background:#293a52; }
+:root[data-theme="dark"] .sidebar-label,
+:root[data-theme="dark"] .sidebar-footer { color:#aab8cb; }
+:root[data-theme="dark"] .topbar-title,
+:root[data-theme="dark"] .dashboard-heading,
+:root[data-theme="dark"] .panel-heading h2,
+:root[data-theme="dark"] .summary-value,
+:root[data-theme="dark"] .user-name,
+:root[data-theme="dark"] .transaction-description strong,
+:root[data-theme="dark"] .transaction-title-cell strong,
+:root[data-theme="dark"] .savings-panel-title h2,
+:root[data-theme="dark"] .savings-hero h1,
+:root[data-theme="dark"] .savings-empty strong,
+:root[data-theme="dark"] .savings-answer,
+:root[data-theme="dark"] .intelligence-heading-copy h2 { color:#f1f5fb; }
+:root[data-theme="dark"] .dashboard-intro,
+:root[data-theme="dark"] .panel-heading p,
+:root[data-theme="dark"] .summary-label,
+:root[data-theme="dark"] .summary-note,
+:root[data-theme="dark"] .transaction-description span,
+:root[data-theme="dark"] .transactions-table td,
+:root[data-theme="dark"] .savings-hero p,
+:root[data-theme="dark"] .savings-panel-title p,
+:root[data-theme="dark"] .savings-form label,
+:root[data-theme="dark"] .savings-disclaimer,
+:root[data-theme="dark"] .intelligence-change,
+:root[data-theme="dark"] .intelligence-budget { color:#b5c1d3; }
+:root[data-theme="dark"] .field input,
+:root[data-theme="dark"] .transaction-filters input,
+:root[data-theme="dark"] .transaction-filters select,
+:root[data-theme="dark"] .transaction-form .field input,
+:root[data-theme="dark"] .transaction-form .field select,
+:root[data-theme="dark"] .savings-amount-input,
+:root[data-theme="dark"] .savings-form select,
+:root[data-theme="dark"] .logout-button,
+:root[data-theme="dark"] .filter-reset,
+:root[data-theme="dark"] .transactions-pagination button {
+  color:#f1f5fb; background:#18253a; border-color:#4a5d78;
+}
+:root[data-theme="dark"] input::placeholder,
+:root[data-theme="dark"] textarea::placeholder { color:#9eacc1; opacity:1; }
+:root[data-theme="dark"] .savings-amount-input input { color:#f1f5fb; }
+:root[data-theme="dark"] .savings-monthly-target,
+:root[data-theme="dark"] .intelligence-metrics > div,
+:root[data-theme="dark"] .intelligence-detail-card,
+:root[data-theme="dark"] .ai-explanation-result {
+  background:#293950; border-color:#435873;
+}
+:root[data-theme="dark"] .savings-monthly-target strong,
+:root[data-theme="dark"] .intelligence-metric strong,
+:root[data-theme="dark"] .ai-explanation-summary,
+:root[data-theme="dark"] .ai-explanation-columns h4 { color:#72e4b6; }
+:root[data-theme="dark"] .user-avatar,
+:root[data-theme="dark"] .summary-icon,
+:root[data-theme="dark"] .savings-icon,
+:root[data-theme="dark"] .savings-empty-icon {
+  background:#245348; color:#8cf0c4;
+}
+:root[data-theme="dark"] .theme-toggle {
+  color:#f1f5fb; background:#26364d; border-color:#526985;
+  box-shadow:0 8px 24px rgba(0,0,0,.28);
+}
+:root[data-theme="dark"] .theme-toggle:hover {
+  color:#8cf0c4; background:#30445f; border-color:#6a8ba6;
+}
+:root[data-theme="dark"] .transactions-table th { color:#b5c1d3; }
+:root[data-theme="dark"] .transactions-table td,
+:root[data-theme="dark"] .transaction-row,
+:root[data-theme="dark"] .transaction-driver { border-color:#3b4c65; }
+:root[data-theme="dark"] .primary-button {
+  color:#10251f; background:#58d6a5;
+}
+:root[data-theme="dark"] .primary-button:hover { background:#79e8bd; }
+:root[data-theme="dark"] .health-status { color:#8cf0c4; background:#25483f; }
+:root[data-theme="dark"] .health-status.needs_attention { color:#ffc19f; background:#51352f; }
