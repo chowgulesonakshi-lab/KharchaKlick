@@ -36,6 +36,8 @@ Financial records and analytics are scoped to the authenticated user. AI feature
 | **Mitra assistant** | Access the floating finance assistant across authenticated pages without a permanent chat sidebar. |
 | **AI finance queries** | Ask natural-language questions using allow-listed, user-scoped financial query plans. |
 | **AI spending explanations** | Get concise monthly summaries and practical observations based on deterministic financial calculations. |
+| **Savings Coach** | Set a savings target and timeline, then ask Mitra for a personalized plan grounded in recorded income, expenses, categories, and budget overruns. |
+| **Dark mode** | Switch between light and dark themes with the preference saved in the browser across refreshes. |
 
 ## Spending Intelligence
 
@@ -277,7 +279,7 @@ python -m pytest backend/tests -v
 Planned areas for future development:
 
 - Smarter transaction categorization.
-- Personalized savings coaching.
+- More advanced personalized savings coaching and goal tracking.
 - What-if simulations for financial decisions.
 
 ---
