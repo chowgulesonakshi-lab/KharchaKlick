@@ -1,5 +1,7 @@
 import logging
 from datetime import date
+from math import ceil
+import re
 from typing import Any
 
 from sqlalchemy.orm import Session
@@ -386,7 +388,11 @@ class AIService:
                 source="fallback",
                 model=None,
             )
-        if self._is_financial_data_lookup(safe_message) and not self._is_spending_analysis_request(safe_message):
+        if (
+            self._is_financial_data_lookup(safe_message)
+            and not self._is_spending_analysis_request(safe_message)
+            and not self._is_savings_goal_request(safe_message)
+        ):
             return self.answer_query(
                 db=db,
                 user_id=user_id,
@@ -418,14 +424,7 @@ class AIService:
             )
         elif self._is_savings_goal_request(safe_message):
             task_prompt = (
-                "Help the user evaluate their stated monthly savings goal. First calculate whether the "
-                "goal can be supported by the recorded monthly income and expenses. Do not assume income "
-                "that is not recorded. If recorded income is zero or missing, explicitly say that no "
-                "income is recorded for this month and ask what monthly amount is available to save; do "
-                "not claim the user has no income. If the target exceeds the current recorded net balance, "
-                "say so clearly and do not pretend small expense cuts can cover the gap. Offer only "
-                "proportionate ideas grounded in the category breakdown. Give a short calculation and "
-                "one focused follow-up if essential information is missing. Keep under 180 words.\n\n"
+                "Evaluate the user’s stated total savings target and timeline, not a monthly target unless they explicitly say so. Calculate the required monthly contribution from the target and number of months. Compare it with recorded monthly income, expenses, and net balance, but do not treat net balance as disposable income. Do not assume unrecorded income. If recorded income is zero or missing, state that no income is recorded and ask what amount they can actually set aside monthly. If the required contribution is above the recorded net balance, explain the gap honestly. Offer only proportionate ideas grounded in the category breakdown. Give a short calculation and one focused follow-up if needed. Keep under 180 words.\n\n"
             )
         else:
             task_prompt = (
@@ -479,12 +478,28 @@ class AIService:
                     + ". I can't generate deeper AI commentary right now."
                 )
             elif self._is_savings_goal_request(safe_message):
-                answer = (
-                    f"This month, KharchaKlick records income of ₹{metrics.total_income}, "
-                    f"expenses of ₹{metrics.total_expenses}, and a net balance of ₹{metrics.net_balance}. "
-                    "I can't verify whether the savings target is affordable without your intended "
-                    "monthly saving amount and any income not recorded here."
-                )
+                goal_match = re.search(r"₹[ ]*([0-9,]+)[ ]+over[ ]+([0-9]+)[ ]+months", safe_message, re.IGNORECASE)
+                if goal_match:
+                    target = int(goal_match.group(1).replace(",", ""))
+                    months = int(goal_match.group(2))
+                    monthly_target = ceil(target / months)
+                    if metrics.total_income <= 0:
+                        feasibility = "No income is recorded for this month, so I can't verify affordability. What amount can you genuinely set aside each month?"
+                    elif monthly_target > max(metrics.net_balance, 0):
+                        feasibility = f"That is above your current recorded net balance of ₹{metrics.net_balance}; the goal may need a longer timeline or a smaller target."
+                    else:
+                        feasibility = f"It is below your current recorded net balance of ₹{metrics.net_balance}, but that balance is not necessarily disposable income. Check upcoming bills before committing."
+                    answer = (
+                        f"Your target is ₹{target:,} over {months} months, which requires about ₹{monthly_target:,} per month. "
+                        f"This month's recorded income is ₹{metrics.total_income} and expenses are ₹{metrics.total_expenses}. "
+                        f"{feasibility} Review your actual available amount before setting the goal."
+                    )
+                else:
+                    answer = (
+                        f"This month, recorded income is ₹{metrics.total_income}, expenses are ₹{metrics.total_expenses}, "
+                        f"and net balance is ₹{metrics.net_balance}. Share your target amount and timeline so I can calculate "
+                        "the monthly contribution and assess it against your recorded activity."
+                    )
             else:
                 answer = "I'm having trouble reaching my AI service right now. Please try again in a moment."
             source = "fallback"

@@ -234,3 +234,25 @@ def test_fallback_chat_returns_largest_expenses_in_amount_order(client):
         assert "INR 950.00" in result.answer
     finally:
         db.close()
+
+
+def test_savings_goal_chat_uses_goal_evaluation_before_financial_summary(client):
+    headers = register_and_login(client, "Savings User", "savings-goal@example.com")
+    app.dependency_overrides[get_ai_service] = lambda: AIService(client=OllamaClient(enabled=False))
+
+    response = client.post(
+        "/ai/chat",
+        json={
+            "message": (
+                "I want to save ₹5,000 over 3 months. Check if this is realistic "
+                "using my recorded income, expenses and balance."
+            )
+        },
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["source"] == "fallback"
+    assert "₹5,000 over 3 months" in payload["message"]["content"]
+    assert "₹1,667 per month" in payload["message"]["content"]

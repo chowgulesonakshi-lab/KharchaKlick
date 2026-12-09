@@ -1,4 +1,4 @@
-.mitra-widget{position:fixed;right:26px;bottom:24px;z-index:50;font-family:inherit}
+.mitra-widget{position:fixed;right:26px;bottom:24px;z-index:50;font-family:inherit;max-width:calc(100vw - 28px)}
 .mitra-launcher{display:flex;align-items:center;justify-content:center;gap:9px;min-width:58px;height:58px;padding:0 19px;border:0;border-radius:999px;background:#216b43;color:#fff;box-shadow:0 9px 28px rgba(25,75,43,.28);font:inherit;font-size:.88rem;font-weight:800;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
 .mitra-launcher:hover{transform:translateY(-2px);box-shadow:0 13px 32px rgba(25,75,43,.34)}
 .mitra-launcher.is-open{width:52px;min-width:52px;height:52px;padding:0;background:#fff;color:#315c3d;border:1px solid #e1eae1;box-shadow:0 5px 18px rgba(20,45,28,.12)}
@@ -40,3 +40,58 @@
 .mitra-history p{margin:5px;color:#98a39b;font-size:.75rem}
 @media(max-width:480px){.mitra-widget{right:14px;bottom:14px}.mitra-window{right:-2px;bottom:65px;width:calc(100vw - 24px);height:min(600px,calc(100dvh - 100px));min-height:360px}.mitra-launcher{height:54px;min-width:54px;padding:0 16px}}
 @media(prefers-reduced-motion:reduce){.mitra-window,.mitra-launcher{animation:none;transition:none}}
+
+:root[data-theme="dark"] .mitra-window,:root[data-theme="dark"] .mitra-history,:root[data-theme="dark"] .mitra-header{background:#18231c;border-color:#35483a}
+:root[data-theme="dark"] .mitra-header{border-bottom-color:#35483a}
+:root[data-theme="dark"] .mitra-header-copy strong,:root[data-theme="dark"] .mitra-welcome>strong,:root[data-theme="dark"] .mitra-message{color:#e7eee8}
+:root[data-theme="dark"] .mitra-header-copy span,:root[data-theme="dark"] .mitra-welcome>p,:root[data-theme="dark"] .mitra-disclaimer{color:#9aa99e}
+:root[data-theme="dark"] .mitra-message,:root[data-theme="dark"] .mitra-suggestions button,:root[data-theme="dark"] .mitra-history button,:root[data-theme="dark"] .mitra-composer{background:#202e25;border-color:#35483a;color:#e7eee8}
+:root[data-theme="dark"] .mitra-message.user{background:#263b2c;border-color:#3c5a42}
+:root[data-theme="dark"] .mitra-composer textarea{color:#e7eee8}
+:root[data-theme="dark"] .mitra-launcher.is-open{background:#202e25;color:#e7eee8;border-color:#35483a}
+
+
+/* M16 refinement — muted sage accents for comfortable dark reading */
+:root[data-theme="dark"] .mitra-window,
+:root[data-theme="dark"] .mitra-history,
+:root[data-theme="dark"] .mitra-header { background:#222925; border-color:#39443d; }
+:root[data-theme="dark"] .mitra-header-copy strong,
+:root[data-theme="dark"] .mitra-welcome>strong,
+:root[data-theme="dark"] .mitra-message { color:#e4e9e5; }
+:root[data-theme="dark"] .mitra-header-copy span,
+:root[data-theme="dark"] .mitra-welcome>p,
+:root[data-theme="dark"] .mitra-disclaimer { color:#a5afa8; }
+:root[data-theme="dark"] .mitra-message,
+:root[data-theme="dark"] .mitra-suggestions button,
+:root[data-theme="dark"] .mitra-history button,
+:root[data-theme="dark"] .mitra-composer { background:#2a332d; border-color:#414d44; color:#e4e9e5; }
+:root[data-theme="dark"] .mitra-message.user { background:#354239; border-color:#4a5b4d; }
+:root[data-theme="dark"] .mitra-composer textarea { color:#e4e9e5; }
+:root[data-theme="dark"] .mitra-launcher { background:#718e78; color:#101a13; box-shadow:0 6px 20px rgba(0,0,0,.22); }
+:root[data-theme="dark"] .mitra-launcher.is-open { background:#2a332d; color:#e4e9e5; border-color:#465249; }
+
+
+/* Dark theme refresh for Mitra */
+:root[data-theme="dark"] .mitra-window,
+:root[data-theme="dark"] .mitra-history { background:#202c40; border-color:#435873; }
+:root[data-theme="dark"] .mitra-header { background:#1b273b; border-color:#435873; }
+:root[data-theme="dark"] .mitra-header-copy strong,
+:root[data-theme="dark"] .mitra-welcome>strong,
+:root[data-theme="dark"] .mitra-message { color:#f1f5fb; }
+:root[data-theme="dark"] .mitra-header-copy span,
+:root[data-theme="dark"] .mitra-welcome>p,
+:root[data-theme="dark"] .mitra-disclaimer { color:#b5c1d3; }
+:root[data-theme="dark"] .mitra-message,
+:root[data-theme="dark"] .mitra-suggestions button,
+:root[data-theme="dark"] .mitra-history button,
+:root[data-theme="dark"] .mitra-composer {
+  background:#293950; border-color:#435873; color:#f1f5fb;
+}
+:root[data-theme="dark"] .mitra-message.user { background:#245348; border-color:#397765; }
+:root[data-theme="dark"] .mitra-composer textarea { color:#f1f5fb; }
+:root[data-theme="dark"] .mitra-launcher {
+  color:#10251f; background:#58d6a5; box-shadow:0 8px 24px rgba(0,0,0,.3);
+}
+:root[data-theme="dark"] .mitra-launcher.is-open {
+  color:#f1f5fb; background:#293950; border-color:#526985;
+}

@@ -35,6 +35,11 @@ export const financeApi = {
   createBudget: (payload) => api.post('/budgets/', payload),
   updateBudget: (id, payload) => api.patch(`/budgets/${id}`, payload),
   deleteBudget: (id) => api.delete(`/budgets/${id}`),
+  savingsGoals: () => api.get('/savings-goals/'),
+  createSavingsGoal: (payload) => api.post('/savings-goals/', payload),
+  updateSavingsGoal: (id, payload) => api.patch(`/savings-goals/${id}`, payload),
+  deleteSavingsGoal: (id) => api.delete(`/savings-goals/${id}`),
+  addSavingsContribution: (id, payload) => api.post(`/savings-goals/${id}/contributions`, payload),
 }
 
 export const aiChatApi = {
