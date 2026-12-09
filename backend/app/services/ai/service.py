@@ -475,8 +475,9 @@ class AIService:
                 answer = (
                     f"This month, KharchaKlick records income of ₹{metrics.total_income}, "
                     f"expenses of ₹{metrics.total_expenses}, and a net balance of ₹{metrics.net_balance}. "
-                    "I can't verify whether the savings target is affordable without your intended "
-                    "monthly saving amount and any income not recorded here."
+                    "I can see your total target and timeline. The required monthly contribution is shown above; "
+                    "compare it with the amount you can genuinely set aside, including any income not "
+                    "recorded in KharchaKlick, before committing to the goal."
                 )
             else:
                 answer = "I'm having trouble reaching my AI service right now. Please try again in a moment."
