@@ -6,7 +6,11 @@ import { aiChatApi, financeApi } from '../services/api'
 import './SavingsCoach.css'
 
 const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
-const localDate = (date) => {\n  const year = date.getFullYear()\n  const month = String(date.getMonth() + 1).padStart(2, '0')\n  const day = String(date.getDate()).padStart(2, '0')\n  return `${year}-${month}-${day}`\n}\nconst today = () => localDate(new Date())
+const localDate = (date) => {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')\n  return `${year}-${month}-${day}`
+}\nconst today = () => localDate(new Date())
 const defaultTargetDate = () => {
   const date = new Date()
   date.setMonth(date.getMonth() + 3)
@@ -27,7 +31,9 @@ export default function SavingsCoach() {
   const [contributions, setContributions] = useState({})
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
-  const [busyGoal, setBusyGoal] = useState(null)\n  const [coachGoal, setCoachGoal] = useState(null)\n  const [coachAnswers, setCoachAnswers] = useState({})
+  const [busyGoal, setBusyGoal] = useState(null)
+  const [coachGoal, setCoachGoal] = useState(null)
+  const [coachAnswers, setCoachAnswers] = useState({})
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
 
