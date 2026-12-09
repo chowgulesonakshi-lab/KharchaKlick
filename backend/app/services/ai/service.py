@@ -1,5 +1,7 @@
 import logging
 from datetime import date
+from math import ceil
+import re
 from typing import Any
 
 from sqlalchemy.orm import Session
@@ -386,7 +388,11 @@ class AIService:
                 source="fallback",
                 model=None,
             )
-        if self._is_financial_data_lookup(safe_message) and not self._is_spending_analysis_request(safe_message):
+        if (
+            self._is_financial_data_lookup(safe_message)
+            and not self._is_spending_analysis_request(safe_message)
+            and not self._is_savings_goal_request(safe_message)
+        ):
             return self.answer_query(
                 db=db,
                 user_id=user_id,
@@ -472,13 +478,28 @@ class AIService:
                     + ". I can't generate deeper AI commentary right now."
                 )
             elif self._is_savings_goal_request(safe_message):
-                answer = (
-                    f"This month, KharchaKlick records income of ₹{metrics.total_income}, "
-                    f"expenses of ₹{metrics.total_expenses}, and a net balance of ₹{metrics.net_balance}. "
-                    "I can see your total target and timeline. The required monthly contribution is shown above; "
-                    "compare it with the amount you can genuinely set aside, including any income not "
-                    "recorded in KharchaKlick, before committing to the goal."
-                )
+                goal_match = re.search(r"₹\\s*([\\d,]+)\\s+over\\s+(\\d+)\\s+months", safe_message, re.IGNORECASE)
+                if goal_match:
+                    target = int(goal_match.group(1).replace(",", ""))
+                    months = int(goal_match.group(2))
+                    monthly_target = ceil(target / months)
+                    if metrics.total_income <= 0:
+                        feasibility = "No income is recorded for this month, so I can't verify affordability. What amount can you genuinely set aside each month?"
+                    elif monthly_target > max(metrics.net_balance, 0):
+                        feasibility = f"That is above your current recorded net balance of ₹{metrics.net_balance}; the goal may need a longer timeline or a smaller target."
+                    else:
+                        feasibility = f"It is below your current recorded net balance of ₹{metrics.net_balance}, but that balance is not necessarily disposable income. Check upcoming bills before committing."
+                    answer = (
+                        f"Your target is ₹{target:,} over {months} months, which requires about ₹{monthly_target:,} per month. "
+                        f"This month's recorded income is ₹{metrics.total_income} and expenses are ₹{metrics.total_expenses}. "
+                        f"{feasibility} Review your actual available amount before setting the goal."
+                    )
+                else:
+                    answer = (
+                        f"This month, recorded income is ₹{metrics.total_income}, expenses are ₹{metrics.total_expenses}, "
+                        f"and net balance is ₹{metrics.net_balance}. Share your target amount and timeline so I can calculate "
+                        "the monthly contribution and assess it against your recorded activity."
+                    )
             else:
                 answer = "I'm having trouble reaching my AI service right now. Please try again in a moment."
             source = "fallback"
