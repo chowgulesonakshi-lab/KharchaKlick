@@ -1513,3 +1513,26 @@
 
 body:has(.auth-page) .theme-toggle { right:24px; }
 @media(max-width:850px) { body:has(.auth-page) .theme-toggle { right:14px; } }
+
+/* M16.3 — remove inherited green workspace surface from guest auth cards. */
+:root[data-theme="dark"] .auth-card {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+:root[data-theme="dark"] .auth-panel {
+  background: transparent !important;
+}
+body:has(.auth-page) .theme-toggle {
+  top: 20px;
+  right: 24px;
+  max-width: calc(100vw - 48px);
+}
+body:has(.auth-page) .theme-toggle span {
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  body:has(.auth-page) .theme-toggle {
+    right: 14px;
+  }
+}
