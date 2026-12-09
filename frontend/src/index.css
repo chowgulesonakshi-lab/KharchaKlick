@@ -20,14 +20,14 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  color: #e4e9e5;
-  background: #191e1b;
-  --ink: #e4e9e5;
-  --muted: #a5afa8;
-  --green: #a2b9a6;
-  --surface: #222925;
-  --line: #39443d;
-  --soft-surface: #2a332d;
+  color: #f1f5fb;
+  background: #141b2a;
+  --ink: #f1f5fb;
+  --muted: #b5c1d3;
+  --green: #58d6a5;
+  --surface: #202c40;
+  --line: #3b4c65;
+  --soft-surface: #2b3a50;
 }
 * { box-sizing: border-box; }
 body { min-width: 320px; min-height: 100vh; margin: 0; background: inherit; color: inherit; }
