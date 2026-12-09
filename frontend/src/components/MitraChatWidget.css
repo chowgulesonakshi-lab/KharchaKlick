@@ -1,4 +1,4 @@
-.mitra-widget{position:fixed;right:26px;bottom:24px;z-index:50;font-family:inherit}
+.mitra-widget{position:fixed;right:26px;bottom:24px;z-index:50;font-family:inherit;max-width:calc(100vw - 28px)}
 .mitra-launcher{display:flex;align-items:center;justify-content:center;gap:9px;min-width:58px;height:58px;padding:0 19px;border:0;border-radius:999px;background:#216b43;color:#fff;box-shadow:0 9px 28px rgba(25,75,43,.28);font:inherit;font-size:.88rem;font-weight:800;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
 .mitra-launcher:hover{transform:translateY(-2px);box-shadow:0 13px 32px rgba(25,75,43,.34)}
 .mitra-launcher.is-open{width:52px;min-width:52px;height:52px;padding:0;background:#fff;color:#315c3d;border:1px solid #e1eae1;box-shadow:0 5px 18px rgba(20,45,28,.12)}
