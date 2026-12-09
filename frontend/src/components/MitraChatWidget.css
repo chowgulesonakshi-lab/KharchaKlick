@@ -69,3 +69,29 @@
 :root[data-theme="dark"] .mitra-composer textarea { color:#e4e9e5; }
 :root[data-theme="dark"] .mitra-launcher { background:#718e78; color:#101a13; box-shadow:0 6px 20px rgba(0,0,0,.22); }
 :root[data-theme="dark"] .mitra-launcher.is-open { background:#2a332d; color:#e4e9e5; border-color:#465249; }
+
+
+/* Dark theme refresh for Mitra */
+:root[data-theme="dark"] .mitra-window,
+:root[data-theme="dark"] .mitra-history { background:#202c40; border-color:#435873; }
+:root[data-theme="dark"] .mitra-header { background:#1b273b; border-color:#435873; }
+:root[data-theme="dark"] .mitra-header-copy strong,
+:root[data-theme="dark"] .mitra-welcome>strong,
+:root[data-theme="dark"] .mitra-message { color:#f1f5fb; }
+:root[data-theme="dark"] .mitra-header-copy span,
+:root[data-theme="dark"] .mitra-welcome>p,
+:root[data-theme="dark"] .mitra-disclaimer { color:#b5c1d3; }
+:root[data-theme="dark"] .mitra-message,
+:root[data-theme="dark"] .mitra-suggestions button,
+:root[data-theme="dark"] .mitra-history button,
+:root[data-theme="dark"] .mitra-composer {
+  background:#293950; border-color:#435873; color:#f1f5fb;
+}
+:root[data-theme="dark"] .mitra-message.user { background:#245348; border-color:#397765; }
+:root[data-theme="dark"] .mitra-composer textarea { color:#f1f5fb; }
+:root[data-theme="dark"] .mitra-launcher {
+  color:#10251f; background:#58d6a5; box-shadow:0 8px 24px rgba(0,0,0,.3);
+}
+:root[data-theme="dark"] .mitra-launcher.is-open {
+  color:#f1f5fb; background:#293950; border-color:#526985;
+}
