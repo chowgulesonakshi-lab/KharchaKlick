@@ -39,7 +39,7 @@ function App() {
 
   return (
     <>
-      {user && (
+      {(
         <button
           type="button"
           className="theme-toggle"
