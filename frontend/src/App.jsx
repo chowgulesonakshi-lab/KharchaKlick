@@ -10,6 +10,8 @@ import Insights from './pages/Insights'
 import ReceiptScanner from './pages/ReceiptScanner'
 import SavingsCoach from './pages/SavingsCoach'
 import ProtectedRoute from './components/ProtectedRoute'
+import MitraChatWidget from './components/MitraChatWidget'
+import { useAuth } from './context/AuthContext'
 import './App.css'
 
 function GuestRoute({ children }) {
@@ -17,6 +19,7 @@ function GuestRoute({ children }) {
 }
 
 function App() {
+  const { user } = useAuth()
   const [theme, setTheme] = useState(() => {
     try {
       return localStorage.getItem('kharchaklick_theme') || 'light'
@@ -46,6 +49,7 @@ function App() {
         {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
         <span>{theme === 'dark' ? 'Light mode' : 'Dark mode'}</span>
       </button>
+      {user && <MitraChatWidget />}
       <Routes>
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
         <Route path="/login" element={<GuestRoute><Login /></GuestRoute>} />
