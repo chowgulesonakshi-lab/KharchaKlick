@@ -478,7 +478,7 @@ class AIService:
                     + ". I can't generate deeper AI commentary right now."
                 )
             elif self._is_savings_goal_request(safe_message):
-                goal_match = re.search(r"₹\\s*([\\d,]+)\\s+over\\s+(\\d+)\\s+months", safe_message, re.IGNORECASE)
+                goal_match = re.search(r"₹[ ]*([0-9,]+)[ ]+over[ ]+([0-9]+)[ ]+months", safe_message, re.IGNORECASE)
                 if goal_match:
                     target = int(goal_match.group(1).replace(",", ""))
                     months = int(goal_match.group(2))
