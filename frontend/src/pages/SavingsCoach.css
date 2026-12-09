@@ -158,3 +158,26 @@
   .goal-card { padding:16px; }
   .goal-card-meta { flex-direction:column; gap:4px; }
 }
+
+.goal-mitra-button {
+  display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:36px;
+  margin-top:13px; padding:0 12px; border:1px solid #9bd9bd; border-radius:9px;
+  color:#23724f; background:#effaf3; font:inherit; font-size:.73rem; font-weight:750; cursor:pointer;
+}
+.goal-mitra-button:hover { background:#e1f6ea; border-color:#60bd8e; }
+.goal-mitra-button:disabled { opacity:.65; cursor:wait; }
+.goal-mitra-advice {
+  margin-top:11px; padding:13px; border:1px solid #b5dfc8; border-radius:11px;
+  color:#345c49; background:#f0faf4; font-size:.76rem; line-height:1.6;
+}
+.goal-mitra-advice strong { display:block; margin-bottom:7px; color:#1d7650; }
+.goal-mitra-advice p { margin:0 0 7px; white-space:pre-wrap; }
+.goal-mitra-advice p:last-child { margin-bottom:0; }
+:root[data-theme="dark"] .goal-mitra-button {
+  color:#9af2cb; background:#1e403b; border-color:#397568;
+}
+:root[data-theme="dark"] .goal-mitra-button:hover { background:#28564c; }
+:root[data-theme="dark"] .goal-mitra-advice {
+  color:#d0e6dc; background:#203c38; border-color:#397568;
+}
+:root[data-theme="dark"] .goal-mitra-advice strong { color:#9af2cb; }
