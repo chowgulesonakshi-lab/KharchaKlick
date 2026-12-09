@@ -39,16 +39,18 @@ function App() {
 
   return (
     <>
-      <button
-        type="button"
-        className="theme-toggle"
-        onClick={() => setTheme((current) => current === 'dark' ? 'light' : 'dark')}
-        aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-        title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-      >
-        {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
-        <span>{theme === 'dark' ? 'Light mode' : 'Dark mode'}</span>
-      </button>
+      {user && (
+        <button
+          type="button"
+          className="theme-toggle"
+          onClick={() => setTheme((current) => current === 'dark' ? 'light' : 'dark')}
+          aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+        >
+          {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+          <span>{theme === 'dark' ? 'Light mode' : 'Dark mode'}</span>
+        </button>
+      )}
       {user && <MitraChatWidget />}
       <Routes>
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
