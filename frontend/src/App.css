@@ -912,3 +912,101 @@
 :root[data-theme="dark"] .summary-card strong,:root[data-theme="dark"] .transaction-description strong,:root[data-theme="dark"] .transaction-amount,:root[data-theme="dark"] .insight-panel-heading h2{color:#e7eee8}
 :root[data-theme="dark"] .summary-card p,:root[data-theme="dark"] .transaction-description span,:root[data-theme="dark"] .insight-panel-heading p{color:#9aa99e}
 :root[data-theme="dark"] .dashboard-content .panel,:root[data-theme="dark"] .savings-result-panel{border-color:#2b3a30}
+
+
+/* M16 refinement — softer, balanced dark palette */
+:root[data-theme="dark"] .dashboard-layout,
+:root[data-theme="dark"] .dashboard-main,
+:root[data-theme="dark"] .insights-main,
+:root[data-theme="dark"] body { background:#191e1b; color:#e4e9e5; }
+:root[data-theme="dark"] .sidebar,
+:root[data-theme="dark"] .topbar,
+:root[data-theme="dark"] .panel,
+:root[data-theme="dark"] .summary-card,
+:root[data-theme="dark"] .spending-panel,
+:root[data-theme="dark"] .recent-panel,
+:root[data-theme="dark"] .insight-chart-panel,
+:root[data-theme="dark"] .category-panel,
+:root[data-theme="dark"] .month-compare-panel,
+:root[data-theme="dark"] .savings-form-panel,
+:root[data-theme="dark"] .savings-result-panel,
+:root[data-theme="dark"] .transaction-modal {
+  background:#222925; border-color:#39443d; color:#e4e9e5;
+}
+:root[data-theme="dark"] .welcome-card,
+:root[data-theme="dark"] .insight-pulse,
+:root[data-theme="dark"] .intelligence-panel {
+  background:linear-gradient(135deg,#28332c,#242d27); border-color:#414d44;
+}
+:root[data-theme="dark"] .sidebar-link.active { color:#c0d2c2; background:#303c33; }
+:root[data-theme="dark"] .sidebar-link,
+:root[data-theme="dark"] .topbar-title,
+:root[data-theme="dark"] .dashboard-heading,
+:root[data-theme="dark"] .panel-heading h2,
+:root[data-theme="dark"] .summary-value,
+:root[data-theme="dark"] .user-name,
+:root[data-theme="dark"] .transaction-description strong,
+:root[data-theme="dark"] .transaction-title-cell strong,
+:root[data-theme="dark"] .savings-panel-title h2,
+:root[data-theme="dark"] .savings-hero h1,
+:root[data-theme="dark"] .savings-empty strong,
+:root[data-theme="dark"] .savings-answer,
+:root[data-theme="dark"] .intelligence-heading-copy h2 {
+  color:#e4e9e5;
+}
+:root[data-theme="dark"] .dashboard-intro,
+:root[data-theme="dark"] .panel-heading p,
+:root[data-theme="dark"] .summary-label,
+:root[data-theme="dark"] .summary-note,
+:root[data-theme="dark"] .transaction-description span,
+:root[data-theme="dark"] .transactions-table td,
+:root[data-theme="dark"] .savings-hero p,
+:root[data-theme="dark"] .savings-panel-title p,
+:root[data-theme="dark"] .savings-form label,
+:root[data-theme="dark"] .savings-disclaimer {
+  color:#a5afa8;
+}
+:root[data-theme="dark"] .field input,
+:root[data-theme="dark"] .transaction-filters input,
+:root[data-theme="dark"] .transaction-filters select,
+:root[data-theme="dark"] .transaction-form .field input,
+:root[data-theme="dark"] .transaction-form .field select,
+:root[data-theme="dark"] .savings-amount-input,
+:root[data-theme="dark"] .savings-form select,
+:root[data-theme="dark"] .logout-button,
+:root[data-theme="dark"] .filter-reset,
+:root[data-theme="dark"] .transactions-pagination button {
+  color:#e4e9e5; background:#2a332d; border-color:#465249;
+}
+:root[data-theme="dark"] .savings-amount-input input { color:#e4e9e5; }
+:root[data-theme="dark"] .savings-monthly-target,
+:root[data-theme="dark"] .intelligence-metrics > div,
+:root[data-theme="dark"] .intelligence-detail-card,
+:root[data-theme="dark"] .ai-explanation-result {
+  background:#2a332d; border-color:#414d44;
+}
+:root[data-theme="dark"] .savings-monthly-target strong,
+:root[data-theme="dark"] .intelligence-metric strong,
+:root[data-theme="dark"] .ai-explanation-summary,
+:root[data-theme="dark"] .ai-explanation-columns h4 {
+  color:#c3d2c5;
+}
+:root[data-theme="dark"] .sidebar-link:hover,
+:root[data-theme="dark"] .filter-reset:hover,
+:root[data-theme="dark"] .icon-action:hover {
+  background:#303b33; color:#d1ded3;
+}
+:root[data-theme="dark"] .user-avatar,
+:root[data-theme="dark"] .summary-icon,
+:root[data-theme="dark"] .savings-icon,
+:root[data-theme="dark"] .savings-empty-icon {
+  background:#354239; color:#c1d1c3;
+}
+:root[data-theme="dark"] .transactions-table th { color:#a5afa8; }
+:root[data-theme="dark"] .transactions-table td,
+:root[data-theme="dark"] .transaction-row,
+:root[data-theme="dark"] .transaction-driver { border-color:#39443d; }
+:root[data-theme="dark"] .theme-toggle {
+  color:#e4e9e5; background:#2a332d; border-color:#465249;
+  box-shadow:0 4px 14px rgba(0,0,0,.18);
+}
