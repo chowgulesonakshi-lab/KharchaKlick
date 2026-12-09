@@ -1,16 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, CalendarDays, Check, CircleDollarSign, Goal, LoaderCircle, PiggyBank, Plus, Sparkles, Target, Trash2, TrendingUp, Wallet } from 'lucide-react'
+import { ArrowLeft, Bot, CalendarDays, Check, Goal, LoaderCircle, PiggyBank, Plus, Sparkles, Target, Trash2, TrendingUp, Wallet } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
-import { financeApi } from '../services/api'
+import { aiChatApi, financeApi } from '../services/api'
 import './SavingsCoach.css'
 
 const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
-const today = () => new Date().toISOString().slice(0, 10)
+const localDate = (date) => {\n  const year = date.getFullYear()\n  const month = String(date.getMonth() + 1).padStart(2, '0')\n  const day = String(date.getDate()).padStart(2, '0')\n  return `${year}-${month}-${day}`\n}\nconst today = () => localDate(new Date())
 const defaultTargetDate = () => {
   const date = new Date()
   date.setMonth(date.getMonth() + 3)
-  return date.toISOString().slice(0, 10)
+  return localDate(date)
 }
 const monthCount = (targetDate) => {
   const now = new Date()
@@ -27,7 +27,7 @@ export default function SavingsCoach() {
   const [contributions, setContributions] = useState({})
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
-  const [busyGoal, setBusyGoal] = useState(null)
+  const [busyGoal, setBusyGoal] = useState(null)\n  const [coachGoal, setCoachGoal] = useState(null)\n  const [coachAnswers, setCoachAnswers] = useState({})
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
 
@@ -89,6 +89,20 @@ export default function SavingsCoach() {
       setError(requestError?.response?.data?.detail || 'Could not record this contribution.')
     } finally {
       setBusyGoal(null)
+    }
+  }
+
+  async function askMitra(goal) {
+    setCoachGoal(goal.id)
+    setError('')
+    try {
+      const message = `Help me plan my savings goal "${goal.name}". Target: ₹${Number(goal.target_amount).toLocaleString('en-IN')}; already saved: ₹${Number(goal.saved_amount).toLocaleString('en-IN')}; remaining: ₹${Number(goal.remaining_amount).toLocaleString('en-IN')}; deadline: ${goal.target_date}. Based on my recorded income, expenses and balance, assess whether the remaining amount is realistic. Suggest up to 3 practical adjustments. Do not invent financial figures, assume my entire balance is disposable, or guarantee an outcome. Clearly flag missing income or expense data.`
+      const { data } = await aiChatApi.send({ message })
+      setCoachAnswers((current) => ({ ...current, [goal.id]: data.message?.content || 'Mitra could not prepare guidance right now.' }))
+    } catch (requestError) {
+      setError(requestError?.response?.data?.detail || 'Mitra is unavailable right now. Please try again.')
+    } finally {
+      setCoachGoal(null)
     }
   }
 
@@ -191,6 +205,10 @@ export default function SavingsCoach() {
                             <div className="goal-contribution-controls"><div className="savings-amount-input"><span>₹</span><input id={`contribution-${goal.id}`} type="number" min="0.01" step="0.01" placeholder="Amount" value={contributions[goal.id] || ''} onChange={(event) => setContributions((current) => ({ ...current, [goal.id]: event.target.value }))} /></div><button className="primary-button" type="submit" disabled={busyGoal === goal.id}>{busyGoal === goal.id ? <LoaderCircle className="spin" size={16} /> : <><Plus size={16} /> Add</>}</button></div>
                           </form>
                         )}
+                        <button className="goal-mitra-button" type="button" onClick={() => askMitra(goal)} disabled={coachGoal === goal.id}>
+                          {coachGoal === goal.id ? <LoaderCircle className="spin" size={15} /> : <Bot size={15} />} {coachGoal === goal.id ? 'Mitra is reviewing...' : 'Ask Mitra for advice'}
+                        </button>
+                        {coachAnswers[goal.id] && <div className="goal-mitra-advice"><strong>Mitra's suggestions</strong>{coachAnswers[goal.id].split('\\n').filter(Boolean).map((line, index) => <p key={index}>{line}</p>)}</div>}
                         {goal.contributions?.length > 0 && <div className="goal-history"><span>Recent contributions</span>{goal.contributions.slice(0, 3).map((item) => <div key={item.id}><span>{item.note || new Date(item.contributed_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span><strong>+{currency.format(Number(item.amount))}</strong></div>)}</div>}
                       </article>
                     )
