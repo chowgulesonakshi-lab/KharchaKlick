@@ -418,14 +418,7 @@ class AIService:
             )
         elif self._is_savings_goal_request(safe_message):
             task_prompt = (
-                "Help the user evaluate their stated monthly savings goal. First calculate whether the "
-                "goal can be supported by the recorded monthly income and expenses. Do not assume income "
-                "that is not recorded. If recorded income is zero or missing, explicitly say that no "
-                "income is recorded for this month and ask what monthly amount is available to save; do "
-                "not claim the user has no income. If the target exceeds the current recorded net balance, "
-                "say so clearly and do not pretend small expense cuts can cover the gap. Offer only "
-                "proportionate ideas grounded in the category breakdown. Give a short calculation and "
-                "one focused follow-up if essential information is missing. Keep under 180 words.\n\n"
+                "Evaluate the user’s stated total savings target and timeline, not a monthly target unless they explicitly say so. Calculate the required monthly contribution from the target and number of months. Compare it with recorded monthly income, expenses, and net balance, but do not treat net balance as disposable income. Do not assume unrecorded income. If recorded income is zero or missing, state that no income is recorded and ask what amount they can actually set aside monthly. If the required contribution is above the recorded net balance, explain the gap honestly. Offer only proportionate ideas grounded in the category breakdown. Give a short calculation and one focused follow-up if needed. Keep under 180 words.\n\n"
             )
         else:
             task_prompt = (
