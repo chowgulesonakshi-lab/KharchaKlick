@@ -90,6 +90,15 @@ def list_savings_goals(
     return [serialize_goal(goal, db) for goal in goals]
 
 
+@router.get("/{goal_id}", response_model=SavingsGoalResponse)
+def get_savings_goal(
+    goal_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    return serialize_goal(get_owned_goal(goal_id, db, current_user), db)
+
+
 @router.patch("/{goal_id}", response_model=SavingsGoalResponse)
 def update_savings_goal(
     goal_id: int,
