@@ -28,7 +28,7 @@ export default function SavingsCoach() {
     setError('')
     setAnswer('')
     try {
-      const message = `Plan how I can save ₹${amount.toLocaleString('en-IN')} in ${months} months. Compare the required monthly contribution with my recorded income, expenses and net balance. Use my actual expense categories and budget overruns to suggest realistic cuts. Do not invent data. If income is missing or the goal is unaffordable, say so and ask what is needed. Give a short monthly plan and 3 practical actions.`
+      const message = `Create a savings plan for ₹${amount.toLocaleString('en-IN')} in ${months} months. Compare the monthly target with my recorded income, expenses and net balance. Use my top expense categories and budget overruns for realistic cuts. Never invent figures. If income is missing or the goal is unaffordable, say so. Give 3 practical steps.`
       const { data } = await aiChatApi.send({ message })
       setAnswer(data.message?.content || 'Mitra could not create a plan from the response.')
       setSource(data.source || '')
