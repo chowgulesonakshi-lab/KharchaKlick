@@ -11,3 +11,50 @@
 :root[data-theme="dark"] .savings-source { color:#8cf0c4; background:#25483f; }
 :root[data-theme="dark"] .savings-error { color:#ffb4a8; }
 :root[data-theme="dark"] .savings-back { color:#c2cddd; }
+
+
+:root[data-theme="dark"] .savings-hero h1 { color:#f5f8ff; }
+:root[data-theme="dark"] .savings-hero p { color:#bdc9db; }
+:root[data-theme="dark"] .savings-form-panel,
+:root[data-theme="dark"] .savings-result-panel {
+  background:linear-gradient(155deg,#202f47 0%,#1a2940 100%);
+  border-color:#3b506d;
+  box-shadow:0 14px 34px rgba(2,9,20,.2);
+}
+:root[data-theme="dark"] .savings-icon,
+:root[data-theme="dark"] .savings-empty-icon {
+  color:#09251d;
+  background:linear-gradient(145deg,#a5f4d0,#61dfaf);
+}
+:root[data-theme="dark"] .savings-panel-title h2,
+:root[data-theme="dark"] .savings-empty strong { color:#f5f8ff; }
+:root[data-theme="dark"] .savings-panel-title p,
+:root[data-theme="dark"] .savings-empty p { color:#bdc9db; }
+:root[data-theme="dark"] .savings-form label { color:#e1eaf6; }
+:root[data-theme="dark"] .savings-amount-input,
+:root[data-theme="dark"] .savings-form select {
+  color:#f4f7fc;
+  background:#17263b;
+  border-color:#435a78;
+}
+:root[data-theme="dark"] .savings-amount-input input { color:#f4f7fc; }
+:root[data-theme="dark"] .savings-monthly-target {
+  background:linear-gradient(100deg,#1d403b,#203d46);
+  border:1px solid #37685f;
+}
+:root[data-theme="dark"] .savings-monthly-target span { color:#c3d7d4; }
+:root[data-theme="dark"] .savings-monthly-target strong { color:#83edc1; }
+:root[data-theme="dark"] .savings-disclaimer { color:#aebdd1; }
+:root[data-theme="dark"] .savings-answer { color:#e8eff9; }
+:root[data-theme="dark"] .savings-source {
+  color:#9af2cb;
+  background:#1e403b;
+  border:1px solid #35675b;
+}
+:root[data-theme="dark"] .savings-error { color:#ffb99f; }
+:root[data-theme="dark"] .savings-back { color:#bdc9db; }
+:root[data-theme="dark"] .savings-back:hover { color:#83edc1; }
+@media(max-width:760px) {
+  .savings-grid { grid-template-columns:1fr; }
+  .savings-form-panel,.savings-result-panel { padding:20px; }
+}
