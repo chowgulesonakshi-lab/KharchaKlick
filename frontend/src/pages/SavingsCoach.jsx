@@ -103,12 +103,16 @@ export default function SavingsCoach() {
   async function askMitra(goal) {
     setCoachGoal(goal.id)
     setError('')
+    setNotice('')
     try {
-      const message = `Help me plan my savings goal "${goal.name}". Target: ₹${Number(goal.target_amount).toLocaleString('en-IN')}; already saved: ₹${Number(goal.saved_amount).toLocaleString('en-IN')}; remaining: ₹${Number(goal.remaining_amount).toLocaleString('en-IN')}; deadline: ${goal.target_date}. Based on my recorded income, expenses and balance, assess whether the remaining amount is realistic. Suggest up to 3 practical adjustments. Do not invent financial figures, assume my entire balance is disposable, or guarantee an outcome. Clearly flag missing income or expense data.`
+      const message = `Assess my savings goal: ${goal.name}, target ₹${Number(goal.target_amount)}, saved ₹${Number(goal.saved_amount)}, remaining ₹${Number(goal.remaining_amount)}, deadline ${goal.target_date}. Check my recorded income and expenses, flag missing data, and give 3 realistic tips. Do not treat my full balance as disposable.`
+      if (message.length > 300) throw new Error('This goal name is too long for Mitra. Shorten it and try again.')
       const { data } = await aiChatApi.send({ message })
-      setCoachAnswers((current) => ({ ...current, [goal.id]: data.message?.content || 'Mitra could not prepare guidance right now.' }))
+      const answer = data?.message?.content
+      if (!answer) throw new Error('Mitra returned an empty response. Please try again.')
+      setCoachAnswers((current) => ({ ...current, [goal.id]: answer }))
     } catch (requestError) {
-      setError(requestError?.response?.data?.detail || 'Mitra is unavailable right now. Please try again.')
+      setError(requestError?.response?.data?.detail || requestError.message || 'Mitra is unavailable right now. Please try again.')
     } finally {
       setCoachGoal(null)
     }
