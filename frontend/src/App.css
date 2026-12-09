@@ -1411,3 +1411,102 @@
   :root[data-theme="dark"] *::before,
   :root[data-theme="dark"] *::after { scroll-behavior:auto !important; transition:none !important; animation:none !important; }
 }
+
+
+/* M16.2 — higher-contrast palette and clean guest authentication */
+.auth-showcase::before,
+.auth-showcase::after { display:none !important; }
+.auth-showcase {
+  background:linear-gradient(138deg,#21154f 0%,#34206e 48%,#155b68 100%);
+}
+.auth-panel { background:#f5f4fb; }
+.auth-card h2 { color:#211b36; }
+.auth-subtitle { color:#68647a; }
+.field label { color:#302b43; }
+.field input { border-color:#d9d5e7; background:#fff; }
+.primary-button { background:#6546d7; }
+.primary-button:hover { background:#5133bd; }
+.auth-switch a { color:#6546d7; }
+.brand-mark { color:#fff; background:linear-gradient(135deg,#8c72ff,#4ecfc1); }
+.theme-toggle {
+  right:24px; top:22px; z-index:20;
+  color:#30264f; background:#fff; border:1px solid #dcd5f0;
+  box-shadow:0 8px 24px rgba(33,21,79,.14);
+}
+:root[data-theme="dark"] {
+  --background:#0c1222;
+  --ink:#f7f5ff;
+  --muted:#c0bdd3;
+  --green:#5eead4;
+  --surface:#171e35;
+  --line:#343c5b;
+  --soft-surface:#222b49;
+}
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] .dashboard-layout,
+:root[data-theme="dark"] .dashboard-main { background:#0c1222; color:#f7f5ff; }
+:root[data-theme="dark"] .sidebar { background:#11182d; border-color:#303958; }
+:root[data-theme="dark"] .topbar { background:#151d34; border-color:#343d5c; }
+:root[data-theme="dark"] .panel,
+:root[data-theme="dark"] .summary-card,
+:root[data-theme="dark"] .foundation-card,
+:root[data-theme="dark"] .goal-card,
+:root[data-theme="dark"] .goals-overview-card {
+  background:linear-gradient(145deg,#202944,#171f36);
+  border-color:#3a4567;
+  box-shadow:0 12px 30px rgba(0,0,0,.24);
+}
+:root[data-theme="dark"] .sidebar-link.active {
+  color:#9ff7e8; background:#25345a; border-color:#4b5790;
+  box-shadow:inset 3px 0 #9b8aff;
+}
+:root[data-theme="dark"] .primary-button,
+:root[data-theme="dark"] .explanation-button {
+  color:#17112e; background:linear-gradient(120deg,#b09aff,#65e6d6);
+  border:0; box-shadow:0 7px 20px rgba(126,101,238,.25);
+}
+:root[data-theme="dark"] .primary-button:hover,
+:root[data-theme="dark"] .explanation-button:hover {
+  background:linear-gradient(120deg,#c5b5ff,#8af2e5);
+}
+:root[data-theme="dark"] .summary-icon.income,
+:root[data-theme="dark"] .summary-icon.expense,
+:root[data-theme="dark"] .summary-icon.balance,
+:root[data-theme="dark"] .summary-icon.count,
+:root[data-theme="dark"] .user-avatar,
+:root[data-theme="dark"] .goal-card-icon {
+  color:#c8bcff; background:#35305f;
+}
+:root[data-theme="dark"] .auth-page { background:#0c1222; }
+:root[data-theme="dark"] .auth-showcase {
+  background:linear-gradient(138deg,#21154f 0%,#34206e 48%,#155b68 100%);
+}
+:root[data-theme="dark"] .auth-panel { background:#11182d; }
+:root[data-theme="dark"] .auth-card h2,
+:root[data-theme="dark"] .auth-card .brand { color:#f7f5ff; }
+:root[data-theme="dark"] .auth-subtitle,
+:root[data-theme="dark"] .auth-switch { color:#c0bdd3; }
+:root[data-theme="dark"] .field label { color:#e5e0f5; }
+:root[data-theme="dark"] .field input {
+  color:#f7f5ff; background:#202944; border-color:#454f73;
+}
+:root[data-theme="dark"] .auth-switch a,
+:root[data-theme="dark"] .eyebrow { color:#9ff7e8; }
+:root[data-theme="dark"] .theme-toggle {
+  color:#f7f5ff; background:#252d4c; border-color:#515c85;
+}
+:root[data-theme="dark"] .theme-toggle:hover { color:#9ff7e8; border-color:#9b8aff; }
+:root[data-theme="dark"] .goal-mitra-button {
+  color:#a5f4e7; background:#25345a; border-color:#5866a0;
+}
+:root[data-theme="dark"] .goal-mitra-advice {
+  color:#e1def3; background:#202944; border-color:#49547a;
+}
+:root[data-theme="dark"] .goal-mitra-advice strong { color:#a5f4e7; }
+@media(max-width:850px) {
+  .theme-toggle { top:14px; right:14px; }
+  .auth-panel { padding-top:76px; }
+}
+@media(max-width:520px) {
+  .theme-toggle { top:12px; right:12px; }
+}
