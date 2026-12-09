@@ -7,6 +7,7 @@ from app.api.routes.auth import router as auth_router
 from app.api.routes.budgets import router as budgets_router
 from app.api.routes.receipts import router as receipts_router
 from app.api.routes.transactions import router as transactions_router
+from app.api.routes.savings_goals import router as savings_goals_router
 from app.core.config import settings
 from app.core.database import Base, engine
 from app.models.ai_conversation import AIChatMessage, AIConversation  # noqa: F401 - registers model metadata
@@ -14,6 +15,7 @@ from app.models.budget import Budget  # noqa: F401 - registers model metadata
 from app.models.transaction import Transaction  # noqa: F401 - registers model metadata
 from app.models.receipt_scan import ReceiptScan  # noqa: F401 - registers model metadata
 from app.models.user import User  # noqa: F401 - registers model metadata
+from app.models.savings_goal import SavingsContribution, SavingsGoal  # noqa: F401 - registers model metadata
 
 app = FastAPI(
     title="KharchaKlick API",
@@ -41,6 +43,7 @@ app.include_router(budgets_router)
 app.include_router(analytics_router)
 app.include_router(ai_router)
 app.include_router(receipts_router)
+app.include_router(savings_goals_router)
 
 
 @app.get("/")
