@@ -28,7 +28,8 @@ export default function SavingsCoach() {
     setError('')
     setAnswer('')
     try {
-      const message = `Plan savings of ₹${amount.toLocaleString('en-IN')} in ${months} months. Check affordability using my recorded income, expenses and balance. Suggest realistic cuts from my top categories and budget overruns. Never invent figures; flag missing income or an unaffordable goal. Give 3 steps.`
+      const monthlyAmount = amount / months
+      const message = `My total savings target is ₹${amount.toLocaleString('en-IN')} over ${months} months (₹${Math.ceil(monthlyAmount).toLocaleString('en-IN')} per month). Check if this is realistic using my recorded income, expenses and balance. Suggest up to 3 practical steps. Never invent figures; flag missing income or an unaffordable target.`
       const { data } = await aiChatApi.send({ message })
       setAnswer(data.message?.content || 'Mitra could not create a plan from the response.')
       setSource(data.source || '')
@@ -70,7 +71,7 @@ export default function SavingsCoach() {
               <div className="savings-panel-title"><span className="savings-icon"><PiggyBank size={21} /></span><div><h2>Set your savings goal</h2><p>Choose a target and when you want to reach it.</p></div></div>
               <form onSubmit={buildPlan} className="savings-form">
                 <label htmlFor="savings-goal">How much do you want to save?</label>
-                <div className="savings-amount-input"><span>₹</span><input id="savings-goal" type="number" min="1" step="100" value={goal} onChange={(event) => setGoal(event.target.value)} required /></div>
+                <div className="savings-amount-input"><span>₹</span><input id="savings-goal" type="number" min="1" step="1" inputMode="numeric" value={goal} onChange={(event) => setGoal(event.target.value)} required /></div>
                 <label htmlFor="savings-timeframe">Target timeline</label>
                 <select id="savings-timeframe" value={timeframe} onChange={(event) => setTimeframe(event.target.value)}>
                   <option value="1">1 month</option><option value="2">2 months</option><option value="3">3 months</option><option value="6">6 months</option><option value="9">9 months</option><option value="12">12 months</option>
