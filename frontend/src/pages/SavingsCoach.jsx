@@ -63,8 +63,8 @@ export default function SavingsCoach() {
         <section className="dashboard-content savings-content">
           <div className="savings-hero">
             <span className="eyebrow"><Sparkles size={14} /> MITRA · PERSONAL FINANCE</span>
-            <h1>Your personal savings coach</h1>
-            <p>Turn your savings goal into a realistic plan, grounded in your recorded income, expenses and budgets.</p>
+            <h1>Plan your next savings goal</h1>
+            <p>Check whether a savings target fits your recorded finances and get a practical monthly contribution plan.</p>
           </div>
           <div className="savings-grid">
             <section className="panel savings-form-panel">
@@ -80,11 +80,11 @@ export default function SavingsCoach() {
                 <button className="primary-button savings-submit" type="submit" disabled={loading}>{loading ? <><LoaderCircle className="spin" size={17} /> Building your plan...</> : <><Sparkles size={17} /> Build my savings plan</>}</button>
               </form>
               {error && <p className="savings-error" role="alert">{error}</p>}
-              <p className="savings-disclaimer">Suggestions are based on recorded activity and are educational, not guaranteed outcomes. Keep essential expenses and upcoming bills in mind.</p>
+              <p className="savings-disclaimer">This is a one-time recommendation, not a saved or tracked goal. It does not reserve money or account for unrecorded bills. Keep essential expenses in mind.</p>
             </section>
             <section className="panel savings-result-panel">
-              <div className="savings-panel-title"><span className="savings-icon"><Bot size={21} /></span><div><h2>Your Mitra action plan</h2><p>Personalized guidance from your finance activity.</p></div></div>
-              {answer ? <div className="savings-answer"><div className="savings-source">{source === 'ai' ? 'Generated with your configured AI model' : 'Built-in guidance · AI service unavailable'}</div>{answer.split('\n').filter(Boolean).map((line, index) => <p key={index}>{line}</p>)}</div> : <div className="savings-empty"><div className="savings-empty-icon"><Sparkles size={25} /></div><strong>Your next savings milestone starts here.</strong><p>Set a goal and Mitra will review your recorded finances, check whether the target looks achievable, and suggest practical adjustments.</p></div>}
+              <div className="savings-panel-title"><span className="savings-icon"><Bot size={21} /></span><div><h2>Your savings plan</h2><p>A one-time plan based on your recorded finances.</p></div></div>
+              {answer ? <div className="savings-answer"><div className="savings-source">{source === 'ai' ? 'Generated with your configured AI model' : 'Built-in guidance · AI service unavailable'}</div>{answer.split('\n').filter(Boolean).map((line, index) => <p key={index}>{line}</p>)}</div> : <div className="savings-empty"><div className="savings-empty-icon"><Sparkles size={25} /></div><strong>Your next savings milestone starts here.</strong><p>Choose an amount and timeline. Mitra will check affordability using your recorded activity and suggest a few realistic adjustments.</p></div>}
             </section>
           </div>
         </section>
