@@ -40,3 +40,12 @@
 .mitra-history p{margin:5px;color:#98a39b;font-size:.75rem}
 @media(max-width:480px){.mitra-widget{right:14px;bottom:14px}.mitra-window{right:-2px;bottom:65px;width:calc(100vw - 24px);height:min(600px,calc(100dvh - 100px));min-height:360px}.mitra-launcher{height:54px;min-width:54px;padding:0 16px}}
 @media(prefers-reduced-motion:reduce){.mitra-window,.mitra-launcher{animation:none;transition:none}}
+
+:root[data-theme="dark"] .mitra-window,:root[data-theme="dark"] .mitra-history,:root[data-theme="dark"] .mitra-header{background:#18231c;border-color:#35483a}
+:root[data-theme="dark"] .mitra-header{border-bottom-color:#35483a}
+:root[data-theme="dark"] .mitra-header-copy strong,:root[data-theme="dark"] .mitra-welcome>strong,:root[data-theme="dark"] .mitra-message{color:#e7eee8}
+:root[data-theme="dark"] .mitra-header-copy span,:root[data-theme="dark"] .mitra-welcome>p,:root[data-theme="dark"] .mitra-disclaimer{color:#9aa99e}
+:root[data-theme="dark"] .mitra-message,:root[data-theme="dark"] .mitra-suggestions button,:root[data-theme="dark"] .mitra-history button,:root[data-theme="dark"] .mitra-composer{background:#202e25;border-color:#35483a;color:#e7eee8}
+:root[data-theme="dark"] .mitra-message.user{background:#263b2c;border-color:#3c5a42}
+:root[data-theme="dark"] .mitra-composer textarea{color:#e7eee8}
+:root[data-theme="dark"] .mitra-launcher.is-open{background:#202e25;color:#e7eee8;border-color:#35483a}
