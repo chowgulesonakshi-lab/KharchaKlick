@@ -244,8 +244,8 @@ def test_savings_goal_chat_uses_goal_evaluation_before_financial_summary(client)
         "/ai/chat",
         json={
             "message": (
-                "I want to save ₹5,000 over 3 months. Check if this is realistic "
-                "using my recorded income, expenses and balance."
+                "Assess my savings goal. I need to save ₹45,000 over 3 months. "
+                "Total goal ₹50,000; already saved ₹5,000. Check my recorded income and expenses."
             )
         },
         headers=headers,
@@ -254,5 +254,5 @@ def test_savings_goal_chat_uses_goal_evaluation_before_financial_summary(client)
     assert response.status_code == 200
     payload = response.json()
     assert payload["source"] == "fallback"
-    assert "₹5,000 over 3 months" in payload["message"]["content"]
-    assert "₹1,667 per month" in payload["message"]["content"]
+    assert "₹45,000 over 3 months" in payload["message"]["content"]
+    assert "₹15,000 per month" in payload["message"]["content"]

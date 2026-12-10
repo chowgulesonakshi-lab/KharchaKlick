@@ -119,8 +119,12 @@ def get_budget_utilization(
     )
 
     budget_responses = [compute_budget_metrics(b, db) for b in budgets]
-    total_budgeted = sum((b.amount for b in budget_responses), Decimal("0.00")).quantize(Decimal("0.01"))
-    total_spent = sum((b.spent for b in budget_responses), Decimal("0.00")).quantize(Decimal("0.01"))
+    # An overall budget overlaps every category budget. Use it as the headline
+    # summary when present; otherwise category budgets are disjoint and can be summed.
+    overall_budgets = [budget for budget in budget_responses if budget.category is None]
+    summary_budgets = overall_budgets or budget_responses
+    total_budgeted = sum((b.amount for b in summary_budgets), Decimal("0.00")).quantize(Decimal("0.01"))
+    total_spent = sum((b.spent for b in summary_budgets), Decimal("0.00")).quantize(Decimal("0.01"))
     total_remaining = (total_budgeted - total_spent).quantize(Decimal("0.01"))
     overall_utilization = (
         round(float((total_spent / total_budgeted) * 100), 2) if total_budgeted > 0 else 0.0

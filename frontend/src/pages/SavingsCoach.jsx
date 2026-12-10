@@ -105,8 +105,10 @@ export default function SavingsCoach() {
     setError('')
     setNotice('')
     try {
-      const message = `Assess my savings goal: ${goal.name}, target ₹${Number(goal.target_amount)}, saved ₹${Number(goal.saved_amount)}, remaining ₹${Number(goal.remaining_amount)}, deadline ${goal.target_date}. Check my recorded income and expenses, flag missing data, and give 3 realistic tips. Do not treat my full balance as disposable.`
-      if (message.length > 300) throw new Error('This goal name is too long for Mitra. Shorten it and try again.')
+      const remaining = Math.max(0, Math.ceil(Number(goal.remaining_amount)))
+      const months = monthCount(goal.target_date)
+      const message = `Assess my savings goal. I need to save ₹${remaining.toLocaleString('en-IN')} over ${months} months. Total goal ₹${Math.ceil(Number(goal.target_amount)).toLocaleString('en-IN')}; already saved ₹${Math.ceil(Number(goal.saved_amount)).toLocaleString('en-IN')}. Check my recorded income and expenses and give 3 realistic tips. Do not treat my full balance as disposable.`
+      if (message.length > 300) throw new Error('The savings details are too long for Mitra. Please try again.')
       const { data } = await aiChatApi.send({ message })
       const answer = data?.message?.content
       if (!answer) throw new Error('Mitra returned an empty response. Please try again.')
@@ -163,6 +165,7 @@ export default function SavingsCoach() {
             <span className="eyebrow"><Target size={14} /> MAKE YOUR PLANS REAL</span>
             <h1>Save towards something meaningful.</h1>
             <p>Create goals, record every contribution and see how close you are. Your progress stays saved to your account.</p>
+            <div className="goal-budget-explainer"><strong>Goals are different from budgets</strong><span>A budget caps what you spend each month. A savings goal tracks how much you want to build by a date. Contributions are progress records, not bank transfers.</span></div>
           </div>
 
           <div className="goals-overview">
@@ -220,7 +223,7 @@ export default function SavingsCoach() {
                         <button className="goal-mitra-button" type="button" onClick={() => askMitra(goal)} disabled={coachGoal === goal.id}>
                           {coachGoal === goal.id ? <LoaderCircle className="spin" size={15} /> : <Bot size={15} />} {coachGoal === goal.id ? 'Mitra is reviewing...' : 'Ask Mitra for advice'}
                         </button>
-                        {coachAnswers[goal.id] && <div className="goal-mitra-advice"><strong>Mitra's suggestions</strong>{coachAnswers[goal.id].split('\\n').filter(Boolean).map((line, index) => <p key={index}>{line}</p>)}</div>}
+                        {coachAnswers[goal.id] && <div className="goal-mitra-advice"><strong>Mitra's suggestions</strong>{coachAnswers[goal.id].split(/\r?\n/).filter(Boolean).map((line, index) => <p key={index}>{line}</p>)}</div>}
                         {goal.contributions?.length > 0 && <div className="goal-history"><span>Recent contributions</span>{goal.contributions.slice(0, 3).map((item) => <div key={item.id}><span>{item.note || new Date(item.contributed_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span><strong>+{currency.format(Number(item.amount))}</strong></div>)}</div>}
                       </article>
                     )

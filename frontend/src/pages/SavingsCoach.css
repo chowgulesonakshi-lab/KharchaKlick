@@ -181,3 +181,13 @@
   color:#d0e6dc; background:#203c38; border-color:#397568;
 }
 :root[data-theme="dark"] .goal-mitra-advice strong { color:#9af2cb; }
+
+.goal-budget-explainer {
+  display:grid; gap:5px; margin-top:17px; padding:13px 15px;
+  border:1px solid #d4e8dd; border-radius:12px; background:#f4faf6;
+}
+.goal-budget-explainer strong { color:#245b43; font-size:.76rem; }
+.goal-budget-explainer span { color:#64776c; font-size:.72rem; line-height:1.55; }
+:root[data-theme="dark"] .goal-budget-explainer { background:#203c38; border-color:#397568; }
+:root[data-theme="dark"] .goal-budget-explainer strong { color:#9af2cb; }
+:root[data-theme="dark"] .goal-budget-explainer span { color:#d0e6dc; }

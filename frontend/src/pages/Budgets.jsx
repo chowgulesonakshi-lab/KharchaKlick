@@ -46,11 +46,15 @@ function Budgets() {
 
   useEffect(() => { loadBudgets() }, [loadBudgets])
 
-  const totals = useMemo(() => budgets.reduce((result, budget) => ({
-    planned: result.planned + Number(budget.amount || 0),
-    spent: result.spent + Number(budget.spent || 0),
-    remaining: result.remaining + Number(budget.remaining || 0),
-  }), { planned: 0, spent: 0, remaining: 0 }), [budgets])
+  const overallBudget = budgets.find((budget) => budget.category === null)
+  const totals = useMemo(() => {
+    const summaryBudgets = overallBudget ? [overallBudget] : budgets
+    return summaryBudgets.reduce((result, budget) => ({
+      planned: result.planned + Number(budget.amount || 0),
+      spent: result.spent + Number(budget.spent || 0),
+      remaining: result.remaining + Number(budget.remaining || 0),
+    }), { planned: 0, spent: 0, remaining: 0 })
+  }, [budgets, overallBudget])
   const overallPercent = totals.planned > 0 ? (totals.spent / totals.planned) * 100 : 0
   const initials = user?.name?.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'U'
 
@@ -178,13 +182,13 @@ function Budgets() {
               <div className="summary-icon expense"><ChartNoAxesCombined size={19} /></div>
               <span className="summary-label">Total spent</span>
               <strong className="summary-value">{currency.format(totals.spent)}</strong>
-              <span className="summary-note">Against your budgets</span>
+              <span className="summary-note">{overallBudget ? "Against your overall limit" : "Across category limits"}</span>
             </article>
             <article className="summary-card">
               <div className="summary-icon income"><Wallet size={19} /></div>
               <span className="summary-label">Remaining</span>
               <strong className="summary-value">{currency.format(totals.remaining)}</strong>
-              <span className="summary-note">Budget minus spending</span>
+              <span className="summary-note">{overallBudget ? "Overall limit minus spending" : "Category limits minus spending"}</span>
             </article>
             <article className="summary-card">
               <div className="summary-icon count"><ChartNoAxesCombined size={19} /></div>
@@ -196,7 +200,7 @@ function Budgets() {
 
           {totals.planned > 0 && (
             <section className="panel budget-overview-panel">
-              <div className="panel-heading"><div><h2>Monthly budget usage</h2><p>Combined spending across your budget limits</p></div><strong>{overallPercent.toFixed(1)}%</strong></div>
+              <div className="panel-heading"><div><h2>Monthly budget usage</h2><p>{overallBudget ? "Your overall limit is the headline; category limits remain separate below." : "Combined usage across your category limits."}</p></div><strong>{overallPercent.toFixed(1)}%</strong></div>
               <div className="budget-progress-track"><div className={overallPercent > 100 ? 'over' : ''} style={{ width: `${Math.min(overallPercent, 100)}%` }} /></div>
               <div className="budget-overview-foot"><span>{currency.format(totals.spent)} spent</span><span>{currency.format(totals.planned)} planned</span></div>
               {budgets.some((budget) => budget.is_overrun) && <p className="budget-warning"><AlertTriangle size={16} /> One or more budgets have exceeded their limits.</p>}
