@@ -47,12 +47,14 @@ function Budgets() {
   useEffect(() => { loadBudgets() }, [loadBudgets])
 
   const overallBudget = budgets.find((budget) => budget.category === null)
-  const summaryBudgets = overallBudget ? [overallBudget] : budgets
-  const totals = useMemo(() => summaryBudgets.reduce((result, budget) => ({
-    planned: result.planned + Number(budget.amount || 0),
-    spent: result.spent + Number(budget.spent || 0),
-    remaining: result.remaining + Number(budget.remaining || 0),
-  }), { planned: 0, spent: 0, remaining: 0 }), [summaryBudgets])
+  const totals = useMemo(() => {
+    const summaryBudgets = overallBudget ? [overallBudget] : budgets
+    return summaryBudgets.reduce((result, budget) => ({
+      planned: result.planned + Number(budget.amount || 0),
+      spent: result.spent + Number(budget.spent || 0),
+      remaining: result.remaining + Number(budget.remaining || 0),
+    }), { planned: 0, spent: 0, remaining: 0 })
+  }, [budgets, overallBudget])
   const overallPercent = totals.planned > 0 ? (totals.spent / totals.planned) * 100 : 0
   const initials = user?.name?.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'U'
 
