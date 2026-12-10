@@ -292,6 +292,34 @@ def test_budget_overall_monthly_budget(client, user_a_headers):
     assert res.json()["amount"] == "5000.00"
 
 
+def test_overall_and_category_budgets_do_not_double_count_summary(client, user_a_headers):
+    client.post(
+        "/budgets/",
+        json={"category": None, "amount": "2000.00", "month": 11, "year": 2026},
+        headers=user_a_headers,
+    )
+    client.post(
+        "/budgets/",
+        json={"category": "Food", "amount": "600.00", "month": 11, "year": 2026},
+        headers=user_a_headers,
+    )
+    add_tx(client, user_a_headers, "400.00", "expense", "Food", "2026-11-05T10:00:00")
+    add_tx(client, user_a_headers, "100.00", "expense", "Transport", "2026-11-06T10:00:00")
+
+    summary = client.get(
+        "/budgets/utilization",
+        params={"month": 11, "year": 2026},
+        headers=user_a_headers,
+    )
+    assert summary.status_code == 200
+    data = summary.json()
+    assert data["total_budgeted"] == "2000.00"
+    assert data["total_spent"] == "500.00"
+    assert data["total_remaining"] == "1500.00"
+    assert data["overall_utilization_percentage"] == 25.0
+    assert len(data["budgets"]) == 2
+
+
 def test_budget_tracking_and_overrun(client, user_a_headers):
     # Create Food budget: 600.00
     client.post(
