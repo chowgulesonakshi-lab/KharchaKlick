@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import {
   ArrowLeft, Check, FileImage, LayoutDashboard, LogOut, PiggyBank,
   ReceiptText, RotateCcw, ScanLine, ShieldCheck, Sparkles, Upload, Wallet, X,
+  FlaskConical,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { financeApi } from '../services/api'
@@ -148,6 +149,7 @@ function ReceiptScanner() {
         <Link className="sidebar-link" to="/transactions"><ReceiptText size={18} /><span>Transactions</span></Link>
         <Link className="sidebar-link" to="/budgets"><PiggyBank size={18} /><span>Budgets</span></Link>
         <Link className="sidebar-link" to="/insights"><Sparkles size={18} /><span>Insights</span></Link>
+        <Link className="sidebar-link" to="/what-if"><FlaskConical size={18} /><span>What-if Simulator</span></Link>
         <div className="sidebar-footer">Your personal finance companion.<br />More clarity, one step at a time.</div>
       </aside>
 

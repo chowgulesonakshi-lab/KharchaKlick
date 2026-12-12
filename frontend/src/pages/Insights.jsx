@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  AlertTriangle, ArrowUpRight, ChartNoAxesCombined,
+  AlertTriangle, ArrowUpRight, ChartNoAxesCombined, FlaskConical,
   LayoutDashboard, Lightbulb, LogOut, PiggyBank, ReceiptText, Sparkles, Wallet,
 } from 'lucide-react'
 import {
@@ -102,6 +102,7 @@ function Insights() {
         <Link className="sidebar-link" to="/budgets"><PiggyBank size={18} /><span>Budgets</span></Link>
         <Link className="sidebar-link active" to="/insights"><ChartNoAxesCombined size={18} /><span>Insights</span></Link>
         <Link className="sidebar-link" to="/savings-coach"><Sparkles size={18} /><span>Savings Coach</span></Link>
+        <Link className="sidebar-link" to="/what-if"><FlaskConical size={18} /><span>What-if Simulator</span></Link>
         <div className="sidebar-footer">Patterns over time.<br />Decisions with context.</div>
       </aside>
 

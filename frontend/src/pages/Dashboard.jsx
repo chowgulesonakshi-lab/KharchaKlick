@@ -15,6 +15,7 @@ import {
   PiggyBank,
   ReceiptText,
   Wallet,
+  FlaskConical,
 } from 'lucide-react'
 import {
   Bar,
@@ -122,6 +123,7 @@ function Dashboard() {
         <Link className="sidebar-link" to="/budgets"><PiggyBank size={18} /><span>Budgets</span></Link>
         <Link className="sidebar-link" to="/insights"><ChartNoAxesCombined size={18} /><span>Insights</span></Link>
         <Link className="sidebar-link" to="/savings-coach"><PiggyBank size={18} /><span>Savings Goals</span></Link>
+        <Link className="sidebar-link" to="/what-if"><FlaskConical size={18} /><span>What-if Simulator</span></Link>
         <div className="sidebar-footer">Your personal finance companion.<br />More clarity, one step at a time.</div>
       </aside>
 
