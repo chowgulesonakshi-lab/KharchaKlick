@@ -380,14 +380,14 @@ function Transactions() {
             <form className="transaction-form" onSubmit={handleSubmit}>
               <div className="field">
                 <label htmlFor="transaction-type">Transaction type</label>
-                <select id="transaction-type" value={form.transaction_type} onChange={(event) => setForm({ ...form, transaction_type: event.target.value })}>
+                <select id="transaction-type" value={form.transaction_type} onChange={(event) => updateCategoryInputs('transaction_type', event.target.value)}>
                   <option value="expense">Expense</option>
                   <option value="income">Income</option>
                 </select>
               </div>
               <div className="field">
                 <label htmlFor="transaction-amount">Amount (₹)</label>
-                <input id="transaction-amount" type="number" min="0.01" step="0.01" required placeholder="e.g. 500" value={form.amount} onChange={(event) => setForm({ ...form, amount: event.target.value })} />
+                <input id="transaction-amount" type="number" min="0.01" step="0.01" required placeholder="e.g. 500" value={form.amount} onChange={(event) => updateCategoryInputs('amount', event.target.value)} />
               </div>
               <div className="field">
                 <label htmlFor="transaction-description">Description</label>
