@@ -153,6 +153,7 @@ export default function SavingsCoach() {
         <Link className="sidebar-link" to="/budgets"><PiggyBank size={18} /><span>Budgets</span></Link>
         <Link className="sidebar-link" to="/insights"><Sparkles size={18} /><span>Insights</span></Link>
         <Link className="sidebar-link active" to="/savings-coach"><Target size={18} /><span>Savings Goals</span></Link>
+        <Link className="sidebar-link" to="/what-if"><FlaskConical size={18} /><span>What-if Simulator</span></Link>
         <div className="sidebar-footer">Your money, understood.<br />Small steps. Better habits.</div>
       </aside>
       <main className="dashboard-main">
