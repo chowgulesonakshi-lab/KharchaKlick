@@ -6,7 +6,7 @@ import { financeApi } from '../services/api'
 import './WhatIf.css'
 
 const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
-const initialsFor = (name) => name?.trim().split(/\\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'U'
+const initialsFor = (name) => name?.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'U'
 
 function WhatIf() {
   const { user, logout } = useAuth()
