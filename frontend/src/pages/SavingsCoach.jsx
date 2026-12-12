@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, Bot, CalendarDays, Check, Goal, LoaderCircle, PiggyBank, Plus, Sparkles, Target, Trash2, TrendingUp, Wallet   FlaskConical,
-} from 'lucide-react'
+import { ArrowLeft, Bot, CalendarDays, Check, FlaskConical, Goal, LoaderCircle, PiggyBank, Plus, Sparkles, Target, Trash2, TrendingUp, Wallet } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { aiChatApi, financeApi } from '../services/api'
 import './SavingsCoach.css'
