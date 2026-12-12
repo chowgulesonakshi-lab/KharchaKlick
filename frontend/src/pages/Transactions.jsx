@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowDownLeft,
@@ -67,10 +67,6 @@ function Transactions() {
   const [editingId, setEditingId] = useState(null)
   const [form, setForm] = useState(emptyForm)
   const [formError, setFormError] = useState('')
-  const [categorySuggestion, setCategorySuggestion] = useState(null)
-  const [categorySuggestionError, setCategorySuggestionError] = useState('')
-  const [isSuggestingCategory, setIsSuggestingCategory] = useState(false)
-  const suggestionRequestId = useRef(0)
   const [isSaving, setIsSaving] = useState(false)
   const [deletingId, setDeletingId] = useState(null)
   const [refreshKey, setRefreshKey] = useState(0)
@@ -114,8 +110,6 @@ function Transactions() {
     setEditingId(null)
     setForm(emptyForm())
     setFormError('')
-    setCategorySuggestion(null)
-    setCategorySuggestionError('')
     setFormOpen(true)
   }
 
@@ -134,45 +128,6 @@ function Transactions() {
     setCategorySuggestion(null)
     setCategorySuggestionError('')
     setFormOpen(true)
-  }
-
-  const handleSuggestCategory = async () => {
-    const description = form.description.trim()
-    if (!description) {
-      setCategorySuggestionError('Add a description before requesting a category suggestion.')
-      return
-    }
-
-    const requestId = ++suggestionRequestId.current
-    setIsSuggestingCategory(true)
-    setCategorySuggestion(null)
-    setCategorySuggestionError('')
-
-    try {
-      const response = await financeApi.suggestCategory({
-        description,
-        merchant: form.merchant.trim() || null,
-        amount: form.amount ? Number(form.amount).toFixed(2) : null,
-        transaction_type: form.transaction_type,
-      })
-      if (requestId === suggestionRequestId.current) {
-        setCategorySuggestion(response.data)
-      }
-    } catch (requestError) {
-      if (requestId === suggestionRequestId.current) {
-        setCategorySuggestionError(errorMessage(requestError, 'Could not suggest a category. You can still choose one manually.'))
-      }
-    } finally {
-      if (requestId === suggestionRequestId.current) setIsSuggestingCategory(false)
-    }
-  }
-
-  const updateCategoryInputs = (field, value) => {
-    suggestionRequestId.current += 1
-    setCategorySuggestion(null)
-    setCategorySuggestionError('')
-    setIsSuggestingCategory(false)
-    setForm((current) => ({ ...current, [field]: value }))
   }
 
   const closeForm = () => {
@@ -380,22 +335,22 @@ function Transactions() {
             <form className="transaction-form" onSubmit={handleSubmit}>
               <div className="field">
                 <label htmlFor="transaction-type">Transaction type</label>
-                <select id="transaction-type" value={form.transaction_type} onChange={(event) => updateCategoryInputs('transaction_type', event.target.value)}>
+                <select id="transaction-type" value={form.transaction_type} onChange={(event) => setForm({ ...form, transaction_type: event.target.value })}>
                   <option value="expense">Expense</option>
                   <option value="income">Income</option>
                 </select>
               </div>
               <div className="field">
                 <label htmlFor="transaction-amount">Amount (₹)</label>
-                <input id="transaction-amount" type="number" min="0.01" step="0.01" required placeholder="e.g. 500" value={form.amount} onChange={(event) => updateCategoryInputs('amount', event.target.value)} />
+                <input id="transaction-amount" type="number" min="0.01" step="0.01" required placeholder="e.g. 500" value={form.amount} onChange={(event) => setForm({ ...form, amount: event.target.value })} />
               </div>
               <div className="field">
                 <label htmlFor="transaction-description">Description</label>
-                <input id="transaction-description" type="text" maxLength="255" required placeholder="e.g. Weekly groceries" value={form.description} onChange={(event) => updateCategoryInputs('description', event.target.value)} />
+                <input id="transaction-description" type="text" maxLength="255" required placeholder="e.g. Weekly groceries" value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} />
               </div>
               <div className="field">
                 <label htmlFor="transaction-merchant">Merchant (optional)</label>
-                <input id="transaction-merchant" type="text" maxLength="120" placeholder="e.g. BigBasket" value={form.merchant} onChange={(event) => updateCategoryInputs('merchant', event.target.value)} />
+                <input id="transaction-merchant" type="text" maxLength="120" placeholder="e.g. BigBasket" value={form.merchant} onChange={(event) => setForm({ ...form, merchant: event.target.value })} />
               </div>
               <div className="transaction-form-grid">
                 <div className="field">
@@ -403,23 +358,6 @@ function Transactions() {
                   <select id="transaction-category" value={form.category} onChange={(event) => setForm({ ...form, category: event.target.value })}>
                     {categories.map((item) => <option key={item} value={item}>{item}</option>)}
                   </select>
-                  <button className="category-suggest-button" type="button" onClick={handleSuggestCategory} disabled={isSuggestingCategory || !form.description.trim()}>
-                    <Sparkles size={15} /> {isSuggestingCategory ? 'Suggesting...' : 'Suggest with Mitra'}
-                  </button>
-                  {categorySuggestion && (
-                    <div className="category-suggestion" role="status">
-                      <div className="category-suggestion-heading">
-                        <span>Mitra suggests <strong>{categorySuggestion.suggested_category}</strong></span>
-                        <span>{Math.round(categorySuggestion.confidence * 100)}% confidence</span>
-                      </div>
-                      <p>{categorySuggestion.reasoning}</p>
-                      <div className="category-suggestion-actions">
-                        <span>{categorySuggestion.source === 'ai' ? 'AI suggestion' : 'Smart fallback'}</span>
-                        <button type="button" onClick={() => setForm((current) => ({ ...current, category: categorySuggestion.suggested_category }))}>Use suggestion</button>
-                      </div>
-                    </div>
-                  )}
-                  {categorySuggestionError && <p className="category-suggestion-error" role="alert">{categorySuggestionError}</p>}
                 </div>
                 <div className="field">
                   <label htmlFor="transaction-payment">Payment method</label>
