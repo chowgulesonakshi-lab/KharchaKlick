@@ -1536,3 +1536,71 @@ body:has(.auth-page) .theme-toggle span {
     right: 14px;
   }
 }
+
+
+/* M18 — transaction category suggestions */
+.category-suggest-button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  width:max-content;
+  min-height:34px;
+  padding:0 11px;
+  border:1px solid #cbded0;
+  border-radius:8px;
+  color:#246b43;
+  background:#f1f8f2;
+  font:inherit;
+  font-size:.78rem;
+  font-weight:750;
+  cursor:pointer;
+}
+.category-suggest-button:hover:not(:disabled) { background:#e5f2e8; }
+.category-suggest-button:disabled { opacity:.55; cursor:not-allowed; }
+.category-suggestion {
+  display:grid;
+  gap:7px;
+  padding:11px 12px;
+  border:1px solid #cfe2d2;
+  border-radius:10px;
+  background:#f6faf6;
+  color:#34443b;
+  font-size:.78rem;
+}
+.category-suggestion-heading,
+.category-suggestion-actions {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.category-suggestion-heading > span:last-child { color:#718176; font-size:.7rem; white-space:nowrap; }
+.category-suggestion p { margin:0; color:#647369; line-height:1.5; }
+.category-suggestion-actions > span { color:#758579; font-size:.7rem; }
+.category-suggestion-actions button {
+  padding:5px 9px;
+  border:0;
+  border-radius:7px;
+  color:#fff;
+  background:#246b43;
+  font:inherit;
+  font-size:.72rem;
+  font-weight:750;
+  cursor:pointer;
+}
+.category-suggestion-error { margin:0; color:#b34b40; font-size:.75rem; line-height:1.45; }
+:root[data-theme="dark"] .category-suggest-button {
+  color:#a5f4d0;
+  background:#233b35;
+  border-color:#426b5b;
+}
+:root[data-theme="dark"] .category-suggest-button:hover:not(:disabled) { background:#2b4a40; }
+:root[data-theme="dark"] .category-suggestion {
+  color:#e5eee8;
+  background:#202f35;
+  border-color:#426052;
+}
+:root[data-theme="dark"] .category-suggestion p,
+:root[data-theme="dark"] .category-suggestion-heading > span:last-child,
+:root[data-theme="dark"] .category-suggestion-actions > span { color:#b4c7bc; }
