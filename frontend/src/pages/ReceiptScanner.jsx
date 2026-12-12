@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import {
   ArrowLeft, Check, FileImage, LayoutDashboard, LogOut, PiggyBank,
   ReceiptText, RotateCcw, ScanLine, ShieldCheck, Sparkles, Upload, Wallet, X,
+  FlaskConical,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { financeApi } from '../services/api'
