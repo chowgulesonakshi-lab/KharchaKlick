@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import {
   AlertTriangle, ArrowLeft, ArrowRight, ChartNoAxesCombined, LayoutDashboard,
   LogOut, Pencil, PiggyBank, Plus, ReceiptText, Sparkles, Trash2, Wallet, X,
+  FlaskConical,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { financeApi } from '../services/api'
