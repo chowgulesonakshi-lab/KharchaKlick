@@ -17,6 +17,7 @@ import {
   Trash2,
   Wallet,
   X,
+  FlaskConical,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { financeApi } from '../services/api'
