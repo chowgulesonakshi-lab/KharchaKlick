@@ -9,6 +9,7 @@ import Budgets from './pages/Budgets'
 import Insights from './pages/Insights'
 import ReceiptScanner from './pages/ReceiptScanner'
 import SavingsCoach from './pages/SavingsCoach'
+import WhatIf from './pages/WhatIf'
 import ProtectedRoute from './components/ProtectedRoute'
 import './App.css'
 
@@ -59,6 +60,7 @@ function App() {
           <Route path="/budgets" element={<Budgets />} />
           <Route path="/insights" element={<Insights />} />
           <Route path="/savings-coach" element={<SavingsCoach />} />
+          <Route path="/what-if" element={<WhatIf />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
