@@ -15,6 +15,7 @@ import {
   PiggyBank,
   ReceiptText,
   Wallet,
+  FlaskConical,
 } from 'lucide-react'
 import {
   Bar,
