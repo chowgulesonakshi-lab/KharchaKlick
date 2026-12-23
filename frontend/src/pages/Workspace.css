@@ -516,3 +516,5 @@
 :root[data-theme="dark"] .budgets-page .kk-sidebar .sidebar-footer{display:block!important}
 :root:not([data-theme="dark"]) .transactions-page .kk-sidebar .sidebar-footer,
 :root:not([data-theme="dark"]) .budgets-page .kk-sidebar .sidebar-footer{display:none!important}
+
+.field-hint{display:block;margin-top:6px;color:var(--muted,#858477);font-size:.75rem;line-height:1.45}
