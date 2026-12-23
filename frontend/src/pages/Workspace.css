@@ -1,0 +1,520 @@
+/* KharchaKlick workspace — warm, tactile, unified with Overview */
+.transactions-page,.budgets-page{--w-bg:#f4f3ee;--w-panel:#fffefa;--w-panel-2:#f8f7f2;--w-ink:#29312d;--w-muted:#78827b;--w-line:#e4e7df;--w-accent:#66866b;--w-accent-soft:#eaf0e5;--w-coral:#9568c9;--w-coral-soft:#c5a7e6;--w-lav:#81749d;min-height:100vh;background:var(--w-bg)!important;color:var(--w-ink)!important}
+.transactions-page .sidebar,.budgets-page .sidebar{background:#fbfaf6!important;border-color:var(--w-line)!important}
+.transactions-page .dashboard-main,.budgets-page .dashboard-main{background:var(--w-bg)!important}
+.transactions-page .topbar,.budgets-page .topbar{background:rgba(251,250,246,.92)!important;border-color:var(--w-line)!important;backdrop-filter:blur(14px)}
+.transactions-page .dashboard-content,.budgets-page .dashboard-content{width:min(100%,1500px)!important;max-width:1500px!important;padding:38px clamp(22px,4vw,60px)!important}
+.transactions-page .dashboard-heading-row,.budgets-page .dashboard-heading-row{align-items:center;margin-bottom:24px}
+.transactions-page .dashboard-heading,.budgets-page .dashboard-heading{color:var(--w-ink)!important;font-family:Manrope,sans-serif!important;font-size:clamp(2.25rem,3.5vw,3.2rem)!important;font-weight:800!important;letter-spacing:-.075em!important}
+.transactions-page .dashboard-intro,.budgets-page .dashboard-intro{color:var(--w-muted)!important;font-size:.9rem!important}
+.transactions-page .eyebrow,.budgets-page .eyebrow{color:#718c72!important;font-weight:850!important;letter-spacing:.14em}
+.transactions-page .transactions-heading-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.transactions-page .current-period{padding:11px 15px;border:1px solid var(--w-line)!important;border-radius:13px;background:var(--w-panel)!important;color:var(--w-muted)!important;font-size:.73rem;font-weight:800}
+.transactions-page .add-transaction-button,.budgets-page .add-transaction-button,.transactions-page .primary-button,.budgets-page .primary-button{min-height:47px;padding:0 18px;border:1px solid #59775f!important;border-radius:14px!important;color:#fff!important;background:linear-gradient(125deg,#607f68,#789477)!important;box-shadow:0 8px 18px rgba(73,105,79,.16)!important;transition:transform .2s,box-shadow .2s,filter .2s}
+.transactions-page .add-transaction-button:hover,.budgets-page .add-transaction-button:hover,.transactions-page .primary-button:hover,.budgets-page .primary-button:hover{transform:translateY(-2px);filter:brightness(1.05);box-shadow:0 13px 24px rgba(73,105,79,.22)!important}
+.transactions-page .transactions-panel{padding:23px!important;border:1px solid var(--w-line)!important;border-radius:23px!important;background:var(--w-panel)!important;box-shadow:0 12px 34px rgba(40,52,44,.045)!important}
+.transactions-page .transaction-filters{display:grid;grid-template-columns:minmax(170px,1.5fr) repeat(4,minmax(115px,1fr)) auto;gap:10px;padding:0 0 20px;margin-bottom:10px;border-bottom:1px solid var(--w-line)}
+.transactions-page .transaction-filters input,.transactions-page .transaction-filters select{width:100%;min-width:0;min-height:45px;padding:0 13px;border:1px solid #e1e5dd!important;border-radius:12px!important;color:#35413a!important;background:#f8f8f3!important;font:inherit;font-size:.74rem;outline:none;transition:border .18s,box-shadow .18s}
+.transactions-page .transaction-filters input:focus,.transactions-page .transaction-filters select:focus{border-color:#8ba58b!important;box-shadow:0 0 0 4px rgba(102,134,107,.12)!important}
+.transactions-page .filter-reset{min-height:44px;padding:0 14px;border:1px solid var(--w-line)!important;border-radius:12px!important;color:#69766e!important;background:#f8f8f3!important;font-size:.73rem;font-weight:750;cursor:pointer;transition:background .18s,border .18s}
+.transactions-page .filter-reset:hover{background:#eef2e9!important;border-color:#cbd7c9!important}
+.transactions-page .transactions-table-wrap{overflow-x:auto}
+.transactions-page .transactions-table{width:100%;border-collapse:separate;border-spacing:0 7px;font-size:.77rem}
+.transactions-page .transactions-table th{padding:13px 14px;text-align:left;color:#879189!important;background:#f1f3ed!important;border:0!important;font-size:.62rem;font-weight:850;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.transactions-page .transactions-table th:first-child{border-radius:12px 0 0 12px}.transactions-page .transactions-table th:last-child{border-radius:0 12px 12px 0}
+.transactions-page .transactions-table td{padding:15px 14px;border-top:1px solid #edf0e9;border-bottom:1px solid #edf0e9;color:#69766e!important;background:#fffefa;white-space:nowrap;transition:background .18s}
+.transactions-page .transactions-table td:first-child{border-left:1px solid #edf0e9;border-radius:15px 0 0 15px}.transactions-page .transactions-table td:last-child{border-right:1px solid #edf0e9;border-radius:0 15px 15px 0}
+.transactions-page .transactions-table tbody tr{transition:transform .18s,filter .18s}
+.transactions-page .transactions-table tbody tr:hover{transform:translateY(-2px);filter:drop-shadow(0 8px 12px rgba(42,55,44,.07))}
+.transactions-page .transactions-table tbody tr:hover td{background:#fbfcf7}
+.transactions-page .transaction-title-cell{display:flex;align-items:center;gap:12px;min-width:200px}
+.transactions-page .transaction-title-cell>span:last-child{display:grid;gap:4px}
+.transactions-page .transaction-title-cell strong{max-width:240px;overflow:hidden;color:#303a34!important;font-size:.8rem;text-overflow:ellipsis}
+.transactions-page .transaction-title-cell small{color:#929c94!important;font-size:.68rem}
+.transactions-page .transaction-type-icon{display:grid;width:40px;height:40px;flex:0 0 auto;place-items:center;border-radius:14px;transition:transform .2s}
+.transactions-page tr:hover .transaction-type-icon{transform:rotate(-5deg) scale(1.05)}
+.transactions-page .transaction-type-icon.income{color:#5b8a70!important;background:#e9f2e9!important}
+.transactions-page .transaction-type-icon.expense{color:#9568c9!important;background:#c5a7e6!important}
+.transactions-page .transactions-table .amount-cell{text-align:right;font-weight:850}
+.transactions-page .transaction-amount.positive{color:#568368!important}.transactions-page .transaction-amount.negative{color:#8c5fbf!important}
+.transactions-page .transaction-actions{display:flex;align-items:center;gap:6px}
+.transactions-page .icon-action{border-radius:10px!important;transition:transform .18s,background .18s}
+.transactions-page .icon-action:hover{transform:translateY(-2px)}
+.transactions-page .transactions-pagination{display:flex;align-items:center;justify-content:space-between;padding-top:17px;color:#89938c;font-size:.73rem}
+.transactions-page .transactions-pagination>div{display:flex;gap:7px}
+.transactions-page .transactions-pagination button{display:grid;width:37px;height:37px;place-items:center;border:1px solid var(--w-line)!important;border-radius:11px!important;color:#65776a!important;background:#f8f8f3!important;cursor:pointer}
+.transactions-page .transactions-pagination button:disabled{opacity:.4;cursor:not-allowed}
+.transactions-page .transaction-empty{display:grid;min-height:220px;place-items:center;padding:24px;color:#87938b;text-align:center;font-size:.85rem}
+.budgets-page .budget-period{display:flex;align-items:center;gap:10px;margin:0 0 20px}
+.budgets-page .budget-period strong{min-width:165px;padding:11px 15px;border:1px solid var(--w-line)!important;border-radius:13px;color:#45554a!important;background:var(--w-panel)!important;font-size:.8rem}
+.budgets-page .budget-summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:0 0 17px}
+.budgets-page .budget-summary-grid .summary-card{position:relative;overflow:hidden;min-height:145px;padding:19px!important;border:1px solid var(--w-line)!important;border-radius:19px!important;background:var(--w-panel)!important;box-shadow:0 8px 24px rgba(40,52,44,.035)!important;transition:transform .2s,border-color .2s,box-shadow .2s}
+.budgets-page .budget-summary-grid .summary-card:after{position:absolute;right:-24px;bottom:-45px;width:105px;height:105px;border:1px solid rgba(106,139,105,.13);border-radius:50%;content:"";box-shadow:0 0 0 14px rgba(106,139,105,.035)}
+.budgets-page .budget-summary-grid .summary-card:hover,.budgets-page .budget-card:hover{transform:translateY(-3px);border-color:#cbd8c9!important;box-shadow:0 15px 30px rgba(40,52,44,.08)!important}
+.budgets-page .summary-icon{display:grid;width:38px;height:38px;place-items:center;margin-bottom:12px;border-radius:13px}
+.budgets-page .summary-icon.balance{color:#66836a!important;background:#edf2e7!important}.budgets-page .summary-icon.expense{color:#8e64bd!important;background:#c5a9e5!important}.budgets-page .summary-icon.income{color:#658c7a!important;background:#edf3ed!important}.budgets-page .summary-icon.count{color:#82769d!important;background:#f0edf5!important}
+.budgets-page .summary-label{display:block;margin-bottom:5px;color:#89948c!important;font-size:.67rem;font-weight:800}
+.budgets-page .summary-value{display:block;color:#303b34!important;font-family:Manrope,sans-serif!important;font-size:1.48rem!important;font-weight:850;letter-spacing:-.055em}
+.budgets-page .summary-note{display:block;margin-top:5px;color:#98a199!important;font-size:.66rem}
+.budgets-page .budget-overview-panel{margin-top:17px;padding:23px!important;border:1px solid var(--w-line)!important;border-radius:22px!important;background:var(--w-panel)!important;box-shadow:0 8px 24px rgba(40,52,44,.035)!important}
+.budgets-page .budget-overview-panel>.panel-heading h2,.budgets-page .budgets-section-heading h2{color:#303b34!important;font-family:Manrope,sans-serif;font-size:1.15rem;letter-spacing:-.04em}
+.budgets-page .budget-overview-panel>.panel-heading p,.budgets-page .budgets-section-heading p{color:#89948c!important}
+.budgets-page .budget-overview-panel>.panel-heading>strong{padding:8px 12px;border-radius:11px;color:#5f7c63!important;background:#edf2e7!important;font-size:.83rem}
+.budgets-page .budget-progress-track{height:11px;margin-top:18px;background:#edf0e9!important}
+.budgets-page .budget-progress-track>div{background:linear-gradient(90deg,#779777,#a7bd8c)!important;transition:width .55s cubic-bezier(.2,.75,.25,1)}
+.budgets-page .budget-progress-track>div.over{background:linear-gradient(90deg,#9568c9,#ab80dd)!important}
+.budgets-page .budget-overview-foot,.budgets-page .budget-card-foot{color:#87938b!important}
+.budgets-page .budgets-section-heading{margin:28px 0 14px}
+.budgets-page .budget-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.budgets-page .budget-card{padding:22px!important;border:1px solid var(--w-line)!important;border-radius:20px!important;background:var(--w-panel)!important;box-shadow:0 8px 24px rgba(40,52,44,.035)!important;transition:transform .2s,border-color .2s,box-shadow .2s}
+.budgets-page .budget-card:nth-child(4n+1){border-top:3px solid #8ba783!important}.budgets-page .budget-card:nth-child(4n+2){border-top:3px solid #a67fd2!important}.budgets-page .budget-card:nth-child(4n+3){border-top:3px solid #8a9eaa!important}.budgets-page .budget-card:nth-child(4n){border-top:3px solid #a69abd!important}
+.budgets-page .budget-card h3{margin:7px 0 0;color:#303b34!important;font-family:Manrope,sans-serif;font-size:1.13rem;letter-spacing:-.04em}
+.budgets-page .budget-category-label{color:#929d95!important;font-size:.61rem;font-weight:850;letter-spacing:.13em}
+.budgets-page .budget-amount-row{margin-top:21px}.budgets-page .budget-amount-row strong{color:#303b34!important;font-family:Manrope,sans-serif;font-size:1.68rem;letter-spacing:-.055em}.budgets-page .budget-amount-row span{color:#929d95!important}
+.budgets-page .budget-card-foot{margin-top:12px}.budgets-page .budget-card-foot strong{color:#52675a!important}
+.budgets-page .budget-empty{display:flex;min-height:280px;flex-direction:column;align-items:center;justify-content:center;padding:28px!important;border:1px solid var(--w-line)!important;border-radius:22px!important;background:var(--w-panel)!important;text-align:center}
+.budgets-page .budget-empty .welcome-icon{display:grid;width:58px;height:58px;place-items:center;border-radius:18px;color:#66836a!important;background:#edf2e7!important}
+.budgets-page .budget-empty h3{color:#303b34!important}.budgets-page .budget-empty p{max-width:450px;color:#87938b!important;line-height:1.7}
+.budgets-page .budget-notice{margin:12px 0;padding:11px 14px;border:1px solid #dce6d8;border-radius:13px;color:#55715a;background:#f1f5ed;font-size:.84rem}
+:root[data-theme="dark"] .transactions-page,:root[data-theme="dark"] .budgets-page{--w-bg:#151b19;--w-panel:#202925;--w-panel-2:#26312b;--w-ink:#edf1eb;--w-muted:#aeb9b1;--w-line:#37443d;--w-accent:#9dbb91;--w-accent-soft:#2c3a31;--w-coral:#af87dd;--w-coral-soft:#514261;background:var(--w-bg)!important;color:var(--w-ink)!important}
+:root[data-theme="dark"] .transactions-page .sidebar,:root[data-theme="dark"] .budgets-page .sidebar{background:#191f1d!important;border-color:#35423b!important}
+:root[data-theme="dark"] .transactions-page .topbar,:root[data-theme="dark"] .budgets-page .topbar{background:rgba(27,35,31,.94)!important;border-color:#35423b!important}
+:root[data-theme="dark"] .transactions-page .dashboard-heading,:root[data-theme="dark"] .budgets-page .dashboard-heading{color:#f0f3ed!important}
+:root[data-theme="dark"] .transactions-page .dashboard-intro,:root[data-theme="dark"] .budgets-page .dashboard-intro{color:#aeb9b1!important}
+:root[data-theme="dark"] .transactions-page .eyebrow,:root[data-theme="dark"] .budgets-page .eyebrow{color:#a8c29a!important}
+:root[data-theme="dark"] .transactions-page .transactions-panel,:root[data-theme="dark"] .budgets-page .budget-overview-panel,:root[data-theme="dark"] .budgets-page .budget-card,:root[data-theme="dark"] .budgets-page .budget-empty{background:#202925!important;border-color:#39483f!important;box-shadow:0 12px 30px rgba(0,0,0,.13)!important}
+:root[data-theme="dark"] .transactions-page .current-period,:root[data-theme="dark"] .transactions-page .filter-reset,:root[data-theme="dark"] .transactions-page .transactions-pagination button,:root[data-theme="dark"] .budgets-page .budget-period strong{color:#d9e2da!important;background:#29342e!important;border-color:#46544a!important}
+:root[data-theme="dark"] .transactions-page .transaction-filters input,:root[data-theme="dark"] .transactions-page .transaction-filters select{color:#edf1eb!important;background:#19221e!important;border-color:#435249!important}
+:root[data-theme="dark"] .transactions-page .transaction-filters input::placeholder{color:#91a096}
+:root[data-theme="dark"] .transactions-page .transactions-table th{color:#aab8ad!important;background:#2a352f!important}
+:root[data-theme="dark"] .transactions-page .transactions-table td{color:#c1ccc3!important;background:#202925!important;border-color:#35443b!important}
+:root[data-theme="dark"] .transactions-page .transactions-table tbody tr:hover td{background:#29362f!important}
+:root[data-theme="dark"] .transactions-page .transaction-title-cell strong{color:#edf2eb!important}
+:root[data-theme="dark"] .transactions-page .transaction-title-cell small{color:#9eaca2!important}
+:root[data-theme="dark"] .transactions-page .transaction-type-icon.income{color:#b8d7b4!important;background:#2b4032!important}
+:root[data-theme="dark"] .transactions-page .transaction-type-icon.expense{color:#bb98e4!important;background:#504063!important}
+:root[data-theme="dark"] .transactions-page .transaction-amount.positive{color:#b6d6b1!important}:root[data-theme="dark"] .transactions-page .transaction-amount.negative{color:#bb98e4!important}
+:root[data-theme="dark"] .transactions-page .icon-action{color:#d4dfd6!important;background:#29362f!important;border-color:#46564b!important}
+:root[data-theme="dark"] .transactions-page .transaction-empty{color:#aeb9b1!important}
+:root[data-theme="dark"] .budgets-page .budget-summary-grid .summary-card{background:#202925!important;border-color:#39483f!important}
+:root[data-theme="dark"] .budgets-page .budget-summary-grid .summary-card:after{border-color:rgba(182,211,164,.1);box-shadow:0 0 0 14px rgba(182,211,164,.025)}
+:root[data-theme="dark"] .budgets-page .summary-label,:root[data-theme="dark"] .budgets-page .summary-note,:root[data-theme="dark"] .budgets-page .budget-category-label,:root[data-theme="dark"] .budgets-page .budget-amount-row span{color:#aab8ad!important}
+:root[data-theme="dark"] .budgets-page .summary-value,:root[data-theme="dark"] .budgets-page .budget-card h3,:root[data-theme="dark"] .budgets-page .budget-amount-row strong,:root[data-theme="dark"] .budgets-page .budgets-section-heading h2,:root[data-theme="dark"] .budgets-page .budget-overview-panel>.panel-heading h2{color:#edf2eb!important}
+:root[data-theme="dark"] .budgets-page .summary-icon.balance{color:#c1d7ac!important;background:#344335!important}:root[data-theme="dark"] .budgets-page .summary-icon.expense{color:#bb98e4!important;background:#504063!important}:root[data-theme="dark"] .budgets-page .summary-icon.income{color:#b8d7b4!important;background:#2b4032!important}:root[data-theme="dark"] .budgets-page .summary-icon.count{color:#c9bee0!important;background:#393448!important}
+:root[data-theme="dark"] .budgets-page .budget-overview-panel>.panel-heading p,:root[data-theme="dark"] .budgets-page .budgets-section-heading p,:root[data-theme="dark"] .budgets-page .budget-overview-foot,:root[data-theme="dark"] .budgets-page .budget-card-foot{color:#aab8ad!important}
+:root[data-theme="dark"] .budgets-page .budget-overview-panel>.panel-heading>strong{color:#c6d9b5!important;background:#344335!important}
+:root[data-theme="dark"] .budgets-page .budget-progress-track{background:#39463e!important}
+:root[data-theme="dark"] .budgets-page .budget-card-foot strong{color:#c6d9b5!important}
+:root[data-theme="dark"] .budgets-page .budget-empty .welcome-icon{color:#c1d7ac!important;background:#344335!important}
+:root[data-theme="dark"] .budgets-page .budget-notice{color:#c6d9b5;background:#293a30;border-color:#425746}
+:root[data-theme="dark"] .transactions-page .dashboard-error,:root[data-theme="dark"] .budgets-page .dashboard-error{color:#c5a6e7;background:#402f2b;border-color:#503d66}
+.transactions-page button:focus-visible,.transactions-page a:focus-visible,.transactions-page input:focus-visible,.transactions-page select:focus-visible,.budgets-page button:focus-visible,.budgets-page a:focus-visible,.budgets-page input:focus-visible,.budgets-page select:focus-visible{outline:3px solid rgba(133,166,126,.42);outline-offset:3px}
+@media(max-width:1100px){.transactions-page .transaction-filters{grid-template-columns:repeat(3,minmax(0,1fr))}.budgets-page .budget-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.transactions-page .dashboard-heading-row,.budgets-page .dashboard-heading-row{align-items:flex-start;gap:16px;flex-direction:column}.transactions-page .transactions-heading-actions{width:100%}.transactions-page .transactions-panel{padding:14px!important}.transactions-page .transaction-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.transactions-page .transaction-filters input:first-child{grid-column:1/-1}.transactions-page .transactions-table{min-width:760px}.budgets-page .budget-card-grid{grid-template-columns:1fr}}
+@media(max-width:460px){.transactions-page .transactions-heading-actions{gap:7px}.transactions-page .current-period{width:100%;text-align:center}.transactions-page .add-transaction-button{flex:1;justify-content:center}.transactions-page .transaction-filters{grid-template-columns:1fr}.transactions-page .transaction-filters input:first-child{grid-column:auto}.budgets-page .budget-summary-grid{gap:9px}.budgets-page .budget-summary-grid .summary-card{padding:14px!important}.budgets-page .summary-value{font-size:1.1rem!important}}
+
+
+/* Shared workspace theme refresh — balanced accents, consistent with Overview. */
+:root{--ink:#252b38;--muted:#778092;--green:#536fd1;--surface:#fff;--line:#e4e7ed;--soft-surface:#edf0f7;--background:#f3f4f7}
+:root[data-theme="dark"]{--ink:#edf0f6;--muted:#a5afc0;--green:#9aabff;--surface:#232c3c;--line:#354155;--soft-surface:#2b3548;--background:#171d2a}
+.transactions-page,.budgets-page{background:var(--background)!important;color:var(--ink)!important}
+.transactions-page .sidebar,.budgets-page .sidebar{background:#fff!important;border-color:#e4e7ed!important}
+.transactions-page .brand,.budgets-page .brand{color:#252b38!important}
+.transactions-page .brand-mark,.budgets-page .brand-mark{background:#e5eaff!important;color:#536fd1!important}
+.transactions-page .sidebar-link,.budgets-page .sidebar-link{color:#747f91!important}
+.transactions-page .sidebar-link:hover,.budgets-page .sidebar-link:hover{background:#f0f2fa!important;color:#435dbb!important}
+.transactions-page .sidebar-link.active,.budgets-page .sidebar-link.active{background:#e9edff!important;color:#4f68c3!important}
+.transactions-page .topbar,.budgets-page .topbar{background:rgba(255,255,255,.9)!important;border-color:#e4e7ed!important}
+.transactions-page .dashboard-content,.budgets-page .dashboard-content{color:#252b38}
+.transactions-page .dashboard-heading,.budgets-page .dashboard-heading{color:#252b38!important}
+.transactions-page .eyebrow,.budgets-page .eyebrow{color:#6479c8!important}
+.transactions-page .panel,.budgets-page .panel{background:#fff!important;border-color:#e4e7ed!important;box-shadow:0 12px 34px rgba(32,43,65,.055)!important}
+.transactions-page .primary-button,.budgets-page .primary-button{background:linear-gradient(120deg,#536fd1,#7189ec)!important;color:#fff!important;box-shadow:0 8px 18px rgba(83,111,209,.2)!important}
+.transactions-page .primary-button:hover,.budgets-page .primary-button:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.transactions-page .transaction-filters input,.transactions-page .transaction-filters select{background:#f8f9fc!important;border-color:#e1e5ed!important;color:#293347!important}
+.transactions-page .transactions-table th{background:#f0f2f8!important;color:#667187!important}
+.transactions-page .transactions-table td{background:#fff!important;border-color:#edf0f4!important;color:#596477!important}
+.transactions-page .transactions-table tbody tr:hover td{background:#f7f8fd!important}
+.transactions-page .transaction-title-cell strong{color:#293347!important}
+.transactions-page .transaction-type-icon.income{background:#e2f4ef!important;color:#258f80!important}
+.transactions-page .transaction-type-icon.expense{background:#e9edff!important;color:#536fd1!important}
+.transactions-page .transaction-amount.positive{color:#258f80!important}.transactions-page .transaction-amount.negative{color:#536fd1!important}
+.transactions-page .filter-reset,.transactions-page .current-period{background:#f0f2fa!important;color:#58657d!important;border-color:#e1e5ed!important}
+.budgets-page .summary-card{background:#fff!important;border-color:#e4e7ed!important;box-shadow:0 10px 28px rgba(32,43,65,.05)!important}
+.budgets-page .summary-icon.balance{background:#e9edff!important;color:#536fd1!important}
+.budgets-page .summary-icon.expense{background:#e9edff!important;color:#536fd1!important}
+.budgets-page .summary-icon.income{background:#e2f4ef!important;color:#258f80!important}
+.budgets-page .summary-icon.count{background:#eee9fb!important;color:#8067bc!important}
+.budgets-page .summary-value,.budgets-page .budget-card h3,.budgets-page .budgets-section-heading h2{color:#293347!important}
+.budgets-page .budget-progress-track{background:#edf0f5!important}
+.budgets-page .budget-progress-track>div{background:linear-gradient(90deg,#6685f5,#45b8a5)!important}
+.budgets-page .budget-progress-track>div.over{background:linear-gradient(90deg,#8298ff,#6685f5)!important}
+.budgets-page .budget-card{transition:transform .2s,box-shadow .2s,border-color .2s}
+.budgets-page .budget-card:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(32,43,65,.09)!important;border-color:#cbd4f7!important}
+:root[data-theme="dark"] .transactions-page .sidebar,:root[data-theme="dark"] .budgets-page .sidebar{background:#1c2433!important;border-color:#354155!important}
+:root[data-theme="dark"] .transactions-page .brand,:root[data-theme="dark"] .budgets-page .brand{color:#edf0f6!important}
+:root[data-theme="dark"] .transactions-page .sidebar-link,:root[data-theme="dark"] .budgets-page .sidebar-link{color:#aab4c5!important}
+:root[data-theme="dark"] .transactions-page .sidebar-link:hover,:root[data-theme="dark"] .budgets-page .sidebar-link:hover{background:#2a3549!important;color:#eef1f7!important}
+:root[data-theme="dark"] .transactions-page .sidebar-link.active,:root[data-theme="dark"] .budgets-page .sidebar-link.active{background:#303d5d!important;color:#c3ceff!important}
+:root[data-theme="dark"] .transactions-page .topbar,:root[data-theme="dark"] .budgets-page .topbar{background:rgba(28,36,51,.92)!important;border-color:#354155!important}
+:root[data-theme="dark"] .transactions-page .dashboard-heading,:root[data-theme="dark"] .budgets-page .dashboard-heading,:root[data-theme="dark"] .transactions-page .topbar-title,:root[data-theme="dark"] .budgets-page .topbar-title{color:#eef1f7!important}
+:root[data-theme="dark"] .transactions-page .dashboard-intro,:root[data-theme="dark"] .budgets-page .dashboard-intro{color:#aab5c6!important}
+:root[data-theme="dark"] .transactions-page .panel,:root[data-theme="dark"] .budgets-page .panel{background:#232c3c!important;border-color:#354155!important;box-shadow:0 12px 32px rgba(0,0,0,.16)!important}
+:root[data-theme="dark"] .transactions-page .transaction-filters input,:root[data-theme="dark"] .transactions-page .transaction-filters select{background:#1b2433!important;border-color:#3b4860!important;color:#edf0f6!important}
+:root[data-theme="dark"] .transactions-page .transactions-table th{background:#2b3548!important;color:#b7c1d2!important}
+:root[data-theme="dark"] .transactions-page .transactions-table td{background:#232c3c!important;border-color:#354155!important;color:#c2cada!important}
+:root[data-theme="dark"] .transactions-page .transactions-table tbody tr:hover td{background:#2a3549!important}
+:root[data-theme="dark"] .transactions-page .transaction-title-cell strong,:root[data-theme="dark"] .budgets-page .summary-value,:root[data-theme="dark"] .budgets-page .budget-card h3,:root[data-theme="dark"] .budgets-page .budgets-section-heading h2{color:#eef1f7!important}
+:root[data-theme="dark"] .transactions-page .transaction-title-cell small,:root[data-theme="dark"] .budgets-page .summary-label,:root[data-theme="dark"] .budgets-page .summary-note{color:#aab5c6!important}
+:root[data-theme="dark"] .transactions-page .transaction-type-icon.income,:root[data-theme="dark"] .budgets-page .summary-icon.income{background:#24433f!important;color:#75d6c2!important}
+:root[data-theme="dark"] .transactions-page .transaction-type-icon.expense,:root[data-theme="dark"] .budgets-page .summary-icon.expense{background:#303d5d!important;color:#b9c7ff!important}
+:root[data-theme="dark"] .transactions-page .transaction-amount.positive{color:#75d6c2!important}:root[data-theme="dark"] .transactions-page .transaction-amount.negative{color:#b9c7ff!important}
+:root[data-theme="dark"] .transactions-page .filter-reset,:root[data-theme="dark"] .transactions-page .current-period,:root[data-theme="dark"] .transactions-page .transactions-pagination button{background:#2b3548!important;color:#d2d9e8!important;border-color:#3b4860!important}
+:root[data-theme="dark"] .budgets-page .summary-card,:root[data-theme="dark"] .budgets-page .budget-card,:root[data-theme="dark"] .budgets-page .budget-empty{background:#232c3c!important;border-color:#354155!important}
+:root[data-theme="dark"] .budgets-page .summary-icon.balance{background:#303d5d!important;color:#b9c7ff!important}
+:root[data-theme="dark"] .budgets-page .summary-icon.count{background:#393653!important;color:#c8b8f2!important}
+:root[data-theme="dark"] .budgets-page .budget-progress-track{background:#39465a!important}
+:root[data-theme="dark"] .budgets-page .budget-progress-track>div{background:linear-gradient(90deg,#8298ff,#55c8b4)!important}
+:root[data-theme="dark"] .budgets-page .budget-progress-track>div.over{background:linear-gradient(90deg,#b9c7ff,#ef826e)!important}
+:root[data-theme="dark"] .transactions-page .icon-action{background:#2b3548!important;color:#d2d9e8!important;border-color:#3b4860!important}
+
+
+/* Dark workspace: each functional surface gets its own cool accent identity. */
+:root[data-theme="dark"] .transactions-page,:root[data-theme="dark"] .budgets-page {
+  background:
+    radial-gradient(ellipse at 92% 4%,rgba(142,119,255,.18),transparent 30%),
+    radial-gradient(ellipse at 5% 92%,rgba(49,218,205,.10),transparent 28%),
+    #0e1422!important;
+}
+:root[data-theme="dark"] .transactions-page .sidebar,:root[data-theme="dark"] .budgets-page .sidebar {background:linear-gradient(180deg,#171d32,#141b2c)!important;border-color:#303957!important}
+:root[data-theme="dark"] .transactions-page .topbar,:root[data-theme="dark"] .budgets-page .topbar {background:rgba(21,29,48,.92)!important;border-color:#303957!important}
+:root[data-theme="dark"] .transactions-page .transactions-panel {background:linear-gradient(145deg,#1b2c48,#19283c)!important;border-color:#3e5d82!important}
+:root[data-theme="dark"] .transactions-page .transactions-table th {background:#30385f!important;color:#d8dcff!important}
+:root[data-theme="dark"] .transactions-page .transactions-table tbody tr:nth-child(odd) td {background:#1d2d47!important}
+:root[data-theme="dark"] .transactions-page .transactions-table tbody tr:nth-child(even) td {background:#243149!important}
+:root[data-theme="dark"] .transactions-page .transactions-table tbody tr:hover td {background:#354568!important}
+:root[data-theme="dark"] .transactions-page .transaction-type-icon.expense {background:#47366c!important;color:#dfcaff!important}
+:root[data-theme="dark"] .transactions-page .transaction-amount.negative {color:#c9b4ff!important}
+:root[data-theme="dark"] .budgets-page .summary-card:nth-child(1) {background:linear-gradient(145deg,#373064,#242b49)!important;border-color:#62558e!important}
+:root[data-theme="dark"] .budgets-page .summary-card:nth-child(2) {background:linear-gradient(145deg,#164b52,#1d3448)!important;border-color:#32717a!important}
+:root[data-theme="dark"] .budgets-page .summary-card:nth-child(3) {background:linear-gradient(145deg,#3c4b2d,#273644)!important;border-color:#65784b!important}
+:root[data-theme="dark"] .budgets-page .summary-card:nth-child(4) {background:linear-gradient(145deg,#4b3262,#292e4b)!important;border-color:#74538e!important}
+:root[data-theme="dark"] .budgets-page .budget-card:nth-child(4n+1) {background:linear-gradient(145deg,#2c2d56,#202a43)!important;border-top:3px solid #a89aff!important}
+:root[data-theme="dark"] .budgets-page .budget-card:nth-child(4n+2) {background:linear-gradient(145deg,#17434c,#202e43)!important;border-top:3px solid #4ce4d7!important}
+:root[data-theme="dark"] .budgets-page .budget-card:nth-child(4n+3) {background:linear-gradient(145deg,#35442d,#232f3b)!important;border-top:3px solid #c8ed70!important}
+:root[data-theme="dark"] .budgets-page .budget-card:nth-child(4n) {background:linear-gradient(145deg,#46335c,#252d46)!important;border-top:3px solid #c59aff!important}
+:root[data-theme="dark"] .budgets-page .budget-overview-panel {background:radial-gradient(ellipse at 90% 12%,rgba(58,222,210,.15),transparent 35%),linear-gradient(120deg,#214253,#302d5b)!important;border-color:#426d83!important}
+:root[data-theme="dark"] .budgets-page .budget-progress-track>div {background:linear-gradient(90deg,#a18bff,#49ddd2 55%,#d7ff72)!important;box-shadow:0 0 18px rgba(73,221,210,.38)!important}
+
+
+/* Final theme source: warm parchment in light mode, layered mineral tones in dark mode. */
+:root:not([data-theme="dark"]) .transactions-page,
+:root:not([data-theme="dark"]) .budgets-page {
+  --w-bg:#F0E9DE; --w-panel:#F8F2E8; --w-panel-2:#F3EBDD;
+  --w-ink:#2D3435; --w-muted:#77776F; --w-line:#DED5C8;
+  background:radial-gradient(ellipse at 92% 4%,rgba(113,135,255,.09),transparent 30%),
+             radial-gradient(ellipse at 5% 92%,rgba(91,173,157,.07),transparent 28%),
+             var(--w-bg)!important;
+  color:var(--w-ink)!important;
+}
+:root:not([data-theme="dark"]) .transactions-page .sidebar,
+:root:not([data-theme="dark"]) .budgets-page .sidebar {background:#F8F2E8!important;border-color:#DED5C8!important}
+:root:not([data-theme="dark"]) .transactions-page .topbar,
+:root:not([data-theme="dark"]) .budgets-page .topbar {background:rgba(248,242,232,.92)!important;border-color:#DED5C8!important}
+:root:not([data-theme="dark"]) .transactions-page .transactions-panel,
+:root:not([data-theme="dark"]) .budgets-page .panel,
+:root:not([data-theme="dark"]) .budgets-page .summary-card,
+:root:not([data-theme="dark"]) .budgets-page .budget-card {background:#F8F2E8!important;border-color:#E1D7C8!important}
+:root:not([data-theme="dark"]) .transactions-page .transactions-table th {background:#EAE1D3!important}
+:root:not([data-theme="dark"]) .transactions-page .transactions-table td {background:#FBF6ED!important;border-color:#EAE1D3!important}
+:root:not([data-theme="dark"]) .transactions-page .transaction-filters input,
+:root:not([data-theme="dark"]) .transactions-page .transaction-filters select {background:#F4EDE2!important;border-color:#DED5C8!important}
+:root[data-theme="dark"] .transactions-page,
+:root[data-theme="dark"] .budgets-page {
+  --w-bg:#101923; --w-panel:#1A2934; --w-panel-2:#223541;
+  --w-ink:#E9EEF0; --w-muted:#AAB9BD; --w-line:#3A505A;
+  background:radial-gradient(ellipse at 92% 4%,rgba(154,139,255,.17),transparent 31%),
+             radial-gradient(ellipse at 5% 92%,rgba(64,205,188,.11),transparent 28%),
+             #101923!important;
+  color:var(--w-ink)!important;
+}
+:root[data-theme="dark"] .transactions-page .sidebar,
+:root[data-theme="dark"] .budgets-page .sidebar {background:linear-gradient(180deg,#172631,#1A2934)!important;border-color:#3A505A!important}
+:root[data-theme="dark"] .transactions-page .topbar,
+:root[data-theme="dark"] .budgets-page .topbar {background:rgba(26,41,52,.94)!important;border-color:#3A505A!important}
+:root[data-theme="dark"] .transactions-page .transactions-panel {background:linear-gradient(145deg,#1C3040,#1A2934)!important;border-color:#3C5B67!important}
+:root[data-theme="dark"] .transactions-page .transactions-table th {background:#2D4052!important;color:#D7E0F3!important}
+:root[data-theme="dark"] .transactions-page .transactions-table tbody tr:nth-child(odd) td {background:#1B2C3A!important}
+:root[data-theme="dark"] .transactions-page .transactions-table tbody tr:nth-child(even) td {background:#223542!important}
+:root[data-theme="dark"] .transactions-page .transactions-table tbody tr:hover td {background:#2B4352!important}
+:root[data-theme="dark"] .budgets-page .summary-card:nth-child(1) {background:linear-gradient(145deg,#343354,#253244)!important;border-color:#5B5682!important}
+:root[data-theme="dark"] .budgets-page .summary-card:nth-child(2) {background:linear-gradient(145deg,#19454A,#203743)!important;border-color:#347078!important}
+:root[data-theme="dark"] .budgets-page .summary-card:nth-child(3) {background:linear-gradient(145deg,#354633,#263943)!important;border-color:#5E7650!important}
+:root[data-theme="dark"] .budgets-page .summary-card:nth-child(4) {background:linear-gradient(145deg,#493552,#293344)!important;border-color:#765783!important}
+:root[data-theme="dark"] .budgets-page .budget-card:nth-child(4n+1) {background:linear-gradient(145deg,#30334F,#202F40)!important;border-top:3px solid #A99AFF!important}
+:root[data-theme="dark"] .budgets-page .budget-card:nth-child(4n+2) {background:linear-gradient(145deg,#19434A,#203541)!important;border-top:3px solid #54DCCF!important}
+:root[data-theme="dark"] .budgets-page .budget-card:nth-child(4n+3) {background:linear-gradient(145deg,#35452F,#253742)!important;border-top:3px solid #C9E879!important}
+:root[data-theme="dark"] .budgets-page .budget-card:nth-child(4n) {background:linear-gradient(145deg,#45334F,#253243)!important;border-top:3px solid #C5A2FF!important}
+
+
+/* Sidebar selection and compact section controls. */
+.transactions-page .sidebar-link,
+.budgets-page .sidebar-link { transition:background .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease!important; border-radius:12px!important; }
+.transactions-page .sidebar-link.active,
+.budgets-page .sidebar-link.active {
+  background:linear-gradient(105deg,#E5EAFB,#E7F0E8)!important;
+  color:#465E9E!important;
+  box-shadow:inset 3px 0 #7187FF,0 4px 12px rgba(73,91,145,.08)!important;
+  font-weight:800!important;
+}
+.transactions-page .sidebar-link.active svg,
+.budgets-page .sidebar-link.active svg {color:#657CE4!important}
+.transactions-page .sidebar-link:active,
+.budgets-page .sidebar-link:active {transform:scale(.975)}
+.transactions-page .transaction-filters select,
+.transactions-page .filter-reset,
+.budgets-page .budget-period .icon-action {
+  transition:background .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease!important;
+}
+.transactions-page .transaction-filters select:focus,
+.transactions-page .transaction-filters input:focus {
+  background:#F0EDFC!important;border-color:#A7A4E8!important;
+  box-shadow:0 0 0 4px rgba(123,117,213,.14)!important;
+}
+.budgets-page .budget-period .icon-action:active {transform:scale(.92)}
+:root[data-theme="dark"] .transactions-page .sidebar-link.active,
+:root[data-theme="dark"] .budgets-page .sidebar-link.active {
+  background:linear-gradient(105deg,#34365B,#24464D)!important;
+  color:#E4E1FF!important;
+  box-shadow:inset 3px 0 #A99AFF,0 5px 16px rgba(0,0,0,.18)!important;
+}
+:root[data-theme="dark"] .transactions-page .sidebar-link.active svg,
+:root[data-theme="dark"] .budgets-page .sidebar-link.active svg {color:#A99AFF!important}
+:root[data-theme="dark"] .transactions-page .transaction-filters select:focus,
+:root[data-theme="dark"] .transactions-page .transaction-filters input:focus {
+  background:#303454!important;border-color:#A99AFF!important;
+  box-shadow:0 0 0 4px rgba(169,154,255,.16)!important;
+}
+:root[data-theme="dark"] .budgets-page .budget-period .icon-action {
+  background:linear-gradient(135deg,#303957,#244B50)!important;
+  border:1px solid #4A6471!important;color:#DCE8FF!important;
+}
+
+
+/* Light-mode palette lock — match the Overview sidebar and shared parchment surfaces.
+   All rules are explicitly light-only; dark-mode styling remains unchanged. */
+:root:not([data-theme="dark"]) .transactions-page,
+:root:not([data-theme="dark"]) .budgets-page {
+  --w-bg:#F0E9DE;
+  --w-panel:#F8F2E8;
+  --w-panel-2:#F3EBDD;
+  --w-ink:#2D3435;
+  --w-muted:#77776F;
+  --w-line:#DED5C8;
+}
+:root:not([data-theme="dark"]) .transactions-page .sidebar,
+:root:not([data-theme="dark"]) .budgets-page .sidebar {
+  background:#F8F2E8!important;
+  border-right-color:#DED5C8!important;
+}
+:root:not([data-theme="dark"]) .transactions-page .sidebar-label,
+:root:not([data-theme="dark"]) .budgets-page .sidebar-label,
+:root:not([data-theme="dark"]) .transactions-page .sidebar-footer,
+:root:not([data-theme="dark"]) .budgets-page .sidebar-footer,
+:root:not([data-theme="dark"]) .transactions-page .sidebar-link,
+:root:not([data-theme="dark"]) .budgets-page .sidebar-link {color:#77776F!important}
+:root:not([data-theme="dark"]) .transactions-page .sidebar-link:hover,
+:root:not([data-theme="dark"]) .budgets-page .sidebar-link:hover {
+  background:#EEE8DD!important;
+  color:#46504A!important;
+}
+:root:not([data-theme="dark"]) .transactions-page .sidebar-link.active,
+:root:not([data-theme="dark"]) .budgets-page .sidebar-link.active {
+  background:#EEEAFE!important;
+  color:#5367BC!important;
+  box-shadow:inset 3px 0 #7187FF,0 3px 10px rgba(83,103,188,.08)!important;
+}
+:root:not([data-theme="dark"]) .transactions-page .sidebar-link.active svg,
+:root:not([data-theme="dark"]) .budgets-page .sidebar-link.active svg {color:#657CE4!important}
+:root:not([data-theme="dark"]) .transactions-page .sidebar .brand,
+:root:not([data-theme="dark"]) .budgets-page .sidebar .brand {color:#2D3435!important}
+:root:not([data-theme="dark"]) .transactions-page .sidebar .brand-mark,
+:root:not([data-theme="dark"]) .budgets-page .sidebar .brand-mark {
+  background:#DCE8C8!important;
+  color:#405B36!important;
+}
+
+
+/* Light theme: one brand mark and one semantic icon language across workspace pages. */
+:root:not([data-theme="dark"]) .transactions-page .brand-mark,
+:root:not([data-theme="dark"]) .budgets-page .brand-mark{
+  color:#526fd0!important;background:#e5eaff!important;
+  border:1px solid #dce3ff;box-shadow:0 5px 13px rgba(82,111,208,.12);
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+:root:not([data-theme="dark"]) .transactions-page .brand:hover .brand-mark,
+:root:not([data-theme="dark"]) .budgets-page .brand:hover .brand-mark{
+  transform:translateY(-2px) rotate(-4deg);
+  box-shadow:0 8px 18px rgba(82,111,208,.2);
+}
+:root:not([data-theme="dark"]) .transactions-page .sidebar-link,
+:root:not([data-theme="dark"]) .budgets-page .sidebar-link{
+  transition:color .18s ease,background .18s ease,transform .18s ease,box-shadow .18s ease;
+}
+:root:not([data-theme="dark"]) .transactions-page .sidebar-link svg,
+:root:not([data-theme="dark"]) .budgets-page .sidebar-link svg{
+  color:#8993a6;transition:color .18s ease,transform .18s ease;
+}
+:root:not([data-theme="dark"]) .transactions-page .sidebar-link:hover,
+:root:not([data-theme="dark"]) .budgets-page .sidebar-link:hover{
+  transform:translateX(3px);background:#f0f2fa!important;
+}
+:root:not([data-theme="dark"]) .transactions-page .sidebar-link.active,
+:root:not([data-theme="dark"]) .budgets-page .sidebar-link.active{
+  color:#4f68c3!important;background:#e9edff!important;
+  border:1px solid #dce3ff;box-shadow:inset 3px 0 #6685f5,0 5px 14px rgba(82,111,208,.08);
+}
+:root:not([data-theme="dark"]) .transactions-page .sidebar-link.active svg,
+:root:not([data-theme="dark"]) .budgets-page .sidebar-link.active svg{
+  color:#536fd1;transform:translateY(-1px);
+}
+:root:not([data-theme="dark"]) .transactions-page .transaction-type-icon.income{
+  color:#258f80!important;background:#e2f4ef!important;
+  box-shadow:inset 0 0 0 1px #ccebe3;
+}
+:root:not([data-theme="dark"]) .transactions-page .transaction-type-icon.expense{
+  color:#8067bc!important;background:#eee9fb!important;
+  box-shadow:inset 0 0 0 1px #e2daf5;
+}
+:root:not([data-theme="dark"]) .transactions-page .transaction-type-icon{
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+:root:not([data-theme="dark"]) .transactions-page tr:hover .transaction-type-icon{
+  transform:translateY(-2px) scale(1.06);
+  box-shadow:0 6px 14px rgba(82,92,140,.12);
+}
+:root:not([data-theme="dark"]) .budgets-page .summary-icon.expense{
+  color:#8067bc!important;background:#eee9fb!important;
+}
+:root:not([data-theme="dark"]) .budgets-page .summary-icon.income,
+:root:not([data-theme="dark"]) .budgets-page .summary-icon.balance{
+  color:#258f80!important;background:#e2f4ef!important;
+}
+:root:not([data-theme="dark"]) .budgets-page .summary-icon.count{
+  color:#536fd1!important;background:#e9edff!important;
+}
+:root:not([data-theme="dark"]) .budgets-page .summary-icon{
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+:root:not([data-theme="dark"]) .budgets-page .summary-card:hover .summary-icon{
+  transform:translateY(-2px) scale(1.06);
+  box-shadow:0 6px 14px rgba(82,92,140,.12);
+}
+
+
+/* Canonical light sidebar shared by Overview, Transactions and Budgets. */
+:root:not([data-theme="dark"]) .kk-sidebar{
+  width:280px!important;min-width:280px!important;
+  padding:28px 16px 18px!important;box-sizing:border-box;
+  display:flex!important;flex-direction:column!important;gap:0!important;
+  background:#F8F2E8!important;border-right:1px solid #DED5C8!important;
+  color:#2D3435!important;box-shadow:8px 0 24px rgba(66,55,40,.035)!important;
+}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-brand{
+  display:flex!important;align-items:center!important;gap:12px!important;
+  min-height:42px;margin:0 4px 54px!important;padding:0!important;
+  color:#2D3435!important;text-decoration:none!important;
+  font-size:1.08rem!important;font-weight:800!important;letter-spacing:-.035em;
+}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-brand-icon{
+  display:grid!important;place-items:center!important;flex:0 0 40px;
+  width:40px!important;height:40px!important;border-radius:13px!important;
+  background:#E5EAFE!important;color:#526FD0!important;
+  border:1px solid #DCE3FF!important;box-shadow:0 4px 12px rgba(82,111,208,.12)!important;
+}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-side-caption{
+  margin:0 10px 14px!important;padding:0!important;
+  color:#898477!important;font-size:.68rem!important;font-weight:800!important;
+  letter-spacing:.14em!important;
+}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-nav{
+  display:flex!important;flex-direction:column!important;gap:7px!important;
+  margin:0!important;padding:0!important;
+}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-nav-link{
+  min-height:48px!important;width:100%!important;box-sizing:border-box;
+  display:flex!important;align-items:center!important;gap:13px!important;
+  margin:0!important;padding:0 13px!important;border:1px solid transparent!important;
+  border-radius:14px!important;background:transparent!important;
+  color:#77776F!important;font-size:.91rem!important;font-weight:650!important;
+  text-decoration:none!important;box-shadow:none!important;
+  transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease!important;
+}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-nav-link svg{
+  width:19px;height:19px;flex:0 0 19px;color:#8993A6!important;
+  transition:color .18s ease,transform .18s ease!important;
+}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-nav-link:hover{
+  background:#F0ECF8!important;color:#514D70!important;
+  border-color:#E6E0F1!important;transform:translateX(2px);
+}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-nav-link:hover svg{color:#786BB5!important;transform:translateY(-1px)}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-nav-link.active,
+:root:not([data-theme="dark"]) .kk-sidebar .kk-nav-link.is-active{
+  background:#EEEAFE!important;color:#5367BC!important;
+  border-color:#DDD9F2!important;box-shadow:inset 3px 0 #7187FF,0 4px 12px rgba(83,103,188,.07)!important;
+}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-nav-link.active svg,
+:root:not([data-theme="dark"]) .kk-sidebar .kk-nav-link.is-active svg{color:#657CE4!important;transform:translateY(-1px)}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-sidebar-bottom{margin-top:auto!important;padding-top:24px!important}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-side-promo{
+  position:relative;overflow:hidden;padding:17px!important;margin:0 0 17px!important;
+  border:1px solid #E3DDF1!important;border-radius:19px!important;
+  background:linear-gradient(135deg,#F0EDFF 0%,#F8F2F7 100%)!important;
+  box-shadow:0 5px 16px rgba(105,88,150,.055)!important;
+}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-promo-spark{
+  display:grid;place-items:center;width:34px;height:34px;margin-bottom:13px;
+  border-radius:11px;background:#FFFFFF!important;color:#7565C9!important;
+  box-shadow:0 3px 10px rgba(113,96,181,.1)!important;
+}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-side-promo strong{display:block;color:#39354B!important;font-size:.9rem}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-side-promo p{margin:6px 0 0;color:#77718D!important;font-size:.78rem;line-height:1.55}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-profile{
+  display:flex!important;align-items:center!important;gap:10px!important;
+  min-height:54px;padding:14px 4px 0!important;margin:0!important;
+  border-top:1px solid #DED5C8!important;
+}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-avatar{
+  display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;
+  border-radius:12px;background:#E7DDF5!important;color:#6956A5!important;
+  font-size:.78rem;font-weight:800;
+}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-profile-copy{display:flex;min-width:0;flex:1;flex-direction:column;gap:3px}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-profile-copy strong{color:#2D3435!important;font-size:.8rem}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-profile-copy span{color:#898477!important;font-size:.7rem}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-logout{
+  display:grid;place-items:center;width:34px;height:34px;padding:0;
+  border:1px solid transparent;border-radius:10px;background:transparent;
+  color:#898477;cursor:pointer;transition:background .18s ease,color .18s ease,transform .18s ease;
+}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-logout:hover{background:#EEEAFE;color:#6557B0;transform:translateY(-1px)}
+@media(max-width:850px){
+  :root:not([data-theme="dark"]) .kk-sidebar{width:76px!important;min-width:76px!important;padding:22px 12px!important}
+  :root:not([data-theme="dark"]) .kk-sidebar .kk-brand{justify-content:center;margin:0 0 38px!important}
+  :root:not([data-theme="dark"]) .kk-sidebar .kk-brand>span:last-child,
+  :root:not([data-theme="dark"]) .kk-sidebar .kk-side-caption,
+  :root:not([data-theme="dark"]) .kk-sidebar .kk-nav-link span,
+  :root:not([data-theme="dark"]) .kk-sidebar .kk-sidebar-bottom{display:none!important}
+  :root:not([data-theme="dark"]) .kk-sidebar .kk-nav-link{justify-content:center;padding:0!important}
+}
+
+/* Preserve the existing dark sidebar composition; the new promo/profile treatment is light-only. */
+:root[data-theme="dark"] .transactions-page .kk-sidebar-bottom,
+:root[data-theme="dark"] .budgets-page .kk-sidebar-bottom{display:none!important}
+:root[data-theme="dark"] .transactions-page .kk-sidebar .sidebar-footer,
+:root[data-theme="dark"] .budgets-page .kk-sidebar .sidebar-footer{display:block!important}
+:root:not([data-theme="dark"]) .transactions-page .kk-sidebar .sidebar-footer,
+:root:not([data-theme="dark"]) .budgets-page .kk-sidebar .sidebar-footer{display:none!important}
+
+.field-hint{display:block;margin-top:6px;color:var(--muted,#858477);font-size:.75rem;line-height:1.45}

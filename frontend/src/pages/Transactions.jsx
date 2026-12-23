@@ -1,26 +1,24 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { NavLink } from 'react-router-dom'
 import {
   ArrowDownLeft,
   ArrowUpRight,
-  ChartNoAxesCombined,
   ChevronLeft,
   ChevronRight,
+  CreditCard,
   LayoutDashboard,
   LogOut,
   Pencil,
-  PiggyBank,
   Plus,
   ReceiptText,
-  ScanLine,
   Sparkles,
   Trash2,
   Wallet,
   X,
-  FlaskConical,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { financeApi } from '../services/api'
+import './Workspace.css'
 
 const currency = new Intl.NumberFormat('en-IN', {
   style: 'currency',
@@ -46,6 +44,7 @@ const emptyForm = () => ({
   category: 'Food',
   payment_method: 'UPI',
   transaction_type: 'expense',
+  recurrence: 'none',
   transaction_date: today(),
 })
 const errorMessage = (error, fallback) =>
@@ -123,6 +122,7 @@ function Transactions() {
       category: transaction.category,
       payment_method: transaction.payment_method,
       transaction_type: transaction.transaction_type,
+      recurrence: transaction.recurrence || 'none',
       transaction_date: new Date(transaction.transaction_date).toISOString().slice(0, 10),
     })
     setFormError('')
@@ -152,6 +152,7 @@ function Transactions() {
       category: form.category,
       payment_method: form.payment_method,
       transaction_type: form.transaction_type,
+      recurrence: form.transaction_type === 'income' ? form.recurrence : 'none',
       transaction_date: `${form.transaction_date}T12:00:00`,
     }
     try {
@@ -160,6 +161,7 @@ function Transactions() {
       } else {
         await financeApi.createTransaction(payload)
       }
+      window.dispatchEvent(new Event('kharchaklick:transactions-changed'))
       setFormOpen(false)
       setEditingId(null)
       setForm(emptyForm())
@@ -179,6 +181,7 @@ function Transactions() {
     setError('')
     try {
       await financeApi.deleteTransaction(transaction.id)
+      window.dispatchEvent(new Event('kharchaklick:transactions-changed'))
       if (transactions.length === 1 && page > 1) setPage((value) => value - 1)
       else setRefreshKey((value) => value + 1)
     } catch (requestError) {
@@ -191,16 +194,19 @@ function Transactions() {
   const initials = user?.name?.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'U'
 
   return (
-    <div className="dashboard-layout">
-      <aside className="sidebar">
-        <div className="brand"><span className="brand-mark"><Wallet size={21} /></span><span>KharchaKlick</span></div>
-        <div className="sidebar-label">Workspace</div>
-        <Link className="sidebar-link" to="/dashboard"><LayoutDashboard size={18} /><span>Overview</span></Link>
-        <Link className="sidebar-link active" to="/transactions"><ReceiptText size={18} /><span>Transactions</span></Link>
-        <Link className="sidebar-link" to="/budgets"><PiggyBank size={18} /><span>Budgets</span></Link>
-        <Link className="sidebar-link" to="/insights"><ChartNoAxesCombined size={18} /><span>Insights</span></Link>
-        <Link className="sidebar-link" to="/savings-coach"><Sparkles size={18} /><span>Savings Coach</span></Link>
-        <Link className="sidebar-link" to="/what-if"><FlaskConical size={18} /><span>What-if Simulator</span></Link>
+    <div className="dashboard-layout transactions-page">
+      <aside className="sidebar kk-sidebar">
+        <NavLink to="/dashboard" className="brand kk-brand"><span className="brand-mark kk-brand-icon"><Wallet size={21} strokeWidth={2.5} /></span><span>KharchaKlick</span></NavLink>
+        <div className="sidebar-label kk-side-caption">YOUR SPACE</div>
+        <nav className="kk-nav">
+          <NavLink end to="/dashboard" className={({isActive}) => "sidebar-link kk-nav-link" + (isActive ? " active is-active" : "")}><LayoutDashboard size={18}/><span>Overview</span></NavLink>
+          <NavLink to="/transactions" className={({isActive}) => "sidebar-link kk-nav-link" + (isActive ? " active is-active" : "")}><ReceiptText size={18}/><span>Transactions</span></NavLink>
+          <NavLink to="/budgets" className={({isActive}) => "sidebar-link kk-nav-link" + (isActive ? " active is-active" : "")}><CreditCard size={18}/><span>Budgets</span></NavLink>
+        </nav>
+        <div className="kk-sidebar-bottom">
+          <div className="kk-side-promo"><span className="kk-promo-spark"><Sparkles size={17}/></span><strong>Little by little.</strong><p>Better money habits start with knowing where you stand.</p></div>
+          <div className="kk-profile"><div className="kk-avatar">{initials}</div><div className="kk-profile-copy"><strong>{user?.name || 'Your account'}</strong><span>Personal space</span></div><button className="kk-logout" onClick={logout} aria-label="Sign out" title="Sign out"><LogOut size={17}/></button></div>
+        </div>
         <div className="sidebar-footer">Your personal finance companion.<br />More clarity, one step at a time.</div>
       </aside>
 
@@ -223,7 +229,6 @@ function Transactions() {
             </div>
             <div className="transactions-heading-actions">
               <span className="current-period">{total} {total === 1 ? 'transaction' : 'transactions'}</span>
-              <Link className="receipt-open-button" to="/receipts"><ScanLine size={16} /> Scan receipt</Link>
               <button className="primary-button add-transaction-button" type="button" onClick={openAddForm}>
                 <Plus size={17} /> Add transaction
               </button>
@@ -284,7 +289,7 @@ function Transactions() {
                                 <span className={`transaction-type-icon ${income ? 'income' : 'expense'}`}>
                                   {income ? <ArrowDownLeft size={17} /> : <ArrowUpRight size={17} />}
                                 </span>
-                                <span><strong>{item.description}</strong><small>{item.merchant || 'No merchant'}</small></span>
+                                <span><strong>{item.description}</strong><small>{item.merchant || 'No merchant'}{item.recurrence === 'monthly' ? ' · Repeats monthly' : ''}</small></span>
                               </div>
                             </td>
                             <td>{item.category}</td>
@@ -340,6 +345,16 @@ function Transactions() {
                   <option value="income">Income</option>
                 </select>
               </div>
+              {form.transaction_type === 'income' && (
+                <div className="field">
+                  <label htmlFor="transaction-recurrence">Income frequency</label>
+                  <select id="transaction-recurrence" value={form.recurrence} onChange={(event) => setForm({ ...form, recurrence: event.target.value })}>
+                    <option value="none">One-time income</option>
+                    <option value="monthly">Repeats every month</option>
+                  </select>
+                  <small className="field-hint">Monthly income is included in each month from its start date. You can change this any time.</small>
+                </div>
+              )}
               <div className="field">
                 <label htmlFor="transaction-amount">Amount (₹)</label>
                 <input id="transaction-amount" type="number" min="0.01" step="0.01" required placeholder="e.g. 500" value={form.amount} onChange={(event) => setForm({ ...form, amount: event.target.value })} />

@@ -36,6 +36,7 @@ class Transaction(Base):
     category: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
     payment_method: Mapped[str] = mapped_column(String(40), nullable=False, index=True)
     transaction_type: Mapped[str] = mapped_column(String(10), nullable=False, default="expense")
+    recurrence: Mapped[str] = mapped_column(String(10), nullable=False, default="none")
     transaction_date: Mapped[datetime] = mapped_column(DateTime, nullable=False, index=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime,

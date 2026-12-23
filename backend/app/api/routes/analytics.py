@@ -25,6 +25,52 @@ from app.schemas.analytics import (
 
 router = APIRouter(prefix="/analytics", tags=["Analytics"])
 
+def _income_totals_for_range(db: Session, user_id: int, start_date: date, end_date: date) -> tuple[Decimal, int]:
+    """Sum one-time income and each scheduled monthly-income occurrence in a date range."""
+    start_dt = datetime.combine(start_date, time.min)
+    end_exclusive = datetime.combine(end_date + timedelta(days=1), time.min)
+
+    one_time_rows = (
+        db.query(Transaction.amount)
+        .filter(
+            Transaction.user_id == user_id,
+            Transaction.transaction_type == "income",
+            Transaction.recurrence != "monthly",
+            Transaction.transaction_date >= start_dt,
+            Transaction.transaction_date < end_exclusive,
+        )
+        .all()
+    )
+    total = sum((to_decimal(row.amount) for row in one_time_rows), Decimal("0.00"))
+    count = len(one_time_rows)
+
+    recurring_rows = (
+        db.query(Transaction)
+        .filter(
+            Transaction.user_id == user_id,
+            Transaction.transaction_type == "income",
+            Transaction.recurrence == "monthly",
+            Transaction.transaction_date < end_exclusive,
+        )
+        .all()
+    )
+    for transaction in recurring_rows:
+        first_date = transaction.transaction_date.date()
+        year, month = start_date.year, start_date.month
+        while (year, month) <= (end_date.year, end_date.month):
+            last_day = calendar.monthrange(year, month)[1]
+            occurrence = date(year, month, min(first_date.day, last_day))
+            if first_date <= occurrence <= end_date and start_date <= occurrence:
+                total += to_decimal(transaction.amount)
+                count += 1
+            month += 1
+            if month > 12:
+                month = 1
+                year += 1
+
+    return total.quantize(Decimal("0.01")), count
+
+
 
 @router.get("/summary", response_model=FinancialSummaryResponse)
 def get_financial_summary(
@@ -66,7 +112,13 @@ def get_financial_summary(
         )
         .scalar()
     )
-    total_income = to_decimal(raw_income)
+    if eff_start and eff_end:
+        total_income, recurring_aware_income_count = _income_totals_for_range(
+            db, current_user.id, eff_start, eff_end
+        )
+    else:
+        total_income = to_decimal(raw_income)
+        recurring_aware_income_count = None
 
     # Calculate total expenses
     raw_expenses = (
@@ -83,7 +135,7 @@ def get_financial_summary(
     net_balance = (total_income - total_expenses).quantize(Decimal("0.01"))
 
     # Transaction counts
-    income_count = (
+    income_count = recurring_aware_income_count if recurring_aware_income_count is not None else (
         db.query(func.count(Transaction.id))
         .filter(
             Transaction.user_id == current_user.id,
@@ -205,16 +257,7 @@ def get_monthly_analytics(
 
     # Current month metrics
     curr_start, curr_end = get_month_range(curr_year, curr_month)
-    curr_income = to_decimal(
-        db.query(func.coalesce(func.sum(Transaction.amount), 0))
-        .filter(
-            Transaction.user_id == current_user.id,
-            Transaction.transaction_type == "income",
-            Transaction.transaction_date >= curr_start,
-            Transaction.transaction_date <= curr_end,
-        )
-        .scalar()
-    )
+    curr_income, _ = _income_totals_for_range(db, current_user.id, curr_start.date(), curr_end.date())
     curr_expenses = to_decimal(
         db.query(func.coalesce(func.sum(Transaction.amount), 0))
         .filter(
@@ -236,16 +279,7 @@ def get_monthly_analytics(
         prev_year = curr_year
 
     prev_start, prev_end = get_month_range(prev_year, prev_month)
-    prev_income = to_decimal(
-        db.query(func.coalesce(func.sum(Transaction.amount), 0))
-        .filter(
-            Transaction.user_id == current_user.id,
-            Transaction.transaction_type == "income",
-            Transaction.transaction_date >= prev_start,
-            Transaction.transaction_date <= prev_end,
-        )
-        .scalar()
-    )
+    prev_income, _ = _income_totals_for_range(db, current_user.id, prev_start.date(), prev_end.date())
     prev_expenses = to_decimal(
         db.query(func.coalesce(func.sum(Transaction.amount), 0))
         .filter(
@@ -286,16 +320,7 @@ def get_monthly_analytics(
 
     for slot_y, slot_m in month_slots:
         s_dt, e_dt = get_month_range(slot_y, slot_m)
-        slot_income = to_decimal(
-            db.query(func.coalesce(func.sum(Transaction.amount), 0))
-            .filter(
-                Transaction.user_id == current_user.id,
-                Transaction.transaction_type == "income",
-                Transaction.transaction_date >= s_dt,
-                Transaction.transaction_date <= e_dt,
-            )
-            .scalar()
-        )
+        slot_income, _ = _income_totals_for_range(db, current_user.id, s_dt.date(), e_dt.date())
         slot_expenses = to_decimal(
             db.query(func.coalesce(func.sum(Transaction.amount), 0))
             .filter(

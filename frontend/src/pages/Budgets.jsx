@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
 import {
   AlertTriangle, ArrowLeft, ArrowRight, ChartNoAxesCombined, LayoutDashboard,
-  LogOut, Pencil, PiggyBank, Plus, ReceiptText, Sparkles, Trash2, Wallet, X,
-  FlaskConical,
+  CreditCard, LogOut, Pencil, PiggyBank, Plus, ReceiptText, Sparkles, Trash2, Wallet, X,
 } from 'lucide-react'
+import { NavLink } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { financeApi } from '../services/api'
 import './Budgets.css'
+import './Workspace.css'
 
 const categories = ['Food', 'Transport', 'Shopping', 'Bills', 'Education', 'Entertainment', 'Health', 'Travel', 'Other']
 const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
@@ -131,16 +131,19 @@ function Budgets() {
   }
 
   return (
-    <div className="dashboard-layout">
-      <aside className="sidebar">
-        <div className="brand"><span className="brand-mark"><Wallet size={21} /></span><span>KharchaKlick</span></div>
-        <div className="sidebar-label">Workspace</div>
-        <Link className="sidebar-link" to="/dashboard"><LayoutDashboard size={18} /><span>Overview</span></Link>
-        <Link className="sidebar-link" to="/transactions"><ReceiptText size={18} /><span>Transactions</span></Link>
-        <Link className="sidebar-link active" to="/budgets"><PiggyBank size={18} /><span>Budgets</span></Link>
-        <Link className="sidebar-link" to="/insights"><ChartNoAxesCombined size={18} /><span>Insights</span></Link>
-        <Link className="sidebar-link" to="/savings-coach"><Sparkles size={18} /><span>Savings Coach</span></Link>
-        <Link className="sidebar-link" to="/what-if"><FlaskConical size={18} /><span>What-if Simulator</span></Link>
+    <div className="dashboard-layout budgets-page">
+      <aside className="sidebar kk-sidebar">
+        <NavLink to="/dashboard" className="brand kk-brand"><span className="brand-mark kk-brand-icon"><Wallet size={21} strokeWidth={2.5} /></span><span>KharchaKlick</span></NavLink>
+        <div className="sidebar-label kk-side-caption">YOUR SPACE</div>
+        <nav className="kk-nav">
+          <NavLink end to="/dashboard" className={({isActive}) => "sidebar-link kk-nav-link" + (isActive ? " active is-active" : "")}><LayoutDashboard size={18}/><span>Overview</span></NavLink>
+          <NavLink to="/transactions" className={({isActive}) => "sidebar-link kk-nav-link" + (isActive ? " active is-active" : "")}><ReceiptText size={18}/><span>Transactions</span></NavLink>
+          <NavLink to="/budgets" className={({isActive}) => "sidebar-link kk-nav-link" + (isActive ? " active is-active" : "")}><CreditCard size={18}/><span>Budgets</span></NavLink>
+        </nav>
+        <div className="kk-sidebar-bottom">
+          <div className="kk-side-promo"><span className="kk-promo-spark"><Sparkles size={17}/></span><strong>Little by little.</strong><p>Better money habits start with knowing where you stand.</p></div>
+          <div className="kk-profile"><div className="kk-avatar">{initials}</div><div className="kk-profile-copy"><strong>{user?.name || 'Your account'}</strong><span>Personal space</span></div><button className="kk-logout" onClick={logout} aria-label="Sign out" title="Sign out"><LogOut size={17}/></button></div>
+        </div>
         <div className="sidebar-footer">Your personal finance companion.<br />More clarity, one step at a time.</div>
       </aside>
 

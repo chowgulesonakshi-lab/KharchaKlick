@@ -554,3 +554,75 @@ def test_spending_intelligence_is_user_scoped(client, user_a_headers, user_b_hea
     assert response.json()["has_sufficient_history"] is False
     assert response.json()["projected_next_month_spending"] is None
     assert response.json()["category_forecasts"] == []
+
+
+def test_monthly_recurring_income_flows_into_current_month_and_history(client, user_a_headers):
+    recurring = client.post(
+        "/transactions/",
+        json={
+            "amount": "15000.00",
+            "description": "Monthly allowance",
+            "category": "Other",
+            "payment_method": "UPI",
+            "transaction_type": "income",
+            "recurrence": "monthly",
+            "transaction_date": "2026-11-14T12:00:00",
+        },
+        headers=user_a_headers,
+    )
+    assert recurring.status_code == 201
+    assert recurring.json()["recurrence"] == "monthly"
+
+    add_tx(client, user_a_headers, "700.00", "expense", "Food", "2026-12-10T12:00:00")
+
+    summary = client.get(
+        "/analytics/summary",
+        params={"period": "monthly", "reference_date": "2026-12-23"},
+        headers=user_a_headers,
+    )
+    assert summary.status_code == 200
+    data = summary.json()
+    assert data["total_income"] == "15000.00"
+    assert data["total_expenses"] == "700.00"
+    assert data["net_balance"] == "14300.00"
+    assert data["transaction_count"] == 2
+
+    monthly = client.get(
+        "/analytics/monthly",
+        params={"reference_date": "2026-12-23", "months": 2},
+        headers=user_a_headers,
+    )
+    assert monthly.status_code == 200
+    history = {point["month"]: point for point in monthly.json()["history"]}
+    assert history["2026-11"]["income"] == "15000.00"
+    assert history["2026-12"]["income"] == "15000.00"
+    assert history["2026-12"]["expenses"] == "700.00"
+    assert history["2026-12"]["net"] == "14300.00"
+
+
+def test_one_time_income_does_not_repeat_into_later_month(client, user_a_headers):
+    add_tx(client, user_a_headers, "15000.00", "income", "Other", "2026-11-14T12:00:00")
+    summary = client.get(
+        "/analytics/summary",
+        params={"period": "monthly", "reference_date": "2026-12-23"},
+        headers=user_a_headers,
+    )
+    assert summary.status_code == 200
+    assert summary.json()["total_income"] == "0.00"
+
+
+def test_monthly_recurrence_rejected_for_expenses(client, user_a_headers):
+    response = client.post(
+        "/transactions/",
+        json={
+            "amount": "100.00",
+            "description": "Recurring expense",
+            "category": "Food",
+            "payment_method": "UPI",
+            "transaction_type": "expense",
+            "recurrence": "monthly",
+            "transaction_date": "2026-12-01T12:00:00",
+        },
+        headers=user_a_headers,
+    )
+    assert response.status_code == 422

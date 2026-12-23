@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, Wallet } from 'lucide-react'
+import { ArrowRight, Wallet, Sparkles, ShieldCheck, ReceiptText } from 'lucide-react'
+import './Auth.css'
 import { useAuth } from '../context/AuthContext'
 
 function getErrorMessage(error) {
@@ -40,11 +41,17 @@ function Login() {
       <section className="auth-showcase">
         <div className="brand"><span className="brand-mark"><Wallet size={21} /></span><span>KharchaKlick</span></div>
         <div className="showcase-copy">
-          <span className="showcase-eyebrow">Your money, in focus</span>
-          <h1>Make every rupee make sense.</h1>
-          <p>A calmer, clearer way to understand your spending, stay on top of budgets, and build better money habits.</p>
+          <span className="showcase-eyebrow"><Sparkles size={14} /> YOUR MONEY, WITH A LITTLE MORE MAGIC</span>
+          <h1>Feel good about<br /><em>where it goes.</em></h1>
+          <p>Less money guesswork. More little wins. Get a clearer picture of your everyday spending, all in one place.</p>
         </div>
-        <div className="showcase-note">A little more clarity. A lot more confidence.</div>
+        <div className="auth-art" aria-hidden="true">
+          <div className="auth-art-orbit" />
+          <div className="auth-art-card auth-art-main"><div className="auth-art-card-top"><span>THIS MONTH</span><span className="auth-art-live">● IN FOCUS</span></div><strong>₹ 24,850</strong><small>Money in your corner</small><div className="auth-art-bars"><i /><i /><i /><i /><i /><i /><i /></div></div>
+          <div className="auth-art-card auth-art-float"><span className="auth-art-receipt"><ReceiptText size={17} /></span><div><b>Little details add up.</b><small>Everyday spending, made clear.</small></div><span className="auth-art-check">↗</span></div>
+          <span className="auth-art-spark auth-spark-one">✳</span><span className="auth-art-spark auth-spark-two">✦</span>
+        </div>
+        <div className="showcase-note"><ShieldCheck size={15} /> Your finances stay yours. Your next step starts here.</div>
       </section>
 
       <section className="auth-panel">
