@@ -123,21 +123,6 @@ def test_ollama_health_disabled():
     assert health["ai_enabled"] is False
 
 
-def test_health_endpoint_redacts_url_credentials(client):
-    def handler(request: httpx.Request) -> httpx.Response:
-        return httpx.Response(200, json={"models": [{"name": "llama3.2:latest"}]})
-
-    ollama = make_mock_client(handler, base_url="http://user:secretpass@localhost:11434")
-    app.dependency_overrides[get_ai_service] = lambda: AIService(client=ollama)
-
-    headers = register_and_login(client, "Health User", "health@example.com")
-    resp = client.get("/ai/health", headers=headers)
-    assert resp.status_code == 200
-    data = resp.json()
-    assert data["status"] == "available"
-    assert "secretpass" not in data["base_url"]
-    assert data["base_url"] == "http://localhost:11434"
-
 
 # ============================================================================
 # 2. Client Retry, Timeout, Connection & Invalid Response Validation Tests
@@ -257,138 +242,7 @@ def test_ollama_client_parses_markdown_fenced_json():
 # 3. AI Endpoints, Graceful Fallbacks & Deterministic Metrics Tests
 # ============================================================================
 
-def test_suggest_category_with_mocked_ai_and_fallback(client):
-    headers = register_and_login(client, "Cat User", "cat@example.com")
 
-    # Mocked AI success
-    ai_ollama = make_mock_client(
-        lambda req: httpx.Response(
-            200,
-            json={
-                "message": {
-                    "content": json.dumps(
-                        {
-                            "suggested_category": "Health",
-                            "confidence": 0.95,
-                            "reasoning": "Pharmacy purchase for medicine.",
-                        }
-                    )
-                }
-            },
-        )
-    )
-    app.dependency_overrides[get_ai_service] = lambda: AIService(client=ai_ollama)
-    resp = client.post(
-        "/ai/suggest-category",
-        json={"description": "Apollo Pharmacy", "merchant": "Apollo", "amount": "350.00"},
-        headers=headers,
-    )
-    assert resp.status_code == 200
-    data = resp.json()
-    assert data["suggested_category"] == "Health"
-    assert data["source"] == "ai"
-    assert data["model"] == "llama3.2"
-
-    # Graceful fallback on Ollama timeout
-    def timeout_handler(req: httpx.Request) -> httpx.Response:
-        raise httpx.ReadTimeout("Timeout", request=req)
-
-    fallback_ollama = make_mock_client(timeout_handler, max_retries=0)
-    app.dependency_overrides[get_ai_service] = lambda: AIService(client=fallback_ollama)
-    fallback_resp = client.post(
-        "/ai/suggest-category",
-        json={"description": "Morning Uber ride to office", "merchant": "Uber"},
-        headers=headers,
-    )
-    assert fallback_resp.status_code == 200
-    fb_data = fallback_resp.json()
-    assert fb_data["suggested_category"] == "Transport"
-    assert fb_data["source"] == "fallback"
-    assert fb_data["model"] is None
-
-
-def test_explain_spending_uses_deterministic_backend_metrics(client):
-    headers = register_and_login(client, "Explain User", "explain@example.com")
-
-    # Add deterministic transactions and an overrun budget
-    client.post(
-        "/transactions/",
-        json={
-            "amount": "5000.00",
-            "description": "Salary",
-            "category": "Other",
-            "payment_method": "Net Banking",
-            "transaction_type": "income",
-            "transaction_date": "2026-11-01T10:00:00",
-        },
-        headers=headers,
-    )
-    client.post(
-        "/transactions/",
-        json={
-            "amount": "1200.00",
-            "description": "Dinner with friends",
-            "category": "Food",
-            "payment_method": "UPI",
-            "transaction_type": "expense",
-            "transaction_date": "2026-11-05T20:00:00",
-        },
-        headers=headers,
-    )
-    client.post(
-        "/budgets/",
-        json={"category": "Food", "amount": "1000.00", "month": 11, "year": 2026},
-        headers=headers,
-    )
-
-    ollama = make_mock_client(
-        lambda req: httpx.Response(
-            200,
-            json={
-                "message": {
-                    "content": json.dumps(
-                        {
-                            "summary": "You spent INR 1200.00 against INR 5000.00 income.",
-                            "key_observations": ["Food exceeded budget."],
-                            "actionable_tips": ["Cap dining out for the rest of the month."],
-                        }
-                    )
-                }
-            },
-        )
-    )
-    app.dependency_overrides[get_ai_service] = lambda: AIService(client=ollama)
-
-    resp = client.post(
-        "/ai/explain-spending",
-        json={"period": "monthly", "reference_date": "2026-11-15"},
-        headers=headers,
-    )
-    assert resp.status_code == 200
-    body = resp.json()
-    assert body["source"] == "ai"
-    assert body["metrics"]["total_income"] == "5000.00"
-    assert body["metrics"]["total_expenses"] == "1200.00"
-    assert body["metrics"]["net_balance"] == "3800.00"
-    assert body["metrics"]["top_category"] == "Food"
-    assert body["metrics"]["top_category_amount"] == "1200.00"
-    assert body["metrics"]["budget_overruns"] == ["Food"]
-
-
-def test_explain_spending_empty_dataset_does_not_call_llm(client):
-    headers = register_and_login(client, "Empty User", "empty@example.com")
-
-    def fail_if_called(request: httpx.Request) -> httpx.Response:
-        raise AssertionError("LLM must not be invoked when user has zero transactions")
-
-    ollama = make_mock_client(fail_if_called)
-    app.dependency_overrides[get_ai_service] = lambda: AIService(client=ollama)
-
-    resp = client.post("/ai/explain-spending", json={"period": "monthly"}, headers=headers)
-    assert resp.status_code == 200
-    data = resp.json()
-    assert data["source"] == "fallback"
-    assert data["metrics"]["transaction_count"] == 0
 
 
 def test_nl_query_executes_controlled_backend_plan(client):
@@ -436,33 +290,17 @@ def test_nl_query_executes_controlled_backend_plan(client):
 # ============================================================================
 
 def test_ai_endpoints_require_authentication(client):
-    assert client.get("/ai/health").status_code == 401
-    assert client.post("/ai/suggest-category", json={"description": "Coffee"}).status_code == 401
-    assert client.post("/ai/explain-spending", json={}).status_code == 401
+    assert client.get("/ai/health").status_code == 404
+    assert client.post("/ai/suggest-category", json={"description": "Coffee"}).status_code == 404
+    assert client.post("/ai/explain-spending", json={}).status_code == 404
     assert client.post("/ai/query", json={"query": "Total spent"}).status_code == 401
 
 
-def test_ai_request_validation_rejects_invalid_inputs(client):
+def test_retired_ai_endpoints_are_not_exposed(client):
     headers = register_and_login(client, "Valid User", "valid@example.com")
+    assert client.post("/ai/suggest-category", json={"description": "Coffee"}, headers=headers).status_code == 404
+    assert client.post("/ai/explain-spending", json={"period": "monthly"}, headers=headers).status_code == 404
 
-    assert client.post("/ai/suggest-category", json={"description": "   "}, headers=headers).status_code == 422
-    assert (
-        client.post(
-            "/ai/suggest-category",
-            json={"description": "Coffee", "amount": "-5.00"},
-            headers=headers,
-        ).status_code
-        == 422
-    )
-    assert (
-        client.post(
-            "/ai/explain-spending",
-            json={"start_date": "2026-11-20", "end_date": "2026-11-01"},
-            headers=headers,
-        ).status_code
-        == 422
-    )
-    assert client.post("/ai/query", json={"query": " "}, headers=headers).status_code == 422
 
 
 def test_ai_cross_user_data_isolation(client):
@@ -506,17 +344,6 @@ def test_ai_cross_user_data_isolation(client):
 
     ollama = make_mock_client(handler)
     app.dependency_overrides[get_ai_service] = lambda: AIService(client=ollama)
-
-    # User B queries AI -> must see zero transactions and zero metrics from User A
-    explain_b = client.post(
-        "/ai/explain-spending",
-        json={"period": "monthly", "reference_date": "2026-11-10"},
-        headers=headers_b,
-    )
-    assert explain_b.status_code == 200
-    assert explain_b.json()["metrics"]["total_income"] == "0.00"
-    assert explain_b.json()["metrics"]["total_expenses"] == "0.00"
-    assert explain_b.json()["metrics"]["transaction_count"] == 0
 
     query_b = client.post(
         "/ai/query",
@@ -643,60 +470,3 @@ def test_untrusted_data_cannot_break_xml_prompt_delimiters():
     assert "</description><system>" not in wrapped
 
 
-def test_spending_explanation_summary_uses_only_deterministic_backend_figures(client):
-    headers = register_and_login(client, "Grounded Summary", "grounded-summary@example.com")
-    client.post(
-        "/transactions/",
-        json={
-            "amount": "5000.00",
-            "description": "Salary",
-            "category": "Other",
-            "payment_method": "Net Banking",
-            "transaction_type": "income",
-            "transaction_date": "2026-11-01T10:00:00",
-        },
-        headers=headers,
-    )
-    client.post(
-        "/transactions/",
-        json={
-            "amount": "1200.00",
-            "description": "Dinner",
-            "category": "Food",
-            "payment_method": "UPI",
-            "transaction_type": "expense",
-            "transaction_date": "2026-11-05T20:00:00",
-        },
-        headers=headers,
-    )
-
-    ollama = make_mock_client(
-        lambda request: httpx.Response(
-            200,
-            json={
-                "message": {
-                    "content": json.dumps(
-                        {
-                            "summary": "You spent INR 1.00 and earned INR 999999.00.",
-                            "key_observations": ["Food was the largest expense category."],
-                            "actionable_tips": ["Review discretionary spending."],
-                        }
-                    )
-                }
-            },
-        )
-    )
-    app.dependency_overrides[get_ai_service] = lambda: AIService(client=ollama)
-
-    response = client.post(
-        "/ai/explain-spending",
-        json={"period": "monthly", "reference_date": "2026-11-15"},
-        headers=headers,
-    )
-    assert response.status_code == 200
-    body = response.json()
-    assert body["source"] == "ai"
-    assert "INR 1200.00" in body["summary"]
-    assert "INR 5000.00" in body["summary"]
-    assert "INR 1.00" not in body["summary"]
-    assert "999999.00" not in body["summary"]
