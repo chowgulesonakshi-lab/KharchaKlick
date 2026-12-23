@@ -20,6 +20,7 @@ PaymentMethod = Literal[
     "Other",
 ]
 TransactionType = Literal["expense", "income"]
+Recurrence = Literal["none", "monthly"]
 
 
 class TransactionCreate(BaseModel):
@@ -29,6 +30,7 @@ class TransactionCreate(BaseModel):
     category: Category
     payment_method: PaymentMethod
     transaction_type: TransactionType = "expense"
+    recurrence: Recurrence = "none"
     transaction_date: datetime
 
 
@@ -39,6 +41,7 @@ class TransactionUpdate(BaseModel):
     category: Category | None = None
     payment_method: PaymentMethod | None = None
     transaction_type: TransactionType | None = None
+    recurrence: Recurrence | None = None
     transaction_date: datetime | None = None
 
 
@@ -53,6 +56,7 @@ class TransactionResponse(BaseModel):
     category: str
     payment_method: str
     transaction_type: str
+    recurrence: str = "none"
     transaction_date: datetime
     created_at: datetime
 
