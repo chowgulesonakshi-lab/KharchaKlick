@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { NavLink } from 'react-router-dom'
 import {
   ArrowDownLeft,
   ArrowUpRight,
   ChevronLeft,
   ChevronRight,
+  CreditCard,
   LayoutDashboard,
   LogOut,
   Pencil,
-  PiggyBank,
   Plus,
   ReceiptText,
+  Sparkles,
   Trash2,
   Wallet,
   X,
@@ -191,13 +192,18 @@ function Transactions() {
 
   return (
     <div className="dashboard-layout transactions-page">
-      <aside className="sidebar">
-        <div className="brand"><span className="brand-mark"><Wallet size={21} /></span><span>KharchaKlick</span></div>
-        <div className="sidebar-label">Workspace</div>
-        <Link className="sidebar-link" to="/dashboard"><LayoutDashboard size={18} /><span>Overview</span></Link>
-        <Link className="sidebar-link active" to="/transactions"><ReceiptText size={18} /><span>Transactions</span></Link>
-        <Link className="sidebar-link" to="/budgets"><PiggyBank size={18} /><span>Budgets</span></Link>
-        <div className="sidebar-footer">Your personal finance companion.<br />More clarity, one step at a time.</div>
+      <aside className="sidebar kk-sidebar">
+        <NavLink to="/dashboard" className="brand kk-brand"><span className="brand-mark kk-brand-icon"><Wallet size={21} strokeWidth={2.5} /></span><span>KharchaKlick</span></NavLink>
+        <div className="sidebar-label kk-side-caption">YOUR SPACE</div>
+        <nav className="kk-nav">
+          <NavLink end to="/dashboard" className={({isActive}) => "sidebar-link kk-nav-link" + (isActive ? " active is-active" : "")}><LayoutDashboard size={18}/><span>Overview</span></NavLink>
+          <NavLink to="/transactions" className={({isActive}) => "sidebar-link kk-nav-link" + (isActive ? " active is-active" : "")}><ReceiptText size={18}/><span>Transactions</span></NavLink>
+          <NavLink to="/budgets" className={({isActive}) => "sidebar-link kk-nav-link" + (isActive ? " active is-active" : "")}><CreditCard size={18}/><span>Budgets</span></NavLink>
+        </nav>
+        <div className="kk-sidebar-bottom">
+          <div className="kk-side-promo"><span className="kk-promo-spark"><Sparkles size={17}/></span><strong>Little by little.</strong><p>Better money habits start with knowing where you stand.</p></div>
+          <div className="kk-profile"><div className="kk-avatar">{initials}</div><div className="kk-profile-copy"><strong>{user?.name || 'Your account'}</strong><span>Personal space</span></div><button className="kk-logout" onClick={logout} aria-label="Sign out" title="Sign out"><LogOut size={17}/></button></div>
+        </div>
       </aside>
 
       <main className="dashboard-main">
