@@ -1,46 +1,27 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  ArrowDownLeft,
-  ArrowUpRight,
-  ChartNoAxesCombined,
-  CircleAlert,
-  Clock3,
-  LayoutDashboard,
-  LogOut,
-  PiggyBank,
-  ReceiptText,
-  Wallet,
+  ArrowDownLeft, ArrowUpRight, ArrowUpRight as ArrowOut, ArrowRight,
+  Bell, CalendarDays, ChevronDown, CircleAlert, Clock3, CreditCard,
+  LayoutDashboard, LogOut, Plus, ReceiptText, Sparkles, Wallet,
 } from 'lucide-react'
 import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
+  Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts'
 import { useAuth } from '../context/AuthContext'
 import { financeApi } from '../services/api'
+import './Dashboard.css'
 
 const currency = new Intl.NumberFormat('en-IN', {
-  style: 'currency',
-  currency: 'INR',
-  maximumFractionDigits: 0,
+  style: 'currency', currency: 'INR', maximumFractionDigits: 0,
 })
-
 const compactCurrency = (value) => {
   const amount = Number(value || 0)
   if (amount >= 100000) return `₹${(amount / 100000).toFixed(1)}L`
   if (amount >= 1000) return `₹${(amount / 1000).toFixed(1)}k`
   return `₹${amount.toFixed(0)}`
 }
-
-const dateLabel = (value) => new Date(value).toLocaleDateString('en-IN', {
-  day: 'numeric',
-  month: 'short',
-})
+const dateLabel = (value) => new Date(value).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
 
 function Dashboard() {
   const { user, logout } = useAuth()
@@ -49,14 +30,16 @@ function Dashboard() {
   const [transactions, setTransactions] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
+  const [period, setPeriod] = useState('6')
+  const [showBalance, setShowBalance] = useState(true)
 
   const firstName = user?.name?.trim().split(/\s+/)[0] || 'there'
   const initials = user?.name?.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'U'
+  const monthName = new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })
 
   useEffect(() => {
-    let isActive = true
-
-    async function loadDashboard() {
+    let active = true
+    async function load() {
       setIsLoading(true)
       setError('')
       try {
@@ -65,130 +48,159 @@ function Dashboard() {
           financeApi.monthly({ months: 6 }),
           financeApi.transactions({ page: 1, page_size: 5 }),
         ])
-
-        if (!isActive) return
+        if (!active) return
         setSummary(summaryResult.data)
         setMonthly(monthlyResult.data)
-        const transactionData = transactionResult.data
-        setTransactions(Array.isArray(transactionData) ? transactionData : transactionData.items || transactionData.transactions || [])
+        const data = transactionResult.data
+        setTransactions(Array.isArray(data) ? data : data.items || data.transactions || [])
       } catch {
-        if (isActive) setError('We could not load your financial overview. Please refresh the page and try again.')
+        if (active) setError('Your overview could not load. Please refresh and try again.')
       } finally {
-        if (isActive) setIsLoading(false)
+        if (active) setIsLoading(false)
       }
     }
-
-    loadDashboard()
-    return () => { isActive = false }
+    load()
+    return () => { active = false }
   }, [])
 
-  const cards = [
-    { label: 'Total income', value: summary?.total_income, icon: ArrowDownLeft, tone: 'income', note: 'This month' },
-    { label: 'Total expenses', value: summary?.total_expenses, icon: ArrowUpRight, tone: 'expense', note: 'This month' },
-    { label: 'Net balance', value: summary?.net_balance, icon: Wallet, tone: 'balance', note: 'Income minus expenses' },
-    { label: 'Transactions', value: summary?.transaction_count ?? 0, icon: ReceiptText, tone: 'count', note: 'This month', isCount: true },
-  ]
+  const chartData = useMemo(() => {
+    const history = monthly?.history || []
+    return history.slice(-Number(period))
+  }, [monthly, period])
+
+  const income = Number(summary?.total_income || 0)
+  const expenses = Number(summary?.total_expenses || 0)
+  const balance = Number(summary?.net_balance ?? income - expenses)
+  const spentRatio = income > 0 ? Math.min(100, Math.round((expenses / income) * 100)) : 0
 
   return (
-    <div className="dashboard-layout">
-      <aside className="sidebar">
-        <div className="brand"><span className="brand-mark"><Wallet size={21} /></span><span>KharchaKlick</span></div>
-        <div className="sidebar-label">Workspace</div>
-        <Link className="sidebar-link active" to="/dashboard"><LayoutDashboard size={18} /><span>Overview</span></Link>
-        <Link className="sidebar-link" to="/transactions"><ReceiptText size={18} /><span>Transactions</span></Link>
-        <Link className="sidebar-link" to="/budgets"><PiggyBank size={18} /><span>Budgets</span></Link>
-        <div className="sidebar-footer">Your personal finance companion.<br />More clarity, one step at a time.</div>
+    <div className="kk-dashboard">
+      <aside className="kk-sidebar">
+        <Link to="/dashboard" className="kk-brand">
+          <span className="kk-brand-icon"><Wallet size={21} strokeWidth={2.5} /></span>
+          <span>kharcha<span className="kk-brand-dot">.</span>klick</span>
+        </Link>
+        <div className="kk-side-caption">YOUR SPACE</div>
+        <nav className="kk-nav">
+          <Link className="kk-nav-link is-active" to="/dashboard"><LayoutDashboard size={18} />Overview</Link>
+          <Link className="kk-nav-link" to="/transactions"><ReceiptText size={18} />Transactions</Link>
+          <Link className="kk-nav-link" to="/budgets"><CreditCard size={18} />Budgets</Link>
+          <Link className="kk-nav-link" to="/receipts"><Plus size={18} />Scan a receipt</Link>
+        </nav>
+        <div className="kk-sidebar-bottom">
+          <div className="kk-side-promo">
+            <span className="kk-promo-spark"><Sparkles size={17} /></span>
+            <strong>Little by little.</strong>
+            <p>Better money habits start with knowing where you stand.</p>
+          </div>
+          <div className="kk-profile">
+            <div className="kk-avatar">{initials}</div>
+            <div className="kk-profile-copy"><strong>{user?.name || 'Your account'}</strong><span>Personal space</span></div>
+            <button className="kk-logout" onClick={logout} aria-label="Sign out" title="Sign out"><LogOut size={17} /></button>
+          </div>
+        </div>
       </aside>
 
-      <main className="dashboard-main">
-        <header className="topbar">
-          <div className="topbar-title">Overview</div>
-          <div className="user-menu">
-            <div className="user-avatar" aria-label={user?.name || 'User'}>{initials}</div>
-            <span className="user-name">{user?.name}</span>
-            <button className="logout-button" onClick={logout} type="button"><LogOut size={14} /> Sign out</button>
+      <main className="kk-main">
+        <header className="kk-topbar">
+          <div className="kk-breadcrumb">Workspace <span>/</span> <strong>Overview</strong></div>
+          <div className="kk-top-actions">
+            <span className="kk-date"><CalendarDays size={15} />{monthName}</span>
+            <button className="kk-notification" type="button" aria-label="Notifications"><Bell size={18} /><i /></button>
+            <div className="kk-top-avatar">{initials}</div>
           </div>
         </header>
 
-        <section className="dashboard-content">
-          <div className="dashboard-heading-row">
+        <div className="kk-content">
+          <section className="kk-welcome">
             <div>
-              <span className="eyebrow">Your workspace</span>
-              <h1 className="dashboard-heading">Good to see you, {firstName}.</h1>
-              <p className="dashboard-intro">Here's how your money is looking this month.</p>
+              <div className="kk-kicker"><span /> YOUR MONEY, YOUR MOMENT</div>
+              <h1>Hey {firstName},<br /><em>looking good.</em> <span className="kk-wave">✳</span></h1>
+              <p>A little clarity goes a long way. Here's your money story this month.</p>
             </div>
-            <span className="current-period">{new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}</span>
-          </div>
+            <div className="kk-welcome-art" aria-hidden="true">
+              <div className="kk-art-orbit kk-orbit-one" /><div className="kk-art-orbit kk-orbit-two" />
+              <div className="kk-art-sun">₹</div><span className="kk-art-star">✳</span><span className="kk-art-spark">✦</span>
+              <span className="kk-art-note">MONEY<br />IN MOTION</span>
+            </div>
+          </section>
 
-          {error && <div className="dashboard-error" role="alert"><CircleAlert size={18} />{error}</div>}
+          {error && <div className="kk-error" role="alert"><CircleAlert size={18} />{error}</div>}
 
-          <div className="summary-grid">
-            {cards.map(({ label, value, icon: Icon, tone, note, isCount }) => (
-              <article className="summary-card" key={label}>
-                <div className={`summary-icon ${tone}`}><Icon size={19} /></div>
-                <span className="summary-label">{label}</span>
-                <strong className="summary-value">
-                  {isLoading ? '—' : isCount ? Number(value || 0).toLocaleString('en-IN') : currency.format(Number(value || 0))}
-                </strong>
-                <span className="summary-note">{note}</span>
-              </article>
-            ))}
-          </div>
+          <section className="kk-balance-grid">
+            <article className="kk-balance-card">
+              <div className="kk-card-topline"><span className="kk-card-label">YOUR NET BALANCE</span><button type="button" className="kk-visibility" onClick={() => setShowBalance(v => !v)}>{showBalance ? 'Hide amount' : 'Show amount'} <ChevronDown size={14} /></button></div>
+              <div className="kk-balance-amount">{isLoading ? '—' : showBalance ? currency.format(balance) : '••••••••'}</div>
+              <div className="kk-balance-foot"><span><i /> Income minus expenses this month</span><span className="kk-balance-chip">● LIVE OVERVIEW</span></div>
+              <div className="kk-balance-decoration">₹</div>
+            </article>
+            <article className="kk-flow-card">
+              <div className="kk-flow-heading"><span>YOUR CASH FLOW</span><span className="kk-flow-period">THIS MONTH</span></div>
+              <div className="kk-flow-row"><span className="kk-flow-icon income"><ArrowDownLeft size={17} /></span><div><small>Money in</small><strong>{isLoading ? '—' : currency.format(income)}</strong></div><span className="kk-flow-tag">IN</span></div>
+              <div className="kk-flow-row"><span className="kk-flow-icon expense"><ArrowUpRight size={17} /></span><div><small>Money out</small><strong>{isLoading ? '—' : currency.format(expenses)}</strong></div><span className="kk-flow-tag out">OUT</span></div>
+              <div className="kk-flow-meter"><span style={{ width: `${spentRatio}%` }} /></div>
+              <div className="kk-flow-foot"><span>{spentRatio}% of income spent</span><span>{Math.max(0, 100 - spentRatio)}% left</span></div>
+            </article>
+          </section>
 
-          <div className="dashboard-panels">
-            <section className="panel spending-panel">
-              <div className="panel-heading">
-                <div><h2>Income vs expenses</h2><p>Your six-month financial trend</p></div>
-                <ChartNoAxesCombined size={20} />
+          <section className="kk-stat-row">
+            <article className="kk-stat"><span className="kk-stat-icon lavender"><ArrowDownLeft size={17} /></span><div><small>TOTAL INCOME</small><strong>{isLoading ? '—' : currency.format(income)}</strong></div><span className="kk-stat-mark">↗</span></article>
+            <article className="kk-stat"><span className="kk-stat-icon peach"><ArrowUpRight size={17} /></span><div><small>TOTAL SPENT</small><strong>{isLoading ? '—' : currency.format(expenses)}</strong></div><span className="kk-stat-mark">↗</span></article>
+            <article className="kk-stat"><span className="kk-stat-icon mint"><ReceiptText size={17} /></span><div><small>TRANSACTIONS</small><strong>{isLoading ? '—' : Number(summary?.transaction_count || 0).toLocaleString('en-IN')}</strong></div><span className="kk-stat-mark">↗</span></article>
+          </section>
+
+          <section className="kk-lower-grid">
+            <article className="kk-chart-card">
+              <div className="kk-section-head">
+                <div><span className="kk-section-eyebrow">THE BIG PICTURE</span><h2>Your money rhythm<span>.</span></h2><p>Income and spending, over time.</p></div>
+                <div className="kk-period-switch" aria-label="Chart period">
+                  <button type="button" className={period === '3' ? 'selected' : ''} onClick={() => setPeriod('3')}>3M</button>
+                  <button type="button" className={period === '6' ? 'selected' : ''} onClick={() => setPeriod('6')}>6M</button>
+                </div>
               </div>
-              {isLoading ? (
-                <div className="chart-empty">Loading your monthly activity...</div>
-              ) : monthly?.history?.length ? (
-                <div className="trend-chart">
+              {isLoading ? <div className="kk-chart-empty">Gathering your money story…</div> : chartData.length ? (
+                <div className="kk-chart">
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={monthly.history} margin={{ top: 12, right: 8, left: -16, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#edf1ed" />
-                      <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#89968d', fontSize: 12 }} />
-                      <YAxis axisLine={false} tickLine={false} tickFormatter={compactCurrency} tick={{ fill: '#89968d', fontSize: 11 }} />
-                      <Tooltip formatter={(value) => currency.format(Number(value || 0))} />
-                      <Bar dataKey="income" name="Income" fill="#75ad82" radius={[5, 5, 0, 0]} />
-                      <Bar dataKey="expenses" name="Expenses" fill="#e4a17f" radius={[5, 5, 0, 0]} />
-                    </BarChart>
+                    <AreaChart data={chartData} margin={{ top: 12, right: 8, left: -18, bottom: 0 }}>
+                      <defs>
+                        <linearGradient id="kkIncomeFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#B9E66D" stopOpacity={0.48} /><stop offset="95%" stopColor="#B9E66D" stopOpacity={0.02} /></linearGradient>
+                        <linearGradient id="kkExpenseFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#F5A27F" stopOpacity={0.28} /><stop offset="95%" stopColor="#F5A27F" stopOpacity={0.01} /></linearGradient>
+                      </defs>
+                      <CartesianGrid stroke="#eeeae3" strokeDasharray="3 6" vertical={false} />
+                      <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#8d8b83', fontSize: 11 }} />
+                      <YAxis axisLine={false} tickLine={false} tickFormatter={compactCurrency} tick={{ fill: '#8d8b83', fontSize: 10 }} />
+                      <Tooltip formatter={(value) => currency.format(Number(value || 0))} contentStyle={{ borderRadius: 14, border: '1px solid #e9e3d9', boxShadow: '0 12px 35px rgba(42,38,30,.12)', fontSize: 12 }} />
+                      <Area type="monotone" dataKey="income" name="Income" stroke="#6F9C3F" strokeWidth={3} fill="url(#kkIncomeFill)" activeDot={{ r: 6, strokeWidth: 0 }} />
+                      <Area type="monotone" dataKey="expenses" name="Expenses" stroke="#E28A68" strokeWidth={3} fill="url(#kkExpenseFill)" activeDot={{ r: 6, strokeWidth: 0 }} />
+                    </AreaChart>
                   </ResponsiveContainer>
                 </div>
-              ) : <div className="chart-empty">Your monthly trend will appear here once you add transactions.</div>}
-              <div className="chart-legend"><span><i className="legend-income" />Income</span><span><i className="legend-expense" />Expenses</span></div>
-            </section>
+              ) : <div className="kk-chart-empty">Your money rhythm will appear here once you add a few transactions.</div>}
+              <div className="kk-chart-legend"><span><i className="legend-in" /> Money in</span><span><i className="legend-out" /> Money out</span><span className="kk-chart-caption">Hover to explore</span></div>
+            </article>
 
-            <section className="panel recent-panel">
-              <div className="panel-heading">
-                <div><h2>Recent transactions</h2><p>Your latest money activity</p></div>
-                <Clock3 size={20} />
-              </div>
-              {isLoading ? <div className="transaction-empty">Loading transactions...</div> : transactions.length ? (
-                <div className="transaction-list">
-                  {transactions.map((transaction) => {
-                    const isIncome = transaction.transaction_type === 'income'
-                    return (
-                      <article className="transaction-row" key={transaction.id}>
-                        <div className={`transaction-type-icon ${isIncome ? 'income' : 'expense'}`}>
-                          {isIncome ? <ArrowDownLeft size={17} /> : <ArrowUpRight size={17} />}
-                        </div>
-                        <div className="transaction-description">
-                          <strong>{transaction.description}</strong>
-                          <span>{transaction.category} · {dateLabel(transaction.transaction_date)}</span>
-                        </div>
-                        <strong className={`transaction-amount ${isIncome ? 'positive' : 'negative'}`}>
-                          {isIncome ? '+' : '−'}{currency.format(Number(transaction.amount || 0))}
-                        </strong>
-                      </article>
-                    )
-                  })}
-                </div>
-              ) : <div className="transaction-empty">No transactions yet. Your activity will show up here.</div>}
-            </section>
-          </div>
-        </section>
+            <article className="kk-recent-card">
+              <div className="kk-section-head kk-recent-head"><div><span className="kk-section-eyebrow">FRESH OFF THE FEED</span><h2>Recent activity<span>.</span></h2><p>Your latest money moves.</p></div><Link to="/transactions" className="kk-view-all" aria-label="View all transactions"><ArrowOut size={18} /></Link></div>
+              {isLoading ? <div className="kk-activity-empty">Loading your activity…</div> : transactions.length ? (
+                <div className="kk-activity-list">{transactions.slice(0, 5).map((item) => {
+                  const positive = item.transaction_type === 'income'
+                  return <div className="kk-activity" key={item.id}>
+                    <span className={`kk-activity-icon ${positive ? 'in' : 'out'}`}>{positive ? <ArrowDownLeft size={17} /> : <ArrowUpRight size={17} />}</span>
+                    <div className="kk-activity-copy"><strong>{item.description}</strong><small>{item.category} · {dateLabel(item.transaction_date)}</small></div>
+                    <strong className={`kk-activity-amount ${positive ? 'positive' : 'negative'}`}>{positive ? '+' : '−'}{currency.format(Number(item.amount || 0))}</strong>
+                  </div>
+                })}</div>
+              ) : <div className="kk-activity-empty">Your first money move is waiting. Add a transaction to get started.</div>}
+              <Link to="/transactions" className="kk-all-activity">See all activity <ArrowRight size={15} /></Link>
+            </article>
+          </section>
+
+          <section className="kk-bottom-cta">
+            <div className="kk-cta-symbol">✳</div><div><strong>Make your next money move.</strong><span>Small steps. Better habits. Your pace.</span></div>
+            <Link to="/transactions" className="kk-cta-button">Add a transaction <ArrowOut size={16} /></Link>
+          </section>
+          <footer className="kk-footer"><span>KHARCHAKLICK © {new Date().getFullYear()}</span><span>Made for a clearer money life <b>✳</b></span></footer>
+        </div>
       </main>
     </div>
   )
