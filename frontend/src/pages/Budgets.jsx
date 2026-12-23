@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   AlertTriangle, ArrowLeft, ArrowRight, ChartNoAxesCombined, LayoutDashboard,
-  CreditCard, LogOut, Pencil, Plus, ReceiptText, Sparkles, Trash2, Wallet, X,
+  CreditCard, LogOut, Pencil, PiggyBank, Plus, ReceiptText, Sparkles, Trash2, Wallet, X,
 } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
