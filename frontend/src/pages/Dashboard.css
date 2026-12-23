@@ -127,8 +127,11 @@
 :root[data-theme="dark"] .kk-notification{background:#1c2927;border-color:#344541;color:#c7d0c5}
 
 /* Dark-mode contrast for the lavender sidebar companion card. */
-:root[data-theme="dark"] .kk-side-promo{background:linear-gradient(145deg,#302b45,#29283a);border:1px solid #51476b;box-shadow:inset 0 1px rgba(255,255,255,.05)}
-:root[data-theme="dark"] .kk-side-promo:after{color:rgba(190,169,237,.18)}
-:root[data-theme="dark"] .kk-promo-spark{color:#d7c8ff;background:#48405f}
-:root[data-theme="dark"] .kk-side-promo strong{color:#f1eaff}
-:root[data-theme="dark"] .kk-side-promo p{color:#c3b9d8}
+
+/* High-contrast violet sidebar feature panel in dark mode. */
+:root[data-theme="dark"] .kk-sidebar{background:#171725;border-color:#37334a}
+:root[data-theme="dark"] .kk-side-promo{background:linear-gradient(135deg,#493c70 0%,#302b50 100%);border:1px solid #7966b2;box-shadow:0 10px 28px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.12)}
+:root[data-theme="dark"] .kk-side-promo:after{color:rgba(213,197,255,.22)}
+:root[data-theme="dark"] .kk-promo-spark{color:#f0e9ff;background:#66548f}
+:root[data-theme="dark"] .kk-side-promo strong{color:#fff}
+:root[data-theme="dark"] .kk-side-promo p{color:#e0d8f4}
