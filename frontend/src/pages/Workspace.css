@@ -137,18 +137,18 @@
 .transactions-page .transactions-table tbody tr:hover td{background:#f7f8fd!important}
 .transactions-page .transaction-title-cell strong{color:#293347!important}
 .transactions-page .transaction-type-icon.income{background:#e2f4ef!important;color:#258f80!important}
-.transactions-page .transaction-type-icon.expense{background:#fff0e8!important;color:#c87550!important}
-.transactions-page .transaction-amount.positive{color:#258f80!important}.transactions-page .transaction-amount.negative{color:#c87550!important}
+.transactions-page .transaction-type-icon.expense{background:#e9edff!important;color:#536fd1!important}
+.transactions-page .transaction-amount.positive{color:#258f80!important}.transactions-page .transaction-amount.negative{color:#536fd1!important}
 .transactions-page .filter-reset,.transactions-page .current-period{background:#f0f2fa!important;color:#58657d!important;border-color:#e1e5ed!important}
 .budgets-page .summary-card{background:#fff!important;border-color:#e4e7ed!important;box-shadow:0 10px 28px rgba(32,43,65,.05)!important}
 .budgets-page .summary-icon.balance{background:#e9edff!important;color:#536fd1!important}
-.budgets-page .summary-icon.expense{background:#fff0e8!important;color:#c87550!important}
+.budgets-page .summary-icon.expense{background:#e9edff!important;color:#536fd1!important}
 .budgets-page .summary-icon.income{background:#e2f4ef!important;color:#258f80!important}
 .budgets-page .summary-icon.count{background:#eee9fb!important;color:#8067bc!important}
 .budgets-page .summary-value,.budgets-page .budget-card h3,.budgets-page .budgets-section-heading h2{color:#293347!important}
 .budgets-page .budget-progress-track{background:#edf0f5!important}
 .budgets-page .budget-progress-track>div{background:linear-gradient(90deg,#6685f5,#45b8a5)!important}
-.budgets-page .budget-progress-track>div.over{background:linear-gradient(90deg,#f2a16f,#df765f)!important}
+.budgets-page .budget-progress-track>div.over{background:linear-gradient(90deg,#8298ff,#6685f5)!important}
 .budgets-page .budget-card{transition:transform .2s,box-shadow .2s,border-color .2s}
 .budgets-page .budget-card:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(32,43,65,.09)!important;border-color:#cbd4f7!important}
 :root[data-theme="dark"] .transactions-page .sidebar,:root[data-theme="dark"] .budgets-page .sidebar{background:#1c2433!important;border-color:#354155!important}
@@ -167,13 +167,13 @@
 :root[data-theme="dark"] .transactions-page .transaction-title-cell strong,:root[data-theme="dark"] .budgets-page .summary-value,:root[data-theme="dark"] .budgets-page .budget-card h3,:root[data-theme="dark"] .budgets-page .budgets-section-heading h2{color:#eef1f7!important}
 :root[data-theme="dark"] .transactions-page .transaction-title-cell small,:root[data-theme="dark"] .budgets-page .summary-label,:root[data-theme="dark"] .budgets-page .summary-note{color:#aab5c6!important}
 :root[data-theme="dark"] .transactions-page .transaction-type-icon.income,:root[data-theme="dark"] .budgets-page .summary-icon.income{background:#24433f!important;color:#75d6c2!important}
-:root[data-theme="dark"] .transactions-page .transaction-type-icon.expense,:root[data-theme="dark"] .budgets-page .summary-icon.expense{background:#49352f!important;color:#ffb18c!important}
-:root[data-theme="dark"] .transactions-page .transaction-amount.positive{color:#75d6c2!important}:root[data-theme="dark"] .transactions-page .transaction-amount.negative{color:#ffb18c!important}
+:root[data-theme="dark"] .transactions-page .transaction-type-icon.expense,:root[data-theme="dark"] .budgets-page .summary-icon.expense{background:#303d5d!important;color:#b9c7ff!important}
+:root[data-theme="dark"] .transactions-page .transaction-amount.positive{color:#75d6c2!important}:root[data-theme="dark"] .transactions-page .transaction-amount.negative{color:#b9c7ff!important}
 :root[data-theme="dark"] .transactions-page .filter-reset,:root[data-theme="dark"] .transactions-page .current-period,:root[data-theme="dark"] .transactions-page .transactions-pagination button{background:#2b3548!important;color:#d2d9e8!important;border-color:#3b4860!important}
 :root[data-theme="dark"] .budgets-page .summary-card,:root[data-theme="dark"] .budgets-page .budget-card,:root[data-theme="dark"] .budgets-page .budget-empty{background:#232c3c!important;border-color:#354155!important}
 :root[data-theme="dark"] .budgets-page .summary-icon.balance{background:#303d5d!important;color:#b9c7ff!important}
 :root[data-theme="dark"] .budgets-page .summary-icon.count{background:#393653!important;color:#c8b8f2!important}
 :root[data-theme="dark"] .budgets-page .budget-progress-track{background:#39465a!important}
 :root[data-theme="dark"] .budgets-page .budget-progress-track>div{background:linear-gradient(90deg,#8298ff,#55c8b4)!important}
-:root[data-theme="dark"] .budgets-page .budget-progress-track>div.over{background:linear-gradient(90deg,#ffb18c,#ef826e)!important}
+:root[data-theme="dark"] .budgets-page .budget-progress-track>div.over{background:linear-gradient(90deg,#b9c7ff,#ef826e)!important}
 :root[data-theme="dark"] .transactions-page .icon-action{background:#2b3548!important;color:#d2d9e8!important;border-color:#3b4860!important}
