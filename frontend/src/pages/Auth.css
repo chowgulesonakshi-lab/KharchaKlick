@@ -64,3 +64,31 @@
 @media(max-width:900px){.auth-page{grid-template-columns:1fr}.auth-showcase{min-height:440px;padding:27px 28px 180px}.showcase-copy{margin:48px 0 0}.showcase-copy h1{font-size:clamp(2.7rem,8vw,4rem)}.auth-art{right:0;bottom:-48px;transform:scale(.68);transform-origin:bottom right}.showcase-note{bottom:20px;left:28px}.auth-panel{min-height:58vh;padding:45px 24px}.auth-card{max-width:480px}}
 @media(max-width:540px){.auth-showcase{min-height:390px;padding:25px 23px 145px}.showcase-copy{margin:42px 0 0}.showcase-copy h1{font-size:2.65rem}.showcase-copy p{max-width:300px;font-size:.85rem}.auth-art{right:-55px;bottom:-87px;transform:scale(.58);transform-origin:bottom right}.showcase-note{right:20px;bottom:17px;left:23px;font-size:.62rem}.auth-panel{min-height:unset;padding:42px 23px 55px}.auth-card{padding:25px 21px;border-radius:21px}.auth-card h2{font-size:1.9rem}.theme-toggle{top:12px;right:12px;padding:8px 10px}.theme-toggle span{display:none}}
 @media(prefers-reduced-motion:reduce){.auth-page *{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
+/* M18 — auth dark mode uses the same calm charcoal/sage palette as the workspace. */
+:root[data-theme="dark"] .auth-page{background:#151b19}
+:root[data-theme="dark"] .auth-showcase:before{background:radial-gradient(ellipse at 78% 76%,rgba(193,163,137,.16),transparent 34%),radial-gradient(ellipse at 10% 8%,rgba(157,187,145,.16),transparent 36%),linear-gradient(135deg,#202e28 0%,#2b3b32 58%,#35473b 100%)}
+:root[data-theme="dark"] .auth-showcase:after{border-color:rgba(205,223,191,.16);box-shadow:0 0 0 40px rgba(205,223,191,.025),0 0 0 90px rgba(205,223,191,.018)}
+:root[data-theme="dark"] .auth-showcase .brand-mark{color:#26372d;background:#c3d7aa;box-shadow:none}
+:root[data-theme="dark"] .showcase-eyebrow{color:#c5d9ae}
+:root[data-theme="dark"] .showcase-copy h1 em{color:#c5d9ae}
+:root[data-theme="dark"] .showcase-copy p,:root[data-theme="dark"] .showcase-note{color:#c2cec4}
+:root[data-theme="dark"] .showcase-note svg,:root[data-theme="dark"] .auth-art-spark{color:#c5d9ae}
+:root[data-theme="dark"] .auth-art-orbit{border-color:rgba(197,217,174,.28);box-shadow:0 0 0 22px rgba(197,217,174,.035),0 0 0 48px rgba(197,217,174,.02)}
+:root[data-theme="dark"] .auth-art-main{background:linear-gradient(140deg,rgba(255,255,255,.16),rgba(255,255,255,.055));border-color:rgba(255,255,255,.2)}
+:root[data-theme="dark"] .auth-art-live{color:#c5d9ae}
+:root[data-theme="dark"] .auth-art-bars i{background:#c5d9ae}
+:root[data-theme="dark"] .auth-art-float{background:#f5f0e6;border-color:#fff}
+:root[data-theme="dark"] .auth-art-receipt{background:#e8eee1;color:#607c63}
+:root[data-theme="dark"] .auth-panel{background:radial-gradient(ellipse at 85% 10%,rgba(142,169,128,.1),transparent 38%),#171f1c}
+:root[data-theme="dark"] .auth-card{border-color:#39483f;background:#202a25;box-shadow:0 24px 65px rgba(0,0,0,.22)}
+:root[data-theme="dark"] .auth-card h2{color:#f0f3ed}
+:root[data-theme="dark"] .auth-subtitle,:root[data-theme="dark"] .auth-switch{color:#b0bdb3}
+:root[data-theme="dark"] .auth-card>.eyebrow{color:#c6d9b4;background:#344335}
+:root[data-theme="dark"] .field label{color:#dbe4da}
+:root[data-theme="dark"] .field input{color:#f0f3ed;background:#18211d;border-color:#46554a}
+:root[data-theme="dark"] .field input::placeholder{color:#8f9d92}
+:root[data-theme="dark"] .field input:focus{border-color:#9dbb91;background:#1b2720;box-shadow:0 0 0 4px rgba(157,187,145,.15)}
+:root[data-theme="dark"] .auth-switch a{color:#c6d9b4}
+:root[data-theme="dark"] .auth-card .primary-button{color:#1e2a22;background:linear-gradient(120deg,#c5d9ae,#a9c391);box-shadow:0 8px 20px rgba(157,187,145,.14)}
+:root[data-theme="dark"] .theme-toggle{color:#e4ece4;background:rgba(34,45,39,.94);border-color:#4a5b4e;box-shadow:0 6px 20px rgba(0,0,0,.2)}
