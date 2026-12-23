@@ -272,7 +272,7 @@
 }
 :root[data-theme="dark"] .transactions-page .budget-warning,
 :root[data-theme="dark"] .budgets-page .budget-warning {
-  color:#ffbd91!important;
+  color:#c5a6e7!important;
 }
 :root[data-theme="dark"] .transactions-page .budget-caution,
 :root[data-theme="dark"] .budgets-page .budget-caution {
