@@ -38,3 +38,10 @@ button,a { -webkit-tap-highlight-color: transparent; }
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible { outline: 2px solid rgba(66,107,101,.55); outline-offset: 3px; }
 #root { min-height: 100vh; }
 ::selection { color: #203b36; background: #d5e4df; }
+
+
+:root{color-scheme:light;--ink:#252b38;--muted:#778092;--green:#536fd1;--surface:#fff;--line:#e4e7ed;--soft-surface:#edf0f7;--background:#f3f4f7;color:var(--ink);background:var(--background)}
+:root[data-theme="dark"]{color-scheme:dark;--ink:#edf0f6;--muted:#a5afc0;--green:#9aabff;--surface:#232c3c;--line:#354155;--soft-surface:#2b3548;--background:#171d2a;color:var(--ink);background:var(--background)}
+body{background:var(--background);color:var(--ink)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline-color:rgba(102,133,245,.65)}
+::selection{color:#1b2540;background:#cbd5ff}
