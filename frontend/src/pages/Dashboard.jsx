@@ -106,7 +106,7 @@ function Dashboard() {
           <div className="kk-breadcrumb">Workspace <span>/</span> <strong>Overview</strong></div>
           <div className="kk-top-actions">
             <span className="kk-date"><CalendarDays size={15} />{monthName}</span>
-            <button className="kk-notification" type="button" aria-label="Notifications"><Bell size={18} /><i /></button>
+            <span className="kk-notification" aria-hidden="true"><Bell size={18} /><i /></span>
             <div className="kk-top-avatar">{initials}</div>
           </div>
         </header>
