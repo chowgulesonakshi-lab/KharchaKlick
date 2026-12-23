@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import {
   ArrowDownLeft, ArrowUpRight, ArrowUpRight as ArrowOut, ArrowRight,
@@ -37,31 +37,50 @@ function Dashboard() {
   const initials = user?.name?.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'U'
   const monthName = new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })
 
+  const loadDashboard = useCallback(async () => {
+    setError('')
+    try {
+      const [summaryResult, monthlyResult, transactionResult] = await Promise.all([
+        financeApi.summary({ period: 'monthly' }),
+        financeApi.monthly({ months: 6 }),
+        financeApi.transactions({ page: 1, page_size: 5 }),
+      ])
+      setSummary(summaryResult.data)
+      setMonthly(monthlyResult.data)
+      const data = transactionResult.data
+      setTransactions(Array.isArray(data) ? data : data.items || data.transactions || [])
+    } catch {
+      setError('Your overview could not load. Please refresh and try again.')
+    } finally {
+      setIsLoading(false)
+    }
+  }, [])
+
   useEffect(() => {
     let active = true
-    async function load() {
-      setIsLoading(true)
-      setError('')
-      try {
-        const [summaryResult, monthlyResult, transactionResult] = await Promise.all([
-          financeApi.summary({ period: 'monthly' }),
-          financeApi.monthly({ months: 6 }),
-          financeApi.transactions({ page: 1, page_size: 5 }),
-        ])
-        if (!active) return
-        setSummary(summaryResult.data)
-        setMonthly(monthlyResult.data)
-        const data = transactionResult.data
-        setTransactions(Array.isArray(data) ? data : data.items || data.transactions || [])
-      } catch {
-        if (active) setError('Your overview could not load. Please refresh and try again.')
-      } finally {
-        if (active) setIsLoading(false)
+    const refresh = () => {
+      if (active) {
+        setIsLoading(true)
+        loadDashboard()
       }
     }
-    load()
-    return () => { active = false }
-  }, [])
+    refresh()
+    // Keep the overview in sync after mutations and when returning to an open tab.
+    window.addEventListener('kharchaklick:transactions-changed', refresh)
+    window.addEventListener('focus', refresh)
+    window.addEventListener('pageshow', refresh)
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') refresh()
+    }
+    document.addEventListener('visibilitychange', handleVisibility)
+    return () => {
+      active = false
+      window.removeEventListener('kharchaklick:transactions-changed', refresh)
+      window.removeEventListener('focus', refresh)
+      window.removeEventListener('pageshow', refresh)
+      document.removeEventListener('visibilitychange', handleVisibility)
+    }
+  }, [loadDashboard])
 
   const chartData = useMemo(() => {
     const history = monthly?.history || []
