@@ -14,10 +14,10 @@
   --sage: #A7AAA0;
   --success: #527A60;
   --success-soft: #E7EFE7;
-  --danger: #B45F50;
-  --danger-soft: #F5E8E3;
-  --warning: #987746;
-  --warning-soft: #F3EBDD;
+  --danger: #8C5FA8;
+  --danger-soft: #F0EAFE;
+  --warning: #7565C9;
+  --warning-soft: #EEEAFE;
   --shadow: 0 8px 24px rgba(63, 52, 39, .045);
 }
 :root[data-theme="dark"] {
