@@ -85,7 +85,6 @@ function Dashboard() {
           <NavLink end className={({ isActive }) => `kk-nav-link${isActive ? " is-active" : ""}`} to="/dashboard"><LayoutDashboard size={18} />Overview</NavLink>
           <NavLink className={({ isActive }) => `kk-nav-link${isActive ? " is-active" : ""}`} to="/transactions"><ReceiptText size={18} />Transactions</NavLink>
           <NavLink className={({ isActive }) => `kk-nav-link${isActive ? " is-active" : ""}`} to="/budgets"><CreditCard size={18} />Budgets</NavLink>
-          <NavLink className={({ isActive }) => `kk-nav-link${isActive ? " is-active" : ""}`} to="/receipts"><Plus size={18} />Scan a receipt</NavLink>
         </nav>
         <div className="kk-sidebar-bottom">
           <div className="kk-side-promo">
