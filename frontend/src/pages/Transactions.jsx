@@ -289,7 +289,7 @@ function Transactions() {
                                 <span className={`transaction-type-icon ${income ? 'income' : 'expense'}`}>
                                   {income ? <ArrowDownLeft size={17} /> : <ArrowUpRight size={17} />}
                                 </span>
-                                <span><strong>{item.description}</strong><small>{item.merchant || 'No merchant'}</small></span>
+                                <span><strong>{item.description}</strong><small>{item.merchant || 'No merchant'}{item.recurrence === 'monthly' ? ' · Repeats monthly' : ''}</small></span>
                               </div>
                             </td>
                             <td>{item.category}</td>
