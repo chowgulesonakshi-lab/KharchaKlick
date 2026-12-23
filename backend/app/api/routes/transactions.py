@@ -27,6 +27,8 @@ def create_transaction(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    if payload.recurrence == "monthly" and payload.transaction_type != "income":
+        raise HTTPException(status_code=422, detail="Only income transactions can recur monthly")
     transaction = Transaction(**payload.model_dump(), user_id=current_user.id)
     db.add(transaction)
     db.commit()
@@ -155,6 +157,10 @@ def update_transaction(
         raise HTTPException(status_code=404, detail="Transaction not found")
 
     updates = payload.model_dump(exclude_unset=True)
+    resulting_type = updates.get("transaction_type", transaction.transaction_type)
+    resulting_recurrence = updates.get("recurrence", transaction.recurrence)
+    if resulting_recurrence == "monthly" and resulting_type != "income":
+        raise HTTPException(status_code=422, detail="Only income transactions can recur monthly")
     for field, value in updates.items():
         if value is None and field != "merchant":
             raise HTTPException(status_code=422, detail=f"{field} cannot be null")
