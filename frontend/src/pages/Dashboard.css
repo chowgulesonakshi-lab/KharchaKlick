@@ -464,3 +464,101 @@
   transform:translateY(-2px) scale(1.06);
   box-shadow:0 5px 13px rgba(65,78,110,.12);
 }
+
+
+/* Canonical light sidebar shared by Overview, Transactions and Budgets. */
+:root:not([data-theme="dark"]) .kk-sidebar{
+  width:280px!important;min-width:280px!important;
+  padding:28px 16px 18px!important;box-sizing:border-box;
+  display:flex!important;flex-direction:column!important;gap:0!important;
+  background:#F8F2E8!important;border-right:1px solid #DED5C8!important;
+  color:#2D3435!important;box-shadow:8px 0 24px rgba(66,55,40,.035)!important;
+}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-brand{
+  display:flex!important;align-items:center!important;gap:12px!important;
+  min-height:42px;margin:0 4px 54px!important;padding:0!important;
+  color:#2D3435!important;text-decoration:none!important;
+  font-size:1.08rem!important;font-weight:800!important;letter-spacing:-.035em;
+}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-brand-icon{
+  display:grid!important;place-items:center!important;flex:0 0 40px;
+  width:40px!important;height:40px!important;border-radius:13px!important;
+  background:#E5EAFE!important;color:#526FD0!important;
+  border:1px solid #DCE3FF!important;box-shadow:0 4px 12px rgba(82,111,208,.12)!important;
+}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-side-caption{
+  margin:0 10px 14px!important;padding:0!important;
+  color:#898477!important;font-size:.68rem!important;font-weight:800!important;
+  letter-spacing:.14em!important;
+}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-nav{
+  display:flex!important;flex-direction:column!important;gap:7px!important;
+  margin:0!important;padding:0!important;
+}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-nav-link{
+  min-height:48px!important;width:100%!important;box-sizing:border-box;
+  display:flex!important;align-items:center!important;gap:13px!important;
+  margin:0!important;padding:0 13px!important;border:1px solid transparent!important;
+  border-radius:14px!important;background:transparent!important;
+  color:#77776F!important;font-size:.91rem!important;font-weight:650!important;
+  text-decoration:none!important;box-shadow:none!important;
+  transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease!important;
+}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-nav-link svg{
+  width:19px;height:19px;flex:0 0 19px;color:#8993A6!important;
+  transition:color .18s ease,transform .18s ease!important;
+}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-nav-link:hover{
+  background:#F0ECF8!important;color:#514D70!important;
+  border-color:#E6E0F1!important;transform:translateX(2px);
+}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-nav-link:hover svg{color:#786BB5!important;transform:translateY(-1px)}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-nav-link.active,
+:root:not([data-theme="dark"]) .kk-sidebar .kk-nav-link.is-active{
+  background:#EEEAFE!important;color:#5367BC!important;
+  border-color:#DDD9F2!important;box-shadow:inset 3px 0 #7187FF,0 4px 12px rgba(83,103,188,.07)!important;
+}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-nav-link.active svg,
+:root:not([data-theme="dark"]) .kk-sidebar .kk-nav-link.is-active svg{color:#657CE4!important;transform:translateY(-1px)}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-sidebar-bottom{margin-top:auto!important;padding-top:24px!important}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-side-promo{
+  position:relative;overflow:hidden;padding:17px!important;margin:0 0 17px!important;
+  border:1px solid #E3DDF1!important;border-radius:19px!important;
+  background:linear-gradient(135deg,#F0EDFF 0%,#F8F2F7 100%)!important;
+  box-shadow:0 5px 16px rgba(105,88,150,.055)!important;
+}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-promo-spark{
+  display:grid;place-items:center;width:34px;height:34px;margin-bottom:13px;
+  border-radius:11px;background:#FFFFFF!important;color:#7565C9!important;
+  box-shadow:0 3px 10px rgba(113,96,181,.1)!important;
+}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-side-promo strong{display:block;color:#39354B!important;font-size:.9rem}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-side-promo p{margin:6px 0 0;color:#77718D!important;font-size:.78rem;line-height:1.55}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-profile{
+  display:flex!important;align-items:center!important;gap:10px!important;
+  min-height:54px;padding:14px 4px 0!important;margin:0!important;
+  border-top:1px solid #DED5C8!important;
+}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-avatar{
+  display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;
+  border-radius:12px;background:#E7DDF5!important;color:#6956A5!important;
+  font-size:.78rem;font-weight:800;
+}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-profile-copy{display:flex;min-width:0;flex:1;flex-direction:column;gap:3px}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-profile-copy strong{color:#2D3435!important;font-size:.8rem}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-profile-copy span{color:#898477!important;font-size:.7rem}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-logout{
+  display:grid;place-items:center;width:34px;height:34px;padding:0;
+  border:1px solid transparent;border-radius:10px;background:transparent;
+  color:#898477;cursor:pointer;transition:background .18s ease,color .18s ease,transform .18s ease;
+}
+:root:not([data-theme="dark"]) .kk-sidebar .kk-logout:hover{background:#EEEAFE;color:#6557B0;transform:translateY(-1px)}
+@media(max-width:850px){
+  :root:not([data-theme="dark"]) .kk-sidebar{width:76px!important;min-width:76px!important;padding:22px 12px!important}
+  :root:not([data-theme="dark"]) .kk-sidebar .kk-brand{justify-content:center;margin:0 0 38px!important}
+  :root:not([data-theme="dark"]) .kk-sidebar .kk-brand>span:last-child,
+  :root:not([data-theme="dark"]) .kk-sidebar .kk-side-caption,
+  :root:not([data-theme="dark"]) .kk-sidebar .kk-nav-link span,
+  :root:not([data-theme="dark"]) .kk-sidebar .kk-sidebar-bottom{display:none!important}
+  :root:not([data-theme="dark"]) .kk-sidebar .kk-nav-link{justify-content:center;padding:0!important}
+}
