@@ -90,7 +90,10 @@ function Dashboard() {
   const income = Number(summary?.total_income || 0)
   const expenses = Number(summary?.total_expenses || 0)
   const balance = Number(summary?.net_balance ?? income - expenses)
-  const spentRatio = income > 0 ? Math.min(100, Math.round((expenses / income) * 100)) : 0
+  const hasIncome = income > 0
+  const overspent = expenses > income
+  const spentRatio = hasIncome ? Math.min(100, Math.round((expenses / income) * 100)) : expenses > 0 ? 100 : 0
+  const remainingAmount = income - expenses
 
   return (
     <div className="kk-dashboard">
@@ -156,8 +159,8 @@ function Dashboard() {
               <div className="kk-flow-heading"><span>YOUR CASH FLOW</span><span className="kk-flow-period">THIS MONTH</span></div>
               <div className="kk-flow-row"><span className="kk-flow-icon income"><ArrowDownLeft size={17} /></span><div><small>Money in</small><strong>{isLoading ? '—' : currency.format(income)}</strong></div><span className="kk-flow-tag">IN</span></div>
               <div className="kk-flow-row"><span className="kk-flow-icon expense"><ArrowUpRight size={17} /></span><div><small>Money out</small><strong>{isLoading ? '—' : currency.format(expenses)}</strong></div><span className="kk-flow-tag out">OUT</span></div>
-              <div className="kk-flow-meter"><span style={{ width: `${spentRatio}%` }} /></div>
-              <div className="kk-flow-foot"><span>{spentRatio}% of income spent</span><span>{Math.max(0, 100 - spentRatio)}% left</span></div>
+              <div className={`kk-flow-meter${overspent || (!hasIncome && expenses > 0) ? " is-over" : ""}`}><span style={{ width: `${spentRatio}%` }} /></div>
+              <div className="kk-flow-foot"><span>{hasIncome ? `${spentRatio}% of income spent` : expenses > 0 ? "Expenses recorded · no income recorded" : "No activity yet"}</span><span>{hasIncome ? remainingAmount > 0 ? `${Math.round((remainingAmount / income) * 100)}% left` : remainingAmount === 0 ? "Fully spent" : `${currency.format(Math.abs(remainingAmount))} over income` : expenses > 0 ? "No income left" : "—"}</span></div>
             </article>
           </section>
 
