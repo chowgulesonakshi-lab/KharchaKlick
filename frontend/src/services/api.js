@@ -20,10 +20,7 @@ export const authApi = {
 export const financeApi = {
   summary: (params = {}) => api.get('/analytics/summary', { params }),
   monthly: (params = {}) => api.get('/analytics/monthly', { params }),
-  spendingIntelligence: (params = {}) => api.get('/analytics/spending-intelligence', { params }),
-  explainSpending: (payload = {}) => api.post('/ai/explain-spending', payload),
   categories: (params = {}) => api.get('/analytics/categories', { params }),
-  insights: (params = {}) => api.get('/analytics/insights', { params }),
   transactions: (params = {}) => api.get('/transactions/', { params }),
   createTransaction: (payload) => api.post('/transactions/', payload),
   scanReceipt: (formData) => api.post('/receipts/scan', formData, { headers: { 'Content-Type': 'multipart/form-data' } }),
@@ -35,11 +32,6 @@ export const financeApi = {
   createBudget: (payload) => api.post('/budgets/', payload),
   updateBudget: (id, payload) => api.patch(`/budgets/${id}`, payload),
   deleteBudget: (id) => api.delete(`/budgets/${id}`),
-  savingsGoals: () => api.get('/savings-goals/'),
-  createSavingsGoal: (payload) => api.post('/savings-goals/', payload),
-  updateSavingsGoal: (id, payload) => api.patch(`/savings-goals/${id}`, payload),
-  deleteSavingsGoal: (id) => api.delete(`/savings-goals/${id}`),
-  addSavingsContribution: (id, payload) => api.post(`/savings-goals/${id}/contributions`, payload),
 }
 
 export const aiChatApi = {
