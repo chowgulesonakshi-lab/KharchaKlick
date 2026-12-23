@@ -377,3 +377,54 @@
   color:#F0E9FF!important;
   box-shadow:0 3px 12px rgba(0,0,0,.24),inset 0 0 0 1px rgba(180,166,255,.24)!important;
 }
+
+
+/* Light-mode palette lock — keep the dashboard sidebar, lavender note and warm
+   coffee/stone neutrals on the same tokens. Dark mode is intentionally untouched. */
+:root:not([data-theme="dark"]) .kk-dashboard {
+  --kk-paper:#F0E9DE;
+  --kk-card:#F8F2E8;
+  --kk-line:#DED5C8;
+  --kk-ink:#2D3435;
+  --kk-muted:#77776F;
+  --kk-lav:#EEEAFE;
+}
+:root:not([data-theme="dark"]) .kk-sidebar {
+  background:#F8F2E8!important;
+  border-right-color:#DED5C8!important;
+}
+:root:not([data-theme="dark"]) .kk-side-caption,
+:root:not([data-theme="dark"]) .kk-nav-link {color:#77776F!important}
+:root:not([data-theme="dark"]) .kk-nav-link:hover {
+  background:#EEE8DD!important;
+  color:#46504A!important;
+}
+:root:not([data-theme="dark"]) .kk-nav-link.is-active {
+  background:#EEEAFE!important;
+  color:#5367BC!important;
+  box-shadow:inset 3px 0 #7187FF,0 3px 10px rgba(83,103,188,.08)!important;
+}
+:root:not([data-theme="dark"]) .kk-nav-link.is-active svg {color:#657CE4!important}
+:root:not([data-theme="dark"]) .kk-side-promo,
+:root:not([data-theme="dark"]) .kk-bottom-cta {
+  background:#EEEAFE!important;
+  border:1px solid #DDD9EE!important;
+}
+:root:not([data-theme="dark"]) .kk-promo-spark,
+:root:not([data-theme="dark"]) .kk-cta-symbol {
+  background:#FCF7EF!important;
+  color:#7565C9!important;
+}
+:root:not([data-theme="dark"]) .kk-side-promo p,
+:root:not([data-theme="dark"]) .kk-bottom-cta span {color:#77718D!important}
+:root:not([data-theme="dark"]) .kk-side-promo:after {color:#DCD5F3!important}
+:root:not([data-theme="dark"]) .kk-side-promo strong,
+:root:not([data-theme="dark"]) .kk-bottom-cta strong {color:#39354B!important}
+:root:not([data-theme="dark"]) .kk-cta-button {
+  background:#7565C9!important;
+  color:#FFFFFF!important;
+}
+:root:not([data-theme="dark"]) .kk-cta-button:hover {background:#6555B7!important}
+:root:not([data-theme="dark"]) .kk-profile {border-top-color:#DED5C8!important}
+:root:not([data-theme="dark"]) .kk-profile-copy strong {color:#2D3435!important}
+:root:not([data-theme="dark"]) .kk-profile-copy span {color:#77776F!important}
