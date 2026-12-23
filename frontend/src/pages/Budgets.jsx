@@ -144,6 +144,7 @@ function Budgets() {
           <div className="kk-side-promo"><span className="kk-promo-spark"><Sparkles size={17}/></span><strong>Little by little.</strong><p>Better money habits start with knowing where you stand.</p></div>
           <div className="kk-profile"><div className="kk-avatar">{initials}</div><div className="kk-profile-copy"><strong>{user?.name || 'Your account'}</strong><span>Personal space</span></div><button className="kk-logout" onClick={logout} aria-label="Sign out" title="Sign out"><LogOut size={17}/></button></div>
         </div>
+        <div className="sidebar-footer">Your personal finance companion.<br />More clarity, one step at a time.</div>
       </aside>
 
       <main className="dashboard-main">
