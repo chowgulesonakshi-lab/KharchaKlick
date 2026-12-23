@@ -508,3 +508,11 @@
   :root:not([data-theme="dark"]) .kk-sidebar .kk-sidebar-bottom{display:none!important}
   :root:not([data-theme="dark"]) .kk-sidebar .kk-nav-link{justify-content:center;padding:0!important}
 }
+
+/* Preserve the existing dark sidebar composition; the new promo/profile treatment is light-only. */
+:root[data-theme="dark"] .transactions-page .kk-sidebar-bottom,
+:root[data-theme="dark"] .budgets-page .kk-sidebar-bottom{display:none!important}
+:root[data-theme="dark"] .transactions-page .kk-sidebar .sidebar-footer,
+:root[data-theme="dark"] .budgets-page .kk-sidebar .sidebar-footer{display:block!important}
+:root:not([data-theme="dark"]) .transactions-page .kk-sidebar .sidebar-footer,
+:root:not([data-theme="dark"]) .budgets-page .kk-sidebar .sidebar-footer{display:none!important}
