@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import inspect, text
 
 from app.api.routes.ai import router as ai_router
 from app.api.routes.analytics import router as analytics_router
@@ -34,6 +35,11 @@ app.add_middleware(
 @app.on_event("startup")
 def create_database_tables():
     Base.metadata.create_all(bind=engine)
+    # create_all does not alter existing tables; add the new optional column safely.
+    columns = {column["name"] for column in inspect(engine).get_columns("transactions")}
+    if "recurrence" not in columns:
+        with engine.begin() as connection:
+            connection.execute(text("ALTER TABLE transactions ADD COLUMN recurrence VARCHAR(10) NOT NULL DEFAULT 'none'"))
 
 
 app.include_router(auth_router)
