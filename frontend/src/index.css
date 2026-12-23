@@ -2,46 +2,20 @@
 
 :root {
   font-family: 'DM Sans', sans-serif;
-  color: #202b2a;
-  background: #f3f5f4;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-optical-sizing: auto;
   font-weight: 400;
-  color-scheme: light;
-  --ink: #202b2a;
-  --muted: #687674;
-  --green: #426b65;
-  --surface: #ffffff;
-  --line: #e1e7e5;
-  --soft-surface: #edf2f0;
-  --background: #f3f5f4;
-}
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  color: #e8efed;
-  background: #111a19;
-  --ink: #e8efed;
-  --muted: #a8b7b3;
-  --green: #83b4a9;
-  --surface: #1c2927;
-  --line: #344541;
-  --soft-surface: #263633;
-  --background: #111a19;
 }
 * { box-sizing: border-box; }
-body { min-width: 320px; min-height: 100vh; margin: 0; background: var(--background); color: var(--ink); }
-button,input,select,textarea { font: inherit; }
-button,a { -webkit-tap-highlight-color: transparent; }
-a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible { outline: 2px solid rgba(66,107,101,.55); outline-offset: 3px; }
-#root { min-height: 100vh; }
-::selection { color: #203b36; background: #d5e4df; }
-
-
-:root{color-scheme:light;--ink:#252b38;--muted:#778092;--green:#536fd1;--surface:#fff;--line:#e4e7ed;--soft-surface:#edf0f7;--background:#f3f4f7;color:var(--ink);background:var(--background)}
-:root[data-theme="dark"]{color-scheme:dark;--ink:#edf0f6;--muted:#a5afc0;--green:#9aabff;--surface:#232c3c;--line:#354155;--soft-surface:#2b3548;--background:#171d2a;color:var(--ink);background:var(--background)}
-body{background:var(--background);color:var(--ink)}
-a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline-color:rgba(102,133,245,.65)}
-::selection{color:#1b2540;background:#cbd5ff}
+html, body, #root { min-height: 100%; }
+body { min-width: 320px; min-height: 100vh; margin: 0; }
+button, input, select, textarea { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent, #7187ff) 65%, transparent);
+  outline-offset: 3px;
+}
+::selection { color: #273047; background: #d8ddf5; }
