@@ -428,3 +428,39 @@
 :root:not([data-theme="dark"]) .kk-profile {border-top-color:#DED5C8!important}
 :root:not([data-theme="dark"]) .kk-profile-copy strong {color:#2D3435!important}
 :root:not([data-theme="dark"]) .kk-profile-copy span {color:#77776F!important}
+
+
+/* Light theme interaction polish + shared brand identity. */
+:root:not([data-theme="dark"]) .kk-dashboard .kk-brand-icon{
+  width:38px;height:38px;border-radius:12px;
+  color:#526fd0;background:#e5eaff;transform:none;
+  box-shadow:0 5px 13px rgba(82,111,208,.12);
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+:root:not([data-theme="dark"]) .kk-dashboard .kk-brand:hover .kk-brand-icon{
+  transform:translateY(-2px) rotate(-4deg);
+  box-shadow:0 8px 18px rgba(82,111,208,.2);
+}
+:root:not([data-theme="dark"]) .kk-dashboard .kk-nav-link svg{
+  color:#8a91a3;transition:color .18s ease,transform .18s ease;
+}
+:root:not([data-theme="dark"]) .kk-dashboard .kk-nav-link:hover svg,
+:root:not([data-theme="dark"]) .kk-dashboard .kk-nav-link.is-active svg{
+  color:#536fd1;transform:translateY(-1px);
+}
+:root:not([data-theme="dark"]) .kk-dashboard .kk-side-promo{
+  background:linear-gradient(135deg,#f0edff,#f6f1fb);
+  border:1px solid #e6e0f4;
+}
+:root:not([data-theme="dark"]) .kk-dashboard .kk-promo-spark{
+  color:#7160b5;background:#fff;box-shadow:0 3px 10px rgba(113,96,181,.1);
+}
+:root:not([data-theme="dark"]) .kk-dashboard .kk-stat-icon,
+:root:not([data-theme="dark"]) .kk-dashboard .kk-flow-icon{
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+:root:not([data-theme="dark"]) .kk-dashboard .kk-stat:hover .kk-stat-icon,
+:root:not([data-theme="dark"]) .kk-dashboard .kk-flow-row:hover .kk-flow-icon{
+  transform:translateY(-2px) scale(1.06);
+  box-shadow:0 5px 13px rgba(65,78,110,.12);
+}
