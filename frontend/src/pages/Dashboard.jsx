@@ -95,9 +95,9 @@ function Dashboard() {
   return (
     <div className="kk-dashboard">
       <aside className="kk-sidebar">
-        <Link to="/dashboard" className="kk-brand">
-          <span className="kk-brand-icon"><Wallet size={21} strokeWidth={2.5} /></span>
-          <span>kharcha<span className="kk-brand-dot">.</span>klick</span>
+        <Link to="/dashboard" className="brand kk-brand">
+          <span className="brand-mark kk-brand-icon"><Wallet size={21} strokeWidth={2.5} /></span>
+          <span>KharchaKlick</span>
         </Link>
         <div className="kk-side-caption">YOUR SPACE</div>
         <nav className="kk-nav">
