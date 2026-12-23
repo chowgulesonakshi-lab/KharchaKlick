@@ -299,3 +299,47 @@
   background:linear-gradient(135deg,#303957,#244B50)!important;
   border:1px solid #4A6471!important;color:#DCE8FF!important;
 }
+
+
+/* Light-mode palette lock — match the Overview sidebar and shared parchment surfaces.
+   All rules are explicitly light-only; dark-mode styling remains unchanged. */
+:root:not([data-theme="dark"]) .transactions-page,
+:root:not([data-theme="dark"]) .budgets-page {
+  --w-bg:#F0E9DE;
+  --w-panel:#F8F2E8;
+  --w-panel-2:#F3EBDD;
+  --w-ink:#2D3435;
+  --w-muted:#77776F;
+  --w-line:#DED5C8;
+}
+:root:not([data-theme="dark"]) .transactions-page .sidebar,
+:root:not([data-theme="dark"]) .budgets-page .sidebar {
+  background:#F8F2E8!important;
+  border-right-color:#DED5C8!important;
+}
+:root:not([data-theme="dark"]) .transactions-page .sidebar-label,
+:root:not([data-theme="dark"]) .budgets-page .sidebar-label,
+:root:not([data-theme="dark"]) .transactions-page .sidebar-footer,
+:root:not([data-theme="dark"]) .budgets-page .sidebar-footer,
+:root:not([data-theme="dark"]) .transactions-page .sidebar-link,
+:root:not([data-theme="dark"]) .budgets-page .sidebar-link {color:#77776F!important}
+:root:not([data-theme="dark"]) .transactions-page .sidebar-link:hover,
+:root:not([data-theme="dark"]) .budgets-page .sidebar-link:hover {
+  background:#EEE8DD!important;
+  color:#46504A!important;
+}
+:root:not([data-theme="dark"]) .transactions-page .sidebar-link.active,
+:root:not([data-theme="dark"]) .budgets-page .sidebar-link.active {
+  background:#EEEAFE!important;
+  color:#5367BC!important;
+  box-shadow:inset 3px 0 #7187FF,0 3px 10px rgba(83,103,188,.08)!important;
+}
+:root:not([data-theme="dark"]) .transactions-page .sidebar-link.active svg,
+:root:not([data-theme="dark"]) .budgets-page .sidebar-link.active svg {color:#657CE4!important}
+:root:not([data-theme="dark"]) .transactions-page .sidebar .brand,
+:root:not([data-theme="dark"]) .budgets-page .sidebar .brand {color:#2D3435!important}
+:root:not([data-theme="dark"]) .transactions-page .sidebar .brand-mark,
+:root:not([data-theme="dark"]) .budgets-page .sidebar .brand-mark {
+  background:#DCE8C8!important;
+  color:#405B36!important;
+}
