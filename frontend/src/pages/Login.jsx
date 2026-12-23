@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, Wallet, Sparkles, ShieldCheck, ChartNoAxesCombined, ReceiptText } from 'lucide-react'
+import { ArrowRight, Wallet, Sparkles, ShieldCheck } from 'lucide-react'
 import './Auth.css'
 import { useAuth } from '../context/AuthContext'
 
