@@ -9,6 +9,7 @@ import Budgets from './pages/Budgets'
 import ReceiptScanner from './pages/ReceiptScanner'
 import ProtectedRoute from './components/ProtectedRoute'
 import './App.css'
+import './theme.css'
 
 function GuestRoute({ children }) {
   return children
