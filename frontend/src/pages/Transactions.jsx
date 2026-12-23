@@ -157,6 +157,7 @@ function Transactions() {
       } else {
         await financeApi.createTransaction(payload)
       }
+      window.dispatchEvent(new Event('kharchaklick:transactions-changed'))
       setFormOpen(false)
       setEditingId(null)
       setForm(emptyForm())
@@ -176,6 +177,7 @@ function Transactions() {
     setError('')
     try {
       await financeApi.deleteTransaction(transaction.id)
+      window.dispatchEvent(new Event('kharchaklick:transactions-changed'))
       if (transactions.length === 1 && page > 1) setPage((value) => value - 1)
       else setRefreshKey((value) => value + 1)
     } catch (requestError) {
