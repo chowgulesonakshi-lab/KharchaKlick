@@ -44,6 +44,7 @@ const emptyForm = () => ({
   category: 'Food',
   payment_method: 'UPI',
   transaction_type: 'expense',
+  recurrence: 'none',
   transaction_date: today(),
 })
 const errorMessage = (error, fallback) =>
@@ -121,6 +122,7 @@ function Transactions() {
       category: transaction.category,
       payment_method: transaction.payment_method,
       transaction_type: transaction.transaction_type,
+      recurrence: transaction.recurrence || 'none',
       transaction_date: new Date(transaction.transaction_date).toISOString().slice(0, 10),
     })
     setFormError('')
@@ -150,6 +152,7 @@ function Transactions() {
       category: form.category,
       payment_method: form.payment_method,
       transaction_type: form.transaction_type,
+      recurrence: form.transaction_type === 'income' ? form.recurrence : 'none',
       transaction_date: `${form.transaction_date}T12:00:00`,
     }
     try {
@@ -342,6 +345,16 @@ function Transactions() {
                   <option value="income">Income</option>
                 </select>
               </div>
+              {form.transaction_type === 'income' && (
+                <div className="field">
+                  <label htmlFor="transaction-recurrence">Income frequency</label>
+                  <select id="transaction-recurrence" value={form.recurrence} onChange={(event) => setForm({ ...form, recurrence: event.target.value })}>
+                    <option value="none">One-time income</option>
+                    <option value="monthly">Repeats every month</option>
+                  </select>
+                  <small className="field-hint">Monthly income is included in each month from its start date. You can change this any time.</small>
+                </div>
+              )}
               <div className="field">
                 <label htmlFor="transaction-amount">Amount (₹)</label>
                 <input id="transaction-amount" type="number" min="0.01" step="0.01" required placeholder="e.g. 500" value={form.amount} onChange={(event) => setForm({ ...form, amount: event.target.value })} />
