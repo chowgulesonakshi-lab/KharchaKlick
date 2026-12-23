@@ -1,0 +1,145 @@
+/* KharchaKlick visual system — Warm Minimalist / Midnight Executive */
+:root {
+  color-scheme: light;
+  --background: #F5F1E9;
+  --surface: #FFFDFA;
+  --surface-raised: #FFFFFF;
+  --soft-surface: #E6DED0;
+  --ink: #303633;
+  --muted: #777B73;
+  --line: #E2DACE;
+  --accent: #9A795B;
+  --accent-strong: #806247;
+  --accent-soft: #EEE5D9;
+  --sage: #A7AAA0;
+  --success: #527A60;
+  --success-soft: #E7EFE7;
+  --danger: #B45F50;
+  --danger-soft: #F5E8E3;
+  --warning: #987746;
+  --warning-soft: #F3EBDD;
+  --shadow: 0 8px 24px rgba(63, 52, 39, .045);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #111827;
+  --surface: #1E293B;
+  --surface-raised: #243247;
+  --soft-surface: #2B394D;
+  --ink: #E7ECF2;
+  --muted: #AAB6C4;
+  --line: #39485C;
+  --accent: #D1A66B;
+  --accent-strong: #E0B77F;
+  --accent-soft: #3A3440;
+  --sage: #71818C;
+  --success: #83B89A;
+  --success-soft: #263D3A;
+  --danger: #D58B7D;
+  --danger-soft: #49343A;
+  --warning: #D1A66B;
+  --warning-soft: #443B30;
+  --shadow: 0 12px 30px rgba(0, 0, 0, .16);
+}
+html, body, #root { min-height: 100%; }
+body, .dashboard-layout, .dashboard-main { background: var(--background) !important; color: var(--ink); }
+.sidebar, .topbar { background: var(--surface) !important; border-color: var(--line) !important; }
+.sidebar { box-shadow: none; }
+.sidebar .brand, .topbar-title, .user-name, .dashboard-heading { color: var(--ink) !important; }
+.brand-mark { color: var(--accent-strong) !important; background: var(--accent-soft) !important; }
+.sidebar-label, .sidebar-footer, .summary-label, .summary-note { color: var(--muted) !important; }
+.sidebar-link { color: var(--muted) !important; }
+.sidebar-link.active { color: var(--accent-strong) !important; background: var(--accent-soft) !important; box-shadow: inset 3px 0 var(--accent) !important; }
+.dashboard-content { color: var(--ink); }
+.eyebrow { color: var(--accent-strong) !important; }
+.dashboard-intro, .panel-heading, .panel-heading p { color: var(--muted) !important; }
+.panel, .summary-card, .foundation-card, .budget-card, .transactions-panel {
+  color: var(--ink);
+  background: var(--surface) !important;
+  border: 1px solid var(--line) !important;
+  box-shadow: var(--shadow) !important;
+}
+.panel-heading h2, .summary-value, .foundation-card h4, .budget-card h3,
+.budget-amount-row strong, .transaction-modal-heading h2 { color: var(--ink) !important; }
+.welcome-card { color: var(--ink); background: var(--accent-soft) !important; border-color: var(--line) !important; }
+.welcome-card h3 { color: var(--ink) !important; }
+.welcome-card p { color: var(--muted) !important; }
+.welcome-icon, .user-avatar { color: var(--accent-strong) !important; background: var(--soft-surface) !important; }
+.primary-button, .explanation-button {
+  color: #fff !important;
+  background: var(--accent-strong) !important;
+  border: 1px solid var(--accent-strong) !important;
+  box-shadow: none !important;
+}
+.primary-button:hover, .explanation-button:hover { color: #fff !important; background: var(--accent) !important; }
+.theme-toggle, .logout-button, .current-period, .filter-reset, .icon-action, .transactions-pagination button {
+  color: var(--ink) !important;
+  background: var(--surface-raised) !important;
+  border: 1px solid var(--line) !important;
+  box-shadow: none !important;
+}
+.theme-toggle:hover, .icon-action:hover { border-color: var(--accent) !important; color: var(--accent-strong) !important; background: var(--accent-soft) !important; }
+.field label { color: var(--ink) !important; }
+.field input, .field select, .field textarea, .transaction-filters input, .transaction-filters select,
+.transaction-form .field input, .transaction-form .field select {
+  color: var(--ink) !important;
+  background: var(--surface-raised) !important;
+  border: 1px solid var(--line) !important;
+}
+.field input::placeholder, .field textarea::placeholder { color: var(--muted) !important; }
+.field input:focus, .field select:focus, .field textarea:focus,
+.transaction-filters input:focus, .transaction-filters select:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent) !important;
+}
+.transactions-table th { color: var(--muted) !important; background: var(--soft-surface) !important; border-color: var(--line) !important; }
+.transactions-table td { color: var(--muted) !important; border-color: var(--line) !important; }
+.transaction-title-cell strong, .transaction-description strong { color: var(--ink) !important; }
+.transaction-row { border-color: var(--line) !important; }
+.transaction-type-icon.income, .summary-icon.income { color: var(--success) !important; background: var(--success-soft) !important; }
+.transaction-type-icon.expense, .summary-icon.expense { color: var(--danger) !important; background: var(--danger-soft) !important; }
+.summary-icon.balance, .summary-icon.count { color: var(--accent-strong) !important; background: var(--accent-soft) !important; }
+.transaction-amount.positive { color: var(--success) !important; }
+.transaction-amount.negative { color: var(--danger) !important; }
+.legend-income { background: var(--success) !important; }
+.legend-expense { background: var(--danger) !important; }
+.budget-progress-track { background: var(--soft-surface) !important; }
+.budget-progress-track > div { background: var(--accent) !important; }
+.budget-progress-track > div.over { background: var(--danger) !important; }
+.budget-warning, .budget-card-foot .budget-over-text { color: var(--danger) !important; }
+.budget-caution { color: var(--warning) !important; }
+.budget-notice { color: var(--success) !important; background: var(--success-soft) !important; border-color: var(--line) !important; }
+.budget-period-note { color: var(--muted) !important; background: var(--soft-surface) !important; }
+.budget-period-note strong { color: var(--ink) !important; }
+.budget-period, .budget-period strong { color: var(--ink) !important; }
+.budget-category-label, .budget-amount-row span, .budget-field-help,
+.budget-overview-foot, .budget-card-foot { color: var(--muted) !important; }
+.budget-empty h3 { color: var(--ink) !important; }
+.budget-empty p { color: var(--muted) !important; }
+.transaction-modal { color: var(--ink) !important; background: var(--surface) !important; border-color: var(--line) !important; box-shadow: var(--shadow) !important; }
+.transaction-modal-backdrop { background: rgba(17, 24, 39, .52) !important; }
+.form-error, .dashboard-error { color: var(--danger) !important; background: var(--danger-soft) !important; border-color: var(--line) !important; }
+.auth-page { background: var(--surface) !important; }
+.auth-showcase { color: #F8F5EF !important; background: linear-gradient(145deg, #303633, #5D6259) !important; }
+.auth-showcase .brand-mark { color: #303633 !important; background: #E6DED0 !important; }
+.auth-showcase .showcase-eyebrow { color: #E6DED0 !important; }
+.auth-panel { background: var(--background) !important; }
+.auth-card h2, .auth-card .brand { color: var(--ink) !important; }
+.auth-subtitle, .auth-switch { color: var(--muted) !important; }
+.auth-switch a { color: var(--accent-strong) !important; }
+:root[data-theme="dark"] .auth-showcase { color: #E7ECF2 !important; background: linear-gradient(145deg, #111827, #26364A) !important; }
+:root[data-theme="dark"] .auth-showcase .brand-mark { color: #111827 !important; background: #D1A66B !important; }
+:root[data-theme="dark"] .auth-showcase .showcase-eyebrow { color: #D1A66B !important; }
+:root[data-theme="dark"] .theme-toggle { color: var(--ink) !important; background: var(--surface) !important; border-color: var(--line) !important; }
+:root[data-theme="dark"] .summary-icon.balance, :root[data-theme="dark"] .summary-icon.count { color: var(--accent) !important; background: var(--accent-soft) !important; }
+:root[data-theme="dark"] .summary-icon.income, :root[data-theme="dark"] .transaction-type-icon.income { color: var(--success) !important; background: var(--success-soft) !important; }
+:root[data-theme="dark"] .summary-icon.expense, :root[data-theme="dark"] .transaction-type-icon.expense { color: var(--danger) !important; background: var(--danger-soft) !important; }
+:root[data-theme="dark"] .transaction-amount.positive { color: var(--success) !important; }
+:root[data-theme="dark"] .transaction-amount.negative, :root[data-theme="dark"] .budget-warning { color: var(--danger) !important; }
+:root[data-theme="dark"] .budget-caution { color: var(--warning) !important; }
+@media (max-width: 850px) {
+  .auth-panel { background: var(--background) !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
