@@ -18,6 +18,7 @@ import {
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { financeApi } from '../services/api'
+import './Workspace.css'
 
 const currency = new Intl.NumberFormat('en-IN', {
   style: 'currency',
@@ -188,7 +189,7 @@ function Transactions() {
   const initials = user?.name?.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'U'
 
   return (
-    <div className="dashboard-layout">
+    <div className="dashboard-layout transactions-page">
       <aside className="sidebar">
         <div className="brand"><span className="brand-mark"><Wallet size={21} /></span><span>KharchaKlick</span></div>
         <div className="sidebar-label">Workspace</div>
