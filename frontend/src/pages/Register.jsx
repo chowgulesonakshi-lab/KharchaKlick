@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, Wallet } from 'lucide-react'
+import { ArrowRight, Wallet, Sparkles, ShieldCheck, ChartNoAxesCombined, ReceiptText } from 'lucide-react'
+import './Auth.css'
 import { useAuth } from '../context/AuthContext'
 
 function getErrorMessage(error) {
@@ -54,11 +55,17 @@ function Register() {
       <section className="auth-showcase">
         <div className="brand"><span className="brand-mark"><Wallet size={21} /></span><span>KharchaKlick</span></div>
         <div className="showcase-copy">
-          <span className="showcase-eyebrow">A fresh start with your finances</span>
-          <h1>Small steps. Smarter spending.</h1>
-          <p>Bring your expenses, budgets, and money goals into one simple space designed to make everyday decisions easier.</p>
+          <span className="showcase-eyebrow"><Sparkles size={14} /> A FRESH START WITH YOUR FINANCES</span>
+          <h1>Make room for<br /><em>money clarity.</em></h1>
+          <p>Build a better relationship with your everyday money. One clear choice, one small win at a time.</p>
         </div>
-        <div className="showcase-note">Your personal finance companion starts here.</div>
+        <div className="auth-art" aria-hidden="true">
+          <div className="auth-art-orbit" />
+          <div className="auth-art-card auth-art-main"><div className="auth-art-card-top"><span>YOUR MONEY SPACE</span><span className="auth-art-live">● READY</span></div><strong>Start with clarity.</strong><small>A simple view of what matters.</small><div className="auth-art-bars"><i /><i /><i /><i /><i /><i /><i /></div></div>
+          <div className="auth-art-card auth-art-float"><span className="auth-art-receipt"><ChartNoAxesCombined size={17} /></span><div><b>Progress, not pressure.</b><small>Your pace. Your priorities.</small></div><span className="auth-art-check">✳</span></div>
+          <span className="auth-art-spark auth-spark-one">✳</span><span className="auth-art-spark auth-spark-two">✦</span>
+        </div>
+        <div className="showcase-note"><ShieldCheck size={15} /> A more thoughtful way to manage your money.</div>
       </section>
 
       <section className="auth-panel">
