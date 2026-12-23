@@ -246,5 +246,157 @@ def test_confirmed_receipt_is_detected_when_uploaded_again(receipt_client, monke
 def test_ocr_parser_does_not_treat_total_item_count_as_amount():
     from app.services.receipt_ocr import parse_receipt_text
 
-    parsed = parse_receipt_text("CORNER STORE\\nTotal Items: 3\\nSubtotal 50.00")
+    parsed = parse_receipt_text("CORNER STORE\nTotal Items: 3\nSubtotal 50.00")
     assert parsed["total_amount"] is None
+
+
+def test_parse_act_corp_payment_receipt_fields():
+    from app.services.receipt_ocr import parse_receipt_text
+
+    parsed = parse_receipt_text(
+        "PAYMENT RECEIPT\n"
+        "ACT Corp\n"
+        "#8-2-610/A,Road\n"
+        "Banjara Hills, Hyderabad-500034\n"
+        "Payment Transaction No: 10116651620\n"
+        "Payment Date: 15/NOV/2016\n"
+        "Received with thanks from: NEST AWAY TECHNOLOGIES PRIVATE LIMITED\n"
+        "Account Number: 101011395114\n"
+        "Amount: Rs.748\n"
+        "Paid through: Cheque\n"
+        "Towards: Package Subscription Charges\n"
+    )
+
+    assert parsed["merchant"] == "ACT Corp"
+    assert parsed["receipt_date"].isoformat() == "2016-11-15"
+    assert parsed["total_amount"] == Decimal("748")
+    assert parsed["payment_method"] == "Cheque"
+    assert parsed["description"] == "Package Subscription Charges"
+    assert parsed["payer"] == "NEST AWAY TECHNOLOGIES PRIVATE LIMITED"
+    assert parsed["transaction_number"] == "10116651620"
+
+
+def test_parse_gst_invoice_with_heading_company_name_and_multiline_total():
+    from app.services.receipt_ocr import parse_receipt_text
+
+    parsed = parse_receipt_text(
+        "GST INVOICE\n"
+        "SOFTWORLD (INDIA) PVT. LTD.\n"
+        "Invoice No: SW-2021-0042\n"
+        "Date: 23/06/2021\n"
+        "Subtotal\n"
+        "7,275.00\n"
+        "CGST 9% 654.82\n"
+        "SGST 9% 654.83\n"
+        "Grand Total\n"
+        "8,584.65\n"
+        "Paid via UPI\n"
+    )
+
+    assert parsed["merchant"] == "SOFTWORLD (INDIA) PVT. LTD."
+    assert parsed["receipt_date"].isoformat() == "2021-06-23"
+    assert parsed["subtotal"] == Decimal("7275.00")
+    assert parsed["tax_amount"] == Decimal("1309.65")
+    assert parsed["total_amount"] == Decimal("8584.65")
+    assert parsed["payment_method"] == "UPI"
+    assert parsed["description"] is None
+
+
+def test_parse_dhaba_receipt_with_tax_rates_on_separate_lines():
+    from app.services.receipt_ocr import parse_receipt_text
+
+    parsed = parse_receipt_text(
+        "REq\n"
+        "EEPAK PUNIABE\n"
+        "PHABA\n"
+        "Yising Restaure\n"
+        "Date: 02/06/23 21:40\n"
+        "Subtotal\n"
+        "990.00\n"
+        "CGST\n"
+        "7.5%\n"
+        "24.75\n"
+        "SGST\n"
+        "2.5%\n"
+        "24.75\n"
+        "Round off\n"
+        "+0.50\n"
+        "Grand Total\n"
+        "1040.00"
+    )
+
+    assert parsed["receipt_date"].isoformat() == "2023-06-02"
+    assert parsed["subtotal"] == Decimal("990.00")
+    assert parsed["tax_amount"] == Decimal("49.50")
+    assert parsed["total_amount"] == Decimal("1040.00")
+    assert parsed["merchant"] == "Yising Restaure"
+
+
+def test_parser_does_not_use_invoice_heading_as_merchant_or_tax_rate_as_tax():
+    from app.services.receipt_ocr import parse_receipt_text
+
+    parsed = parse_receipt_text(
+        "TAX INVOICE\n"
+        "GST 18%\n"
+        "Date: 08/12/2026\n"
+        "Invoice Number: 12345678\n"
+    )
+
+    assert parsed["merchant"] is None
+    assert parsed["tax_amount"] is None
+    assert parsed["total_amount"] is None
+
+
+def test_parse_shreyansh_infra_tax_invoice_with_standalone_total_and_credit():
+    from app.services.receipt_ocr import parse_receipt_text
+
+    parsed = parse_receipt_text(
+        "SHREYANSH INFRA\n"
+        "Tax Invoice\n"
+        "Invoice No.: 398\n"
+        "Date: 16-11-2024\n"
+        "Sub Total\n"
+        "2,542.00\n"
+        "SGST@9.0%\n"
+        "228.78\n"
+        "CGST@9.0%\n"
+        "228.78\n"
+        "Total\n"
+        "2,999.56\n"
+        "Payment Mode\n"
+        "Credit"
+    )
+
+    assert parsed["merchant"] == "SHREYANSH INFRA"
+    assert parsed["receipt_date"].isoformat() == "2024-11-16"
+    assert parsed["subtotal"] == Decimal("2542.00")
+    assert parsed["tax_amount"] == Decimal("457.56")
+    assert parsed["total_amount"] == Decimal("2999.56")
+    assert parsed["payment_method"] == "Credit"
+    assert parsed["transaction_number"] == "398"
+
+
+def test_parse_invoice_balance_total_and_tax_amounts_with_rates():
+    from app.services.receipt_ocr import parse_receipt_text
+
+    parsed = parse_receipt_text(
+        "SHREYANSH INFRA\n"
+        "Invoice No.: 398\n"
+        "Date: 16-11-2024\n"
+        "Sub Total\n"
+        "2,542.00\n"
+        "SGST@9.0%\n"
+        "228.78\n"
+        "CGST@9.0%\n"
+        "2% 228.78\n"
+        "Balance\n"
+        "% 2,999.56\n"
+        "Payment Mode\n"
+        "Credit"
+    )
+
+    assert parsed["subtotal"] == Decimal("2542.00")
+    assert parsed["tax_amount"] == Decimal("457.56")
+    assert parsed["total_amount"] == Decimal("2999.56")
+    assert parsed["payment_method"] == "Credit"
+    assert parsed["transaction_number"] == "398"
