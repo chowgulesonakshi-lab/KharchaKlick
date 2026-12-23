@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { financeApi } from '../services/api'
 import './Budgets.css'
+import './Workspace.css'
 
 const categories = ['Food', 'Transport', 'Shopping', 'Bills', 'Education', 'Entertainment', 'Health', 'Travel', 'Other']
 const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
@@ -130,7 +131,7 @@ function Budgets() {
   }
 
   return (
-    <div className="dashboard-layout">
+    <div className="dashboard-layout budgets-page">
       <aside className="sidebar">
         <div className="brand"><span className="brand-mark"><Wallet size={21} /></span><span>KharchaKlick</span></div>
         <div className="sidebar-label">Workspace</div>
