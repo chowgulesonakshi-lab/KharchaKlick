@@ -562,3 +562,5 @@
   :root:not([data-theme="dark"]) .kk-sidebar .kk-sidebar-bottom{display:none!important}
   :root:not([data-theme="dark"]) .kk-sidebar .kk-nav-link{justify-content:center;padding:0!important}
 }
+
+.kk-flow-meter.is-over span{background:linear-gradient(90deg,#d78b9d,#c86d85)}
